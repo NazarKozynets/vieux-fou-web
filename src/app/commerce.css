@@ -1,7 +1,7 @@
 .modal {
-  border: 1px solid var(--line);
+  border: 0;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 24px;
   background: white;
   color: var(--ink);
   max-height: calc(100svh - 40px);
@@ -9,6 +9,7 @@
   width: 760px;
   overflow: auto;
   overscroll-behavior: contain;
+  box-shadow: 0 20px 80px #0003;
 }
 .modal::backdrop {
   background: #0007;
@@ -18,13 +19,13 @@
   right: 10px;
   top: 10px;
   z-index: 3;
-  background: #fffffff0;
-  border-radius: 4px;
+  background: #ededf0;
+  border-radius: 50%;
 }
 .modal h2 {
   font-family: var(--sans);
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 28px;
+  font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.4px;
 }
@@ -65,7 +66,7 @@
   padding: 10px;
   background: #fffffff0;
   border: 1px solid #b5b5b0;
-  border-radius: 3px;
+  border-radius: 999px;
   font-size: 12px;
 }
 .gallery-controls button.selected {
@@ -77,7 +78,7 @@
   display: none;
 }
 .detail-content {
-  padding: 40px 28px 28px;
+  padding: 44px 32px 32px;
 }
 .detail-content h2 {
   margin-top: 10px;
@@ -129,13 +130,13 @@
   min-width: 44px;
   height: 44px;
   border: 1px solid #bbb;
-  border-radius: 3px;
+  border-radius: 12px;
   font-size: 12px;
 }
 .size-options > button.selected {
-  background: var(--wine);
+  background: #edf5fe;
   border-color: var(--wine);
-  color: white;
+  color: var(--link);
 }
 .size-guide {
   padding: 12px;
@@ -207,7 +208,7 @@
   margin-bottom: 8px;
 }
 .drawer-header h2 {
-  font-size: 24px;
+  font-size: 28px;
 }
 .drawer-header sup {
   font-size: 15px;
@@ -360,7 +361,7 @@
   width: 100%;
   padding: 10px 12px;
   border: 1px solid #bdbdb8;
-  border-radius: 4px;
+  border-radius: 12px;
   background: white;
   font-size: 14px;
 }
@@ -413,7 +414,7 @@
   align-items: center;
   gap: 14px;
   padding: 14px 18px;
-  border-radius: 4px;
+  border-radius: 16px;
   max-width: calc(100vw - 32px);
   font-size: 12px;
 }

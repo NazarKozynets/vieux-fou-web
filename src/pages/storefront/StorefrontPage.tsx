@@ -69,7 +69,7 @@ export function StorefrontPage() {
   function goToCollection(nextCategory: 'all' | Category = 'all', onlyFavorites = false) {
     setCategory(nextCategory);
     setFavoritesOnly(onlyFavorites);
-    document.getElementById('collection')?.scrollIntoView({
+    document.getElementById('catalog-products')?.scrollIntoView({
       behavior: 'instant',
     });
   }
@@ -91,6 +91,7 @@ export function StorefrontPage() {
       <Header
         count={cart.reduce((sum, item) => sum + item.quantity, 0)}
         favorites={favorites.length}
+        config={config}
         query={query}
         onQuery={setQuery}
         onCart={openCart}

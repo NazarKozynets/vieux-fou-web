@@ -20,4 +20,4 @@ npm run api:check
 npm run build
 ```
 
-`npm run format:check` checks formatting. See [architecture](docs/architecture.md) for dependency boundaries and checkout/persistence behavior, and [API contract updates](docs/api-contract.md) for the offline generation workflow. The storefront uses a compact catalog with search and size/price/category filters; see [design decisions](docs/marketplace-redesign.md) and [asset provenance](docs/assets.md).
+`npm run format:check` checks formatting. See [architecture](docs/architecture.md) for dependency boundaries and checkout/persistence behavior, and [API contract updates](docs/api-contract.md) for the offline generation workflow. The storefront uses an Apple Store inspired visual system with the original Vieux Fou assets, plain product names, search and size/price/category filters; see [design decisions](docs/apple-store-design.md) and [asset provenance](docs/assets.md).

@@ -1,5 +1,8 @@
-import { Heart, Search, ShoppingBag } from 'lucide-react';
+import { ChevronRight, Heart, ShoppingBag } from 'lucide-react';
 import type { Category } from '../../entities/product/model/types';
+import type { StoreConfig } from '../../shared/api/types';
+import { money } from '../../shared/lib/money';
+import { HeaderSearch } from './HeaderSearch';
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return <span className={'brand-wordmark ' + className} role="img" aria-label="VIEUX FOU" />;
@@ -12,6 +15,7 @@ export type Info = 'story' | 'delivery' | 'contact' | 'privacy' | null;
 interface HeaderProps {
   count: number;
   favorites: number;
+  config: StoreConfig | null;
   query: string;
   onQuery: (query: string) => void;
   onCart: () => void;
@@ -22,6 +26,7 @@ interface HeaderProps {
 export function Header({
   count,
   favorites,
+  config,
   query,
   onQuery,
   onCart,
@@ -31,12 +36,6 @@ export function Header({
 }: HeaderProps) {
   return (
     <>
-      <div className="store-topline">
-        <div className="store-container">
-          <span>Магазин одежды Vieux Fou</span>
-          <button onClick={() => onInfo('delivery')}>Доставка и возврат</button>
-        </div>
-      </div>
       <header className="store-header">
         <div className="store-container header-main">
           <a
@@ -50,31 +49,21 @@ export function Header({
           >
             <Wordmark />
           </a>
-          <form
-            className="header-search"
-            role="search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              onCollection();
-            }}
-          >
-            <Search size={20} />
-            <label className="sr-only" htmlFor="catalog-search">
-              Поиск по каталогу
-            </label>
-            <input
-              id="catalog-search"
-              type="search"
-              placeholder="Найти товар"
-              value={query}
-              onChange={(event) => onQuery(event.target.value)}
-            />
-            <button type="submit">Найти</button>
-          </form>
+          <nav className="store-nav" aria-label="Категории товаров">
+            <button onClick={() => onCollection()}>Магазин</button>
+            <button onClick={() => onCollection('tees')}>Футболки</button>
+            <button onClick={() => onCollection('knit')}>Свитеры</button>
+            <button className="nav-secondary" onClick={() => onInfo('story')}>
+              О магазине
+            </button>
+            <button className="nav-secondary" onClick={() => onInfo('delivery')}>
+              Доставка
+            </button>
+          </nav>
           <div className="header-actions">
+            <HeaderSearch query={query} onQuery={onQuery} onSearch={() => onCollection()} />
             <button className="header-action" aria-label="Показать избранное" onClick={onFavorites}>
-              <Heart size={22} />
-              <span>Избранное</span>
+              <Heart size={17} strokeWidth={1.5} />
               {favorites ? <b>{favorites}</b> : null}
             </button>
             <button
@@ -82,21 +71,24 @@ export function Header({
               aria-label={'Открыть корзину, товаров: ' + count}
               onClick={onCart}
             >
-              <ShoppingBag size={22} />
-              <span>Корзина</span>
+              <ShoppingBag size={17} strokeWidth={1.5} />
               {count ? <b>{count}</b> : null}
             </button>
           </div>
         </div>
-        <nav className="store-container store-nav" aria-label="Категории товаров">
-          <button onClick={() => onCollection()}>Все товары</button>
-          <button onClick={() => onCollection('tees')}>Футболки</button>
-          <button onClick={() => onCollection('knit')}>Свитеры</button>
-          <button className="nav-about" onClick={() => onInfo('story')}>
-            О магазине
-          </button>
-        </nav>
       </header>
+      <div className="store-delivery-strip">
+        <p>
+          {config ? (
+            <>Бесплатная доставка заказов от {money(config.freeShippingFrom)}.</>
+          ) : (
+            'Футболки и свитеры Vieux Fou.'
+          )}
+          <button onClick={() => onInfo('delivery')}>
+            Подробнее <ChevronRight size={13} />
+          </button>
+        </p>
+      </div>
     </>
   );
 }

@@ -1,5 +1,6 @@
-import { Heart } from 'lucide-react';
+import { ChevronRight, Heart } from 'lucide-react';
 import type { Product } from '../model/types';
+import { categories } from '../model/categories';
 import { money } from '../../../shared/lib/money';
 
 interface Props {
@@ -10,8 +11,18 @@ interface Props {
   onOpen: () => void;
 }
 export function ProductCard({ product, priority = false, favorite, onFavorite, onOpen }: Props) {
+  const category = categories.find((item) => item.id === product.category)?.label ?? 'Одежда';
   return (
     <article className="product-card">
+      <div className="product-card-top">
+        <p className="product-category">{category}</p>
+        <h3>
+          <button className="product-title" onClick={onOpen}>
+            {product.name}
+          </button>
+        </h3>
+        <p className="product-color">{product.color}</p>
+      </div>
       <div className="product-image-wrap">
         <button
           className="product-image-button"
@@ -43,18 +54,16 @@ export function ProductCard({ product, priority = false, favorite, onFavorite, o
           aria-label={(favorite ? 'Убрать из избранного: ' : 'В избранное: ') + product.name}
           aria-pressed={favorite}
         >
-          <Heart size={20} fill={favorite ? 'currentColor' : 'none'} />
+          <Heart size={19} fill={favorite ? 'currentColor' : 'none'} strokeWidth={1.5} />
         </button>
       </div>
-      <p className="product-price">{money(product.price)}</p>
-      <button className="product-title" onClick={onOpen}>
-        {product.name}
-      </button>
-      <p className="product-color">{product.color}</p>
+      <div className="product-card-bottom">
+        <p className="product-price">{money(product.price)}</p>
+        <button className="product-buy" onClick={onOpen}>
+          Выбрать размер <ChevronRight size={14} />
+        </button>
+      </div>
       <p className="product-sizes">{product.sizes.join(' · ')}</p>
-      <button className="product-buy" onClick={onOpen}>
-        Выбрать размер
-      </button>
     </article>
   );
 }

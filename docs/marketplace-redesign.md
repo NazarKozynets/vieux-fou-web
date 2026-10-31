@@ -1,5 +1,7 @@
 # Plain storefront redesign
 
+Historical design pass. Plain naming and shopping behavior remain; current visual styling follows the user's later Apple Store direction in [apple-store-design.md](apple-store-design.md).
+
 User direction: a regular clothing marketplace/catalog, plain product names, no ceremonial French labels, editorial slogans or campaign sections. Single-brand catalog with the existing assets and actual products; no invented sellers, discounts or reviews.
 
 Visual direction: consumer shopping utility. Compact logo/search/cart header, category navigation, left filter rail, aligned product grid, simple informational footer. Products and prices appear on the first screen. On mobile, two product columns, full-width search and a toggle for filters.
