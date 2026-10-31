@@ -4,14 +4,14 @@ export function EmptyCart({ waiting, onClose }: { waiting: boolean; onClose: () 
   return (
     <div className="empty-bag">
       <ShoppingBag size={48} strokeWidth={1} />
-      <h3>{waiting ? 'Корзина сохранена.' : 'Здесь пока тихо.'}</h3>
+      <h3>{waiting ? 'Корзина сохранена' : 'Корзина пуста'}</h3>
       <p>
         {waiting
-          ? 'Для оформления дождитесь загрузки коллекции и условий доставки.'
-          : 'Но ненадолго. Найди вещь со своим характером.'}
+          ? 'Для оформления дождитесь загрузки товаров и условий доставки.'
+          : 'Добавьте товары из каталога.'}
       </p>
       <button className="button dark full" onClick={onClose}>
-        К КОЛЛЕКЦИИ <ArrowRight size={18} />
+        Перейти в каталог <ArrowRight size={18} />
       </button>
     </div>
   );

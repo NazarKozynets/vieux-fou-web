@@ -10,6 +10,6 @@ Font assets are bundled locally through Fontsource; the existing SIL Open Font L
 - `public/Manrope-LICENSE.txt`
 - `public/Oswald-LICENSE.txt`
 
-The current storefront uses EB Garamond and Manrope. Lucide icons come from the declared `lucide-react` dependency; its package contains its license. Other dependencies retain their package licenses. No customer orders, subscriber emails, database files, secrets or private environment settings belong in this client repository.
+The current storefront uses Manrope. The old Garamond/Oswald license files are retained as provenance; these font packages are no longer bundled. Lucide icons come from the declared `lucide-react` dependency; its package contains its license. Other dependencies retain their package licenses. No customer orders, subscriber emails, database files, secrets or private environment settings belong in this client repository.
 
-Design preservation: parchment `#f3efe6`, oxblood `#54252f`, ink `#28231f`, Manrope body/labels and EB Garamond display text; editorial campaign/atelier layout, sharp controls and restrained functional transitions. The existing stylesheet rules, classes and image paths remain unchanged.
+Current design follows the user's plain marketplace direction: white/light-grey surfaces, dark text, Manrope interface type, compact logo/search header, filters and a product grid. Oxblood `#54252f` remains the brand accent. The source wordmark/monogram and CLO image URLs are preserved; the editorial campaign/atelier layout and decorative copy were removed.

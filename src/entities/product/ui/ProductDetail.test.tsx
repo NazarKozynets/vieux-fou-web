@@ -49,7 +49,7 @@ it('switches original front and back renders while preserving the selected size'
       .getByRole('img', { name: 'Maille Ligne — Écru / Bordeaux, вид сзади' })
       .getAttribute('src'),
   ).toBe('/images/clo/maille-ligne-back.webp');
-  fireEvent.click(screen.getByRole('button', { name: 'ДОБАВИТЬ В КОРЗИНУ' }));
+  fireEvent.click(screen.getByRole('button', { name: /добавить в корзину/i }));
   expect(addedSize).toBe('M');
   fireEvent.click(screen.getByRole('button', { name: 'Вид спереди' }));
   expect(

@@ -39,11 +39,18 @@ export function CartSummary({
         </p>
       ) : null}
       {step === 'bag' ? (
-        <button className="button dark full" disabled={!ready} onClick={onCheckout}>
+        <button
+          key="open-checkout"
+          type="button"
+          className="button dark full"
+          disabled={!ready}
+          onClick={onCheckout}
+        >
           ОФОРМИТЬ ЗАКАЗ <ArrowRight size={18} />
         </button>
       ) : (
         <button
+          key="submit-order"
           className="button dark full"
           type="submit"
           form="checkout-form"
@@ -55,7 +62,7 @@ export function CartSummary({
       )}
       <p className="summary-note">
         {step === 'bag'
-          ? 'Хорошие вещи начинаются с хорошего выбора.'
+          ? 'Стоимость доставки включена в итоговую сумму.'
           : 'Заказ сохранится только в этом магазине.'}
       </p>
     </div>

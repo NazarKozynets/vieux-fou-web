@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 import { subscribeNewsletter } from '../api/newsletter';
 
@@ -23,45 +23,36 @@ export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
   return (
     <section className="newsletter" aria-labelledby="newsletter-title">
       <div>
-        <p className="eyebrow">LA CORRESPONDANCE</p>
-        <h2 id="newsletter-title">
-          Продолжим
-          <br />
-          <i>знакомство?</i>
-        </h2>
+        <h2 id="newsletter-title">Подписка на обновления</h2>
+        <p>Оставьте email для новостей о товарах. Отправка писем пока не подключена.</p>
       </div>
       <div className="newsletter-right">
-        <p>
-          Новые вещи. Заметки из ателье.
-          <br />
-          Письма тем, кому близок наш почерк.
-        </p>
         {state === 'done' ? (
           <div className="newsletter-done" role="status">
             <Check size={24} strokeWidth={1.2} />
             <div>
-              <strong>Ты в списке.</strong>
-              <span>Email сохранён. До новых встреч.</span>
+              <strong>Email сохранён</strong>
+              <span>Спасибо за подписку.</span>
             </div>
           </div>
         ) : (
           <form onSubmit={subscribe}>
             <label className="sr-only" htmlFor="newsletter-email">
-              Твой email
+              Ваш email
             </label>
             <div className="newsletter-input">
               <input
                 id="newsletter-email"
                 name="email"
                 type="email"
-                placeholder="Твой email"
+                placeholder="Ваш email"
                 autoComplete="email"
                 maxLength={254}
                 disabled={state === 'pending'}
                 required
               />
               <button type="submit" aria-label="Подписаться" disabled={state === 'pending'}>
-                {state === 'pending' ? '…' : <ArrowUpRight size={29} strokeWidth={1} />}
+                {state === 'pending' ? 'Сохраняем…' : 'Подписаться'}
               </button>
             </div>
             <div className="consent">

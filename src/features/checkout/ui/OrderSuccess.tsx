@@ -15,7 +15,7 @@ export function OrderSuccess({ receipt, onClose }: { receipt: OrderReceipt; onCl
         Это пробное оформление. Деньги не списывались, отправка и письмо не создавались.
       </p>
       <button className="button dark full" onClick={onClose}>
-        ПРОДОЛЖИТЬ ЗНАКОМСТВО <ArrowRight size={18} />
+        Вернуться к товарам <ArrowRight size={18} />
       </button>
     </div>
   );

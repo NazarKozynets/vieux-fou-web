@@ -1,5 +1,7 @@
 # Client refactor report
 
+Historical report for the repository split. The storefront was subsequently changed to a plain catalog at the user's request; current design details are in [marketplace-redesign.md](marketplace-redesign.md).
+
 ## Scope
 
 Independent `client` npm package and lockfile, TypeScript/Vite/Vitest/ESLint/Prettier configuration and Node 24 engine pin. Development binds `127.0.0.1:5173`; preview binds `127.0.0.1:4173`. No Git initialization, commit, remote, deploy or sibling server changes were performed by the client task. Infrastructure files belong to the separate infrastructure task.

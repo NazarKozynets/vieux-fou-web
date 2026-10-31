@@ -9,12 +9,12 @@ export function CartHeader({
 }) {
   return (
     <div className="drawer-header">
-      <p className="eyebrow">VIEUX FOU / YOUR SELECTION</p>
+      <p className="eyebrow">Vieux Fou</p>
       <h2>
         {saved ? (
-          'C’est fait.'
+          'Заказ сохранён'
         ) : step === 'checkout' ? (
-          'ПОЧТИ ТВОЁ.'
+          'Оформление заказа'
         ) : (
           <>
             КОРЗИНА <sup>({count})</sup>

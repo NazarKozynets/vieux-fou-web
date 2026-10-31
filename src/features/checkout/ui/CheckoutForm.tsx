@@ -15,7 +15,7 @@ export function CheckoutForm({ customer, pending, onChange, onBack, submit }: Pr
       <button type="button" className="text-button back-to-bag" disabled={pending} onClick={onBack}>
         <ArrowLeft size={16} /> Вернуться в корзину
       </button>
-      <p className="checkout-intro">Куда отправить твой характер?</p>
+      <p className="checkout-intro">Контактные данные и адрес</p>
       {(
         [
           ['name', 'Имя и фамилия', 'text', 'name', 'Александр Иванов'],

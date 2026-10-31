@@ -48,7 +48,7 @@ export function ProductDetail({
         ) : null}
       </div>
       <div className="detail-content">
-        <p className="eyebrow">PREMIÈRE ÉTUDE / {product.tag ?? 'VIEUX FOU'}</p>
+        <p className="eyebrow">Vieux Fou · Артикул {product.id}</p>
         <h2>{product.name}</h2>
         <p className="detail-price">{money(product.price)}</p>
         <p className="detail-description">{product.description}</p>
@@ -57,7 +57,7 @@ export function ProductDetail({
           {product.color}
         </p>
         <div className="size-label">
-          <span>РАЗМЕР {size ? `/ ${size}` : ''}</span>
+          <span>Размер {size ? `/ ${size}` : ''}</span>
           <button className="text-button" onClick={() => setGuide(!guide)} aria-expanded={guide}>
             <Ruler size={15} /> Размерная сетка
           </button>
@@ -119,12 +119,12 @@ export function ProductDetail({
         >
           {added ? (
             <>
-              <span>ДОБАВЛЕНО В КОРЗИНУ</span>
+              <span>Добавлено в корзину</span>
               <Check size={19} />
             </>
           ) : (
             <>
-              <span>ДОБАВИТЬ В КОРЗИНУ</span>
+              <span>Добавить в корзину</span>
               <ArrowRight size={19} />
             </>
           )}
@@ -143,15 +143,15 @@ export function ProductDetail({
         </p>
         <div className="product-accordions">
           <details>
-            <summary>ПОСАДКА</summary>
+            <summary>Посадка</summary>
             <p>{product.fit}</p>
           </details>
           <details>
-            <summary>СОСТАВ И УХОД</summary>
+            <summary>Состав и уход</summary>
             <p>{product.composition}</p>
           </details>
           <details>
-            <summary>ДОСТАВКА</summary>
+            <summary>Доставка</summary>
             <p>
               {config ? (
                 <>
@@ -159,7 +159,7 @@ export function ProductDetail({
                   {money(config.freeShippingFrom)}. Реальная отправка в этой версии не выполняется.
                 </>
               ) : (
-                'Условия доставки временно недоступны. Попробуйте обновить коллекцию.'
+                'Условия доставки временно недоступны. Попробуйте обновить каталог.'
               )}
             </p>
           </details>

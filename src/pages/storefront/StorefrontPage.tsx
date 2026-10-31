@@ -8,10 +8,8 @@ import { useFavorites } from '../../features/favorites/model/useFavorites';
 import { loadStorefront } from '../../features/catalog/api/catalog';
 import { ProductDetail } from '../../entities/product/ui/ProductDetail';
 import { Cart } from '../../widgets/cart/Cart';
-import { Atelier, Campaign, Footer, Header, type Info } from '../../widgets/brand/Brand';
-import { MobileMenu } from '../../widgets/brand/MobileMenu';
+import { Footer, Header, type Info } from '../../widgets/brand/Brand';
 import { InfoDialog } from '../../widgets/brand/InfoDialog';
-import { SearchDialog } from '../../features/search/ui/SearchDialog';
 import { Collection } from '../../features/catalog/ui/Collection';
 import { Newsletter } from '../../features/newsletter/ui/Newsletter';
 
@@ -22,13 +20,12 @@ export function StorefrontPage() {
   const [loadError, setLoadError] = useState('');
   const [retry, setRetry] = useState(0);
   const [category, setCategory] = useState<'all' | Category>('all');
+  const [query, setQuery] = useState('');
   const { favorites, setFavorites, toggleFavorite } = useFavorites();
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const { cart, setCart } = useCart();
   const [selected, setSelected] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [info, setInfo] = useState<Info>(null);
   const [toast, setToast] = useState('');
 
@@ -72,9 +69,8 @@ export function StorefrontPage() {
   function goToCollection(nextCategory: 'all' | Category = 'all', onlyFavorites = false) {
     setCategory(nextCategory);
     setFavoritesOnly(onlyFavorites);
-    setMobileOpen(false);
     document.getElementById('collection')?.scrollIntoView({
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      behavior: 'instant',
     });
   }
   function addProduct(product: Product, size: Size) {
@@ -86,37 +82,30 @@ export function StorefrontPage() {
     setCartOpen(true);
     setToast('');
   }
-  function openStory() {
-    setMobileOpen(false);
-    setInfo('story');
-  }
 
   return (
-    <div id="top" className="atelier-site">
+    <div id="top" className="store-site">
       <a className="skip-link" href="#collection">
-        Перейти к коллекции
+        Перейти к каталогу
       </a>
       <Header
         count={cart.reduce((sum, item) => sum + item.quantity, 0)}
         favorites={favorites.length}
-        onMenu={() => setMobileOpen(true)}
-        onSearch={() => setSearchOpen(true)}
+        query={query}
+        onQuery={setQuery}
         onCart={openCart}
-        onCollection={() => goToCollection()}
+        onCollection={goToCollection}
         onFavorites={() => goToCollection('all', true)}
-        onStory={openStory}
+        onInfo={setInfo}
       />
       <main>
-        <Campaign
-          products={products}
-          onSelect={setSelected}
-          onCollection={() => goToCollection()}
-        />
         <Collection
           products={products}
           loading={loading}
           error={loadError}
           onRetry={retryLoad}
+          query={query}
+          onQuery={setQuery}
           category={category}
           onCategory={(value) => {
             setCategory(value);
@@ -128,16 +117,15 @@ export function StorefrontPage() {
           onFavorite={toggleFavorite}
           onSelect={setSelected}
         />
-        <Atelier onStory={openStory} />
         <Newsletter onPrivacy={() => setInfo('privacy')} />
       </main>
-      <Footer onCollection={() => goToCollection()} onInfo={setInfo} />
+      <Footer onInfo={setInfo} />
       {toast && !selected ? (
         <div className="toast" role="status">
           <Check size={17} />
           <span>{toast}</span>
           <button onClick={openCart}>
-            ОТКРЫТЬ <ArrowRight size={14} />
+            В корзину <ArrowRight size={14} />
           </button>
         </div>
       ) : null}
@@ -163,33 +151,7 @@ export function StorefrontPage() {
           }
         />
       ) : null}
-      {searchOpen ? (
-        <SearchDialog
-          products={products}
-          onClose={() => setSearchOpen(false)}
-          onSelect={(product) => {
-            setSearchOpen(false);
-            setSelected(product);
-          }}
-        />
-      ) : null}
-      {mobileOpen ? (
-        <MobileMenu
-          favorites={favorites.length}
-          onClose={() => setMobileOpen(false)}
-          onCollection={goToCollection}
-          onFavorites={() => goToCollection('all', true)}
-          onStory={openStory}
-        />
-      ) : null}
-      {info ? (
-        <InfoDialog
-          config={config}
-          info={info}
-          onClose={() => setInfo(null)}
-          onCollection={() => goToCollection()}
-        />
-      ) : null}
+      {info ? <InfoDialog config={config} info={info} onClose={() => setInfo(null)} /> : null}
     </div>
   );
 }
