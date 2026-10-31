@@ -1,0 +1,23 @@
+# Vieux Fou client
+
+Independent React 19 + Vite storefront. Node.js 24 and npm are required. The server is a separate repository; no parent workspace, runtime shared package, or sibling checkout is used to install, test, or build this client.
+
+```sh
+npm ci
+npm run dev
+```
+
+Development: `http://127.0.0.1:5173`. Build with `npm run build`; preview the resulting `dist` at `http://127.0.0.1:4173` with `npm run preview`. Vite preview serves built assets only; for working `/api` requests use the configured public API URL or the Nginx setup described in [infrastructure](docs/infrastructure.md).
+
+Copy `.env.example` to `.env.local` when overriding local settings. `API_PROXY_TARGET` controls the development `/api` proxy (default `http://127.0.0.1:3000`). `VITE_API_BASE_URL` is a public, build-time API base URL (default `/api`); an absolute URL must permit this browser origin through CORS. Do not put credentials or secrets in `VITE_` variables.
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run check:architecture
+npm run api:check
+npm run build
+```
+
+`npm run format:check` checks formatting. See [architecture](docs/architecture.md) for dependency boundaries and checkout/persistence behavior, and [API contract updates](docs/api-contract.md) for the offline generation workflow. The current brand artwork, fonts, assets and CSS are preserved; see [asset provenance](docs/assets.md).
