@@ -27,6 +27,15 @@ export function filterProducts(
   const minimum = filters.minPrice === '' ? 0 : Number(filters.minPrice);
   const maximum = filters.maxPrice === '' ? Infinity : Number(filters.maxPrice);
   const visible = products.filter((product) => {
+    if (
+      (filters.category !== 'all' && product.category !== filters.category) ||
+      (filters.favoritesOnly && !filters.favorites.has(product.id)) ||
+      (filters.sizes.length && !filters.sizes.some((size) => product.sizes.includes(size))) ||
+      !(product.price >= minimum && product.price <= maximum)
+    )
+      return false;
+    // Most catalogue renders have no search text; avoid translating every product then.
+    if (!words.length) return true;
     const categoryLabel =
       categories.find((category) => category.id === product.category)?.label ?? '';
     const text = normalize(
@@ -34,14 +43,7 @@ export function filterProducts(
         .flatMap((value) => [value, translate(value, locale)])
         .join(' '),
     );
-    return (
-      (filters.category === 'all' || product.category === filters.category) &&
-      (!filters.favoritesOnly || filters.favorites.has(product.id)) &&
-      (!filters.sizes.length || filters.sizes.some((size) => product.sizes.includes(size))) &&
-      product.price >= minimum &&
-      product.price <= maximum &&
-      words.every((word) => text.includes(word))
-    );
+    return words.every((word) => text.includes(word));
   });
   if (sort === 'price-asc') visible.sort((a, b) => a.price - b.price);
   if (sort === 'price-desc') visible.sort((a, b) => b.price - a.price);

@@ -1,5 +1,7 @@
 # Frontend rules
 
+Start with [development rules](docs/development.md), the [existing component catalog](docs/components.md) and the [module map](docs/modules.md). Reuse current components when their semantics match; do not invent a generic component that the catalog does not provide.
+
 ## Brand shell and icons
 
 - The header has no search field, search trigger or shipping announcement strip. Keep the compact language control, original centered logo, wishlist and bag. Search belongs inside expandable catalogue filters, with the existing shared query/reset behavior.

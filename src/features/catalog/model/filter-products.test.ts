@@ -57,6 +57,12 @@ const defaults: CatalogCriteria = {
 };
 
 describe('catalog filtering', () => {
+  it.each(['minPrice', 'maxPrice'] as const)(
+    'does not match products against a malformed %s',
+    (bound) => {
+      expect(filterProducts(products, { ...defaults, [bound]: 'invalid' }, 'featured')).toEqual([]);
+    },
+  );
   it.each([
     ['uk', 'чорна футболка'],
     ['en', 'black t-shirt'],

@@ -37,4 +37,3 @@
 - [x] Observe real automatic cycle on desktop and phone, capture screenshots. Update rules and motion documentation.
 
 No commits: workspace contains pre-existing changes from other tasks.
-

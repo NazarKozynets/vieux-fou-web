@@ -1,0 +1,9 @@
+# Catalog feature
+
+`api/catalog.ts` starts products/configuration reads together and validates shipping configuration. The page owns loading, cancellation, retry and reconciliation of saved selections after successful loading.
+
+`model/filter-products.ts` is a pure localized filter/sort; it does not mutate the loaded list. Cheap category/size/price/favorite checks precede search work. Empty queries do not translate/normalize every product. `ui/Collection` owns controlled filters and composes the product-specific controls/results.
+
+Categories come from all loaded products, not the filtered result. The four-product MVP returns a complete list; pagination/virtualization requires measured pressure and an explicit behavior/API design. The 100/1000-product browser fixtures measure current client limits without changing production catalog data.
+
+Tests cover localization, combined constraints, numeric boundaries, ordering and nonmutation. The separate benchmark writes ignored local timing artifacts; do not turn hardware-specific timings into brittle unit assertions.

@@ -9,7 +9,7 @@ app → pages → widgets → features → entities → shared
 - `app`: the application entry and global design styles.
 - `pages/storefront`: composition, storefront loading lifecycle and navigation/overlay state.
 - `widgets/brand`: header, campaign, atelier, footer and informational/mobile dialogs. `widgets/cart` composes cart and checkout features into the existing drawer.
-- `features/catalog`: parallel catalog/store-config reads and collection controls. `cart`: validated local cart state and line/summary/shipping UI. `checkout`: request function, customer form, pending/error/receipt state and idempotent retry. `favorites`, `search`, `newsletter`: their respective local state, search UI and subscription request/UI.
+- `features/catalog`: parallel catalog/store-config reads, search and collection controls. `cart`: validated local cart state and line/summary/shipping UI. `checkout`: request function, customer form, pending/error/receipt state and idempotent retry. `favorites` and `newsletter`: their respective local state and subscription request/UI. There is no separate search feature slice.
 - `entities/product`: product-specific UI, category labels and product type exports.
 - `shared`: HTTP transport, generated API declarations, public environment configuration, storage/money helpers and native dialog shell.
 

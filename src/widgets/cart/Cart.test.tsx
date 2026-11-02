@@ -97,7 +97,7 @@ it('keeps the submitted cart locked until the saved receipt arrives', async () =
     total: 1950,
     currency: 'UAH',
     status: 'demo',
-    items: [],
+    items: [{ productId: product.id, name: product.name, size: 'M', quantity: 1, unitPrice: 1800 }],
     createdAt: '2026-10-31T00:00:00.000Z',
   };
   finish(
@@ -197,7 +197,15 @@ it('preserves the cart and request key across an ambiguous network failure', asy
       total: 1950,
       currency: 'UAH',
       status: 'demo',
-      items: [],
+      items: [
+        {
+          productId: retryProduct.id,
+          name: retryProduct.name,
+          size: 'M',
+          quantity: 1,
+          unitPrice: 1800,
+        },
+      ],
       createdAt: '2026-10-31T00:00:00.000Z',
     });
   });

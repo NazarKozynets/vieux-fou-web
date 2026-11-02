@@ -5,3 +5,8 @@ package-lock.json
 contracts/openapi.json
 src/shared/api/generated
 public
+.cache
+# Generated audit evidence: preserve its original serialization.
+docs/design/**/geometry.json
+docs/design/**/stability.json
+docs/qa/**/results.json

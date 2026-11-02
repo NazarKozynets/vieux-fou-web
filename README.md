@@ -24,6 +24,8 @@ npm run build
 
 # Mascot motion
 
+Development references: [rules](docs/development.md), [ready components](docs/components.md), [module map](docs/modules.md), [security model](SECURITY.md), [quality review](docs/quality-review-2026-11-02.md) and [roadmap](docs/roadmap.md).
+
 The default API activity indicator is the approved old man walking in place. A separate decorative pass runs behind the storefront every 15 seconds. See [motion behavior](docs/mascot-motion.md) and the mandatory [frontend rules](AGENTS.md).
 
 The current header has no search or shipping strip. Search is inside catalogue filters; categories reflect actual products. Common copy does not promise specific product types. Gothic SVG icons come from `shared/ui/BrandIcon.tsx`; see [verification](docs/quiet-header-verification.md).
