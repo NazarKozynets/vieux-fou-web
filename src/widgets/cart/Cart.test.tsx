@@ -35,7 +35,7 @@ it('keeps the submitted cart locked until the saved receipt arrives', async () =
     name: 'Le Fou Tee',
     category: 'tees',
     price: 1800,
-    color: 'Чёрный',
+    color: 'Чорний',
     colorHex: '#222',
     image: '/images/tee.png',
     sizes: ['M'],
@@ -65,26 +65,26 @@ it('keeps the submitted cart locked until the saved receipt arrives', async () =
     );
   }
   render(<Harness />);
-  fireEvent.click(screen.getByRole('button', { name: 'ОФОРМИТЬ ЗАКАЗ' }));
+  fireEvent.click(screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }));
   for (const [label, value] of [
-    ['Имя и фамилия', 'Test Customer'],
+    ['Ім’я та прізвище', 'Test Customer'],
     ['Email', 'test@example.com'],
     ['Телефон', '+380991234567'],
-    ['Город', 'Киев'],
-    ['Улица, дом, квартира', 'Тестовая, 10'],
+    ['Місто', 'Київ'],
+    ['Вулиця, будинок, квартира', 'Тестовая, 10'],
   ]) {
     fireEvent.change(screen.getByLabelText(label!), { target: { value } });
   }
   fireEvent.submit(document.getElementById('checkout-form')!);
-  await screen.findByRole('button', { name: 'СОХРАНЯЕМ…' });
-  expect((screen.getByRole('button', { name: 'Закрыть окно' }) as HTMLButtonElement).disabled).toBe(
-    true,
-  );
+  await screen.findByRole('button', { name: 'ЗБЕРІГАЄМО…' });
   expect(
-    (screen.getByRole('button', { name: 'Вернуться в корзину' }) as HTMLButtonElement).disabled,
+    (screen.getByRole('button', { name: 'Закрити вікно' }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+  expect(
+    (screen.getByRole('button', { name: 'Повернутися до кошика' }) as HTMLButtonElement).disabled,
   ).toBe(true);
   fireEvent(
-    screen.getByRole('dialog', { name: 'Оформление заказа' }),
+    screen.getByRole('dialog', { name: 'Оформлення замовлення' }),
     new Event('cancel', { cancelable: true }),
   );
   expect(screen.queryByText('Cart dismissed')).toBeNull();
@@ -107,7 +107,7 @@ it('keeps the submitted cart locked until the saved receipt arrives', async () =
     }),
   );
   await waitFor(() => expect(screen.getByText('Cart cleared after save')).toBeTruthy());
-  expect(screen.getByRole('heading', { name: 'Тестовый заказ сохранён' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Тестове замовлення збережено' })).toBeTruthy();
 });
 
 it('uses the server shipping policy and blocks checkout while it is unavailable', () => {
@@ -134,7 +134,7 @@ it('uses the server shipping policy and blocks checkout while it is unavailable'
   };
   const { rerender } = render(<Cart {...props} config={null} />);
   expect(
-    (screen.getByRole('button', { name: 'ОФОРМИТЬ ЗАКАЗ' }) as HTMLButtonElement).disabled,
+    (screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }) as HTMLButtonElement).disabled,
   ).toBe(true);
   rerender(
     <Cart {...props} config={{ currency: 'UAH', shippingPrice: 700, freeShippingFrom: 10000 }} />,
@@ -142,7 +142,7 @@ it('uses the server shipping policy and blocks checkout while it is unavailable'
   expect(screen.getByText('700 ₴')).toBeTruthy();
   expect(screen.getByText('2 700 ₴')).toBeTruthy();
   expect(
-    (screen.getByRole('button', { name: 'ОФОРМИТЬ ЗАКАЗ' }) as HTMLButtonElement).disabled,
+    (screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }) as HTMLButtonElement).disabled,
   ).toBe(false);
 });
 
@@ -171,13 +171,13 @@ function renderCheckout(onComplete = () => {}) {
       onQuantity={() => {}}
     />,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'ОФОРМИТЬ ЗАКАЗ' }));
+  fireEvent.click(screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }));
   for (const [label, value] of [
-    ['Имя и фамилия', 'Test Customer'],
+    ['Ім’я та прізвище', 'Test Customer'],
     ['Email', 'test@example.com'],
     ['Телефон', '+380991234567'],
-    ['Город', 'Киев'],
-    ['Улица, дом, квартира', 'Тестовая, 10'],
+    ['Місто', 'Київ'],
+    ['Вулиця, будинок, квартира', 'Тестовая, 10'],
   ])
     fireEvent.change(screen.getByLabelText(label!), { target: { value } });
 }
@@ -224,5 +224,5 @@ it('does not clear the cart when an HTTP success has no saved receipt', async ()
   fireEvent.submit(document.getElementById('checkout-form')!);
   await screen.findByRole('alert');
   expect(completed).toBe(false);
-  expect(screen.getByRole('button', { name: 'СОЗДАТЬ ТЕСТОВЫЙ ЗАКАЗ' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'СТВОРИТИ ТЕСТОВЕ ЗАМОВЛЕННЯ' })).toBeTruthy();
 });

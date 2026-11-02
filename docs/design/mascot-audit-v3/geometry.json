@@ -1,0 +1,368 @@
+{
+  "look": [
+    {
+      "slot": 0,
+      "source": 0,
+      "bbox": [
+        36,
+        17,
+        284,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 1,
+      "source": 1,
+      "bbox": [
+        38,
+        17,
+        281,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 2,
+      "source": 2,
+      "bbox": [
+        47,
+        17,
+        272,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 3,
+      "source": 3,
+      "bbox": [
+        44,
+        19,
+        275,
+        371
+      ],
+      "height": 352,
+      "baseline": 371
+    },
+    {
+      "slot": 4,
+      "source": 3,
+      "bbox": [
+        44,
+        19,
+        275,
+        371
+      ],
+      "height": 352,
+      "baseline": 371
+    },
+    {
+      "slot": 5,
+      "source": 5,
+      "bbox": [
+        45,
+        17,
+        275,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 6,
+      "source": 6,
+      "bbox": [
+        49,
+        17,
+        271,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 7,
+      "source": 7,
+      "bbox": [
+        55,
+        17,
+        264,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 8,
+      "source": 8,
+      "bbox": [
+        39,
+        17,
+        281,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 9,
+      "source": 9,
+      "bbox": [
+        37,
+        17,
+        283,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    }
+  ],
+  "edge": [
+    {
+      "slot": 0,
+      "source": 1,
+      "bbox": [
+        69,
+        18,
+        251,
+        371
+      ],
+      "height": 353,
+      "baseline": 371
+    },
+    {
+      "slot": 1,
+      "source": 1,
+      "bbox": [
+        69,
+        18,
+        251,
+        371
+      ],
+      "height": 353,
+      "baseline": 371
+    },
+    {
+      "slot": 2,
+      "source": 2,
+      "bbox": [
+        69,
+        17,
+        251,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 3,
+      "source": 3,
+      "bbox": [
+        75,
+        17,
+        245,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 4,
+      "source": 4,
+      "bbox": [
+        92,
+        18,
+        227,
+        371
+      ],
+      "height": 353,
+      "baseline": 371
+    },
+    {
+      "slot": 5,
+      "source": 5,
+      "bbox": [
+        86,
+        18,
+        233,
+        371
+      ],
+      "height": 353,
+      "baseline": 371
+    },
+    {
+      "slot": 6,
+      "source": 6,
+      "bbox": [
+        81,
+        17,
+        239,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 7,
+      "source": 7,
+      "bbox": [
+        91,
+        17,
+        229,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 8,
+      "source": 8,
+      "bbox": [
+        67,
+        17,
+        253,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 9,
+      "source": 9,
+      "bbox": [
+        71,
+        17,
+        248,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    }
+  ],
+  "sweater": [
+    {
+      "slot": 0,
+      "source": 0,
+      "bbox": [
+        65,
+        17,
+        255,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 1,
+      "source": 1,
+      "bbox": [
+        61,
+        19,
+        258,
+        371
+      ],
+      "height": 352,
+      "baseline": 371
+    },
+    {
+      "slot": 2,
+      "source": 2,
+      "bbox": [
+        55,
+        18,
+        264,
+        371
+      ],
+      "height": 353,
+      "baseline": 371
+    },
+    {
+      "slot": 3,
+      "source": 3,
+      "bbox": [
+        64,
+        17,
+        255,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 4,
+      "source": 4,
+      "bbox": [
+        68,
+        18,
+        252,
+        371
+      ],
+      "height": 353,
+      "baseline": 371
+    },
+    {
+      "slot": 5,
+      "source": 5,
+      "bbox": [
+        64,
+        17,
+        256,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 6,
+      "source": 6,
+      "bbox": [
+        70,
+        17,
+        250,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 7,
+      "source": 7,
+      "bbox": [
+        54,
+        17,
+        265,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 8,
+      "source": 8,
+      "bbox": [
+        45,
+        17,
+        275,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    },
+    {
+      "slot": 9,
+      "source": 9,
+      "bbox": [
+        55,
+        17,
+        265,
+        371
+      ],
+      "height": 354,
+      "baseline": 371
+    }
+  ]
+}

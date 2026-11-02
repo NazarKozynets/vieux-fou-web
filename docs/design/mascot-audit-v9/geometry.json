@@ -1,0 +1,237 @@
+{
+  "sweater": [
+    {
+      "frame": 0,
+      "source": "v8-0",
+      "bbox": [
+        225,
+        17,
+        415,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 140
+    },
+    {
+      "frame": 1,
+      "source": "v8-1",
+      "bbox": [
+        221,
+        19,
+        418,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 140
+    },
+    {
+      "frame": 2,
+      "source": "v8-2",
+      "bbox": [
+        215,
+        18,
+        424,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 140
+    },
+    {
+      "frame": 3,
+      "source": "v8-3",
+      "bbox": [
+        224,
+        17,
+        415,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 140
+    },
+    {
+      "frame": 4,
+      "source": "v8-4",
+      "bbox": [
+        228,
+        18,
+        412,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 140
+    },
+    {
+      "frame": 5,
+      "source": "v8-5",
+      "bbox": [
+        224,
+        17,
+        416,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 140
+    },
+    {
+      "frame": 6,
+      "source": "v8-6",
+      "bbox": [
+        230,
+        17,
+        410,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 140
+    },
+    {
+      "frame": 7,
+      "source": "shh-chin",
+      "bbox": [
+        228,
+        17,
+        411,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 100
+    },
+    {
+      "frame": 8,
+      "source": "shh-chest",
+      "bbox": [
+        224,
+        17,
+        409,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 100
+    },
+    {
+      "frame": 9,
+      "source": "shh-waist",
+      "bbox": [
+        224,
+        17,
+        407,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 100
+    },
+    {
+      "frame": 10,
+      "source": "v8-7",
+      "bbox": [
+        214,
+        17,
+        425,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 100
+    },
+    {
+      "frame": 11,
+      "source": "v8-8",
+      "bbox": [
+        218,
+        17,
+        423,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 100
+    },
+    {
+      "frame": 12,
+      "source": "v8-9",
+      "bbox": [
+        206,
+        17,
+        424,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 100
+    },
+    {
+      "frame": 13,
+      "source": "v8-10",
+      "bbox": [
+        178,
+        17,
+        416,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 100
+    },
+    {
+      "frame": 14,
+      "source": "v8-11",
+      "bbox": [
+        205,
+        17,
+        435,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 100
+    },
+    {
+      "frame": 15,
+      "source": "v8-12",
+      "bbox": [
+        193,
+        17,
+        415,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 100
+    },
+    {
+      "frame": 16,
+      "source": "v8-13",
+      "bbox": [
+        210,
+        17,
+        419,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 100
+    },
+    {
+      "frame": 17,
+      "source": "v8-14",
+      "bbox": [
+        216,
+        17,
+        595,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 100
+    },
+    {
+      "frame": 18,
+      "source": "v8-15",
+      "bbox": [
+        215,
+        17,
+        425,
+        371
+      ],
+      "baseline": 371,
+      "duration_ms": 140
+    }
+  ],
+  "preserved_atlas_hashes": {
+    "walk-v7.webp": "2bb49b3a587b896bdd0cc6ee81116a452afe87dbef3b5dd64a2d5148a883c8a9",
+    "edge-v8.webp": "b0582a43ceb66f799c6474e0f2b85cbce0e42f54a13d3a0d36f0c52cd4f39fea",
+    "sweater-prop.webp": "64b5044f5f6370f583561e84ff8b984dc7527f089905578c3d884472aff597d4"
+  }
+}

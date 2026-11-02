@@ -1,4 +1,5 @@
-import { ArrowRight } from 'lucide-react';
+import { BrandIcon } from '../../../shared/ui/BrandIcon';
+import { useI18n } from '../../../shared/i18n/useI18n';
 import type { Product } from '../../../entities/product/model/types';
 import { ProductCard } from '../../../entities/product/ui/ProductCard';
 
@@ -25,22 +26,25 @@ export function CatalogResults({
   onFavorite,
   onSelect,
 }: Props) {
+  const { t } = useI18n();
   if (error)
     return (
       <div className="catalog-message" role="alert">
-        <h2>Не удалось загрузить товары</h2>
-        <p>{error}</p>
+        <h2>{t('Не удалось загрузить товары')}</h2>
+        <p>{t(error)}</p>
         <button className="button dark" onClick={onRetry}>
-          Попробовать снова <ArrowRight size={17} />
+          {t('Попробовать снова')} <BrandIcon name="arrow-right" size={17} />
         </button>
       </div>
     );
   if (loading)
     return (
-      <div className="product-grid" aria-label="Загрузка товаров" aria-busy="true">
+      <div className="product-grid" aria-label={t('Загрузка товаров')} aria-busy="true">
         {[1, 2, 3, 4].map((id) => (
           <div className="product-skeleton" key={id}>
             <div />
+            <span />
+            <span />
             <span />
             <span />
           </div>
@@ -51,14 +55,14 @@ export function CatalogResults({
     const emptyFavorites = favoritesOnly && !favorites.size;
     return (
       <div className="catalog-message">
-        <h2>{emptyFavorites ? 'В избранном пока нет товаров' : 'Товары не найдены'}</h2>
+        <h2>{emptyFavorites ? t('В избранном пока нет товаров') : t('Товары не найдены')}</h2>
         <p>
           {emptyFavorites
-            ? 'Нажмите на сердечко в карточке, чтобы сохранить товар.'
-            : 'Измените запрос или сбросьте выбранные фильтры.'}
+            ? t('Нажмите на сердечко в карточке, чтобы сохранить товар.')
+            : t('Измените запрос или сбросьте выбранные фильтры.')}
         </p>
         <button className="button" onClick={onReset}>
-          Показать все товары
+          {t('Показать все товары')}
         </button>
       </div>
     );

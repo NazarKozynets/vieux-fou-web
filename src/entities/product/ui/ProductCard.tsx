@@ -1,6 +1,6 @@
-import { ChevronRight, Heart } from 'lucide-react';
+import { BrandIcon } from '../../../shared/ui/BrandIcon';
+import { useI18n } from '../../../shared/i18n/useI18n';
 import type { Product } from '../model/types';
-import { categories } from '../model/categories';
 import { money } from '../../../shared/lib/money';
 
 interface Props {
@@ -11,27 +11,19 @@ interface Props {
   onOpen: () => void;
 }
 export function ProductCard({ product, priority = false, favorite, onFavorite, onOpen }: Props) {
-  const category = categories.find((item) => item.id === product.category)?.label ?? 'Одежда';
+  const { t } = useI18n();
   return (
     <article className="product-card">
-      <div className="product-card-top">
-        <p className="product-category">{category}</p>
-        <h3>
-          <button className="product-title" onClick={onOpen}>
-            {product.name}
-          </button>
-        </h3>
-        <p className="product-color">{product.color}</p>
-      </div>
       <div className="product-image-wrap">
         <button
           className="product-image-button"
           onClick={onOpen}
-          aria-label={'Открыть ' + product.name}
+          aria-label={t('Открыть') + ' ' + t(product.name)}
         >
           <img
+            draggable={false}
             src={product.image}
-            alt={product.name}
+            alt={t(product.name)}
             loading={priority ? 'eager' : 'lazy'}
             fetchPriority={priority ? 'high' : 'auto'}
             width="1080"
@@ -39,6 +31,7 @@ export function ProductCard({ product, priority = false, favorite, onFavorite, o
           />
           {product.images?.[1] ? (
             <img
+              draggable={false}
               className="product-back-image"
               src={product.images[1]}
               alt=""
@@ -51,19 +44,27 @@ export function ProductCard({ product, priority = false, favorite, onFavorite, o
         <button
           className={'icon-button favorite' + (favorite ? ' is-favorite' : '')}
           onClick={onFavorite}
-          aria-label={(favorite ? 'Убрать из избранного: ' : 'В избранное: ') + product.name}
+          aria-label={
+            (favorite ? t('Убрать из избранного:') + ' ' : t('В избранное:') + ' ') +
+            t(product.name)
+          }
           aria-pressed={favorite}
         >
-          <Heart size={19} fill={favorite ? 'currentColor' : 'none'} strokeWidth={1.5} />
+          <BrandIcon name="heart" size={19} filled={favorite} />
         </button>
       </div>
-      <div className="product-card-bottom">
+      <div className="product-card-info">
+        <h3>
+          <button className="product-title" onClick={onOpen}>
+            {t(product.name)}
+          </button>
+        </h3>
+        <p className="product-color">{t(product.color)}</p>
         <p className="product-price">{money(product.price)}</p>
         <button className="product-buy" onClick={onOpen}>
-          Выбрать размер <ChevronRight size={14} />
+          {t('Выбрать размер')}
         </button>
       </div>
-      <p className="product-sizes">{product.sizes.join(' · ')}</p>
     </article>
   );
 }

@@ -57,6 +57,17 @@ const defaults: CatalogCriteria = {
 };
 
 describe('catalog filtering', () => {
+  it.each([
+    ['uk', 'чорна футболка'],
+    ['en', 'black t-shirt'],
+    ['en', 't-shirts black'],
+  ] as const)('searches translated product copy in %s', (locale, query) => {
+    expect(
+      filterProducts(products, { ...defaults, query }, 'featured', locale).map(
+        (product) => product.id,
+      ),
+    ).toEqual(['black']);
+  });
   it('combines search words, category, size and an inclusive price range', () => {
     const result = filterProducts(
       products,

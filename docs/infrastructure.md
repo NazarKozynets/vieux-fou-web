@@ -10,13 +10,13 @@ npm ci
 npm run dev
 ```
 
-Vite serves `http://127.0.0.1:5173` and proxies `/api` to `API_PROXY_TARGET`, which defaults to `http://127.0.0.1:3000`. Restart the dev server after changing its environment.
+Vite serves `http://localhost:3001` and proxies `/api` to `API_PROXY_TARGET`, which defaults to `http://127.0.0.1:3000`. Restart the dev server after changing its environment.
 
 The three API variables serve different stages:
 
 | Variable            | Used by                                  | Default                            | Change takes effect |
 | ------------------- | ---------------------------------------- | ---------------------------------- | ------------------- |
-| `API_PROXY_TARGET`  | Vite development server                  | `http://127.0.0.1:3000`            | Restart Vite        |
+| `API_PROXY_TARGET`  | Vite dev and preview servers             | `http://127.0.0.1:3000`            | Restart Vite        |
 | `VITE_API_BASE_URL` | Browser bundle at build time             | `/api`                             | Rebuild client      |
 | `API_UPSTREAM`      | Nginx reverse proxy at container startup | `http://host.docker.internal:3000` | Recreate container  |
 
@@ -33,7 +33,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Open `http://127.0.0.1:8080`. Set `CLIENT_PORT` to change the published host port. The container uses the official `nginx:stable-alpine` image, runs as `nginx`, and listens on unprivileged port 8080. `GET /healthz` checks the static server; it does not check the backend. `/api` routes to the runtime upstream, and other application routes fall back to `index.html`.
+Open `http://localhost:3001`. Set `CLIENT_PORT` to change the published host port. The container uses the official `nginx:stable-alpine` image, runs as `nginx`, and listens on unprivileged port 8080. `GET /healthz` checks the static server; it does not check the backend. `/api` routes to the runtime upstream, and other application routes fall back to `index.html`.
 
 The default upstream reaches an API running on the Docker host. Compose adds `host.docker.internal:host-gateway` for Linux hosts. That API must be reachable from the container; on a Linux host, bind the API to an accessible interface such as `HOST=0.0.0.0`. The combined stack below connects over the internal Compose network.
 
@@ -50,7 +50,7 @@ docker compose config
 docker compose up --build -d
 ```
 
-Open `http://127.0.0.1:8080`. The client waits for the API healthcheck and proxies `/api` to `http://server:3000`. SQLite data lives in the server's named volume. The parent folder does not need to be a Git repository; each checkout retains its own canonical infrastructure files.
+Open `http://localhost:3001`. The client waits for the API healthcheck and proxies `/api` to `http://server:3000`. SQLite data lives in the server's named volume. The parent folder does not need to be a Git repository; each checkout retains its own canonical infrastructure files.
 
 For the optional PostgreSQL profile, follow the server's infrastructure guide to set `DATABASE_DRIVER=postgres` and a `DATABASE_URL` using service name `postgres`, then run from the parent directory:
 

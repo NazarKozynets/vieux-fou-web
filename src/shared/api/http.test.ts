@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { api } from './http';
+import { requestActivity } from './request-activity';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -36,3 +37,47 @@ it('uses the configured base URL for HTTP requests', async () => {
   expect(requested).toBe('https://shop.example.test/shop-api/products');
   vi.unstubAllEnvs();
 });
+
+it('keeps activity until all parallel requests and their response bodies finish', async () => {
+  let finishFirst!: (response: Response) => void;
+  let finishBody!: (body: unknown) => void;
+  const body = new Promise((resolve) => {
+    finishBody = resolve;
+  });
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            finishFirst = resolve;
+          }),
+      )
+      .mockResolvedValueOnce({ ok: true, json: () => body }),
+  );
+  const first = api('/products');
+  const second = api('/config');
+  expect(requestActivity.getSnapshot()).toBe(2);
+  finishFirst(Response.json([]));
+  await first;
+  expect(requestActivity.getSnapshot()).toBe(1);
+  finishBody({});
+  await second;
+  expect(requestActivity.getSnapshot()).toBe(0);
+});
+
+it.each(['network', 'http', 'body', 'abort'])(
+  'clears activity after a %s failure',
+  async (failure) => {
+    vi.stubGlobal('fetch', async () => {
+      if (failure === 'network') throw new TypeError('offline');
+      if (failure === 'abort') throw new DOMException('Aborted', 'AbortError');
+      return failure === 'http'
+        ? Response.json({ message: 'Invalid' }, { status: 400 })
+        : new Response('invalid json');
+    });
+    await expect(api('/products')).rejects.toThrow();
+    expect(requestActivity.getSnapshot()).toBe(0);
+  },
+);

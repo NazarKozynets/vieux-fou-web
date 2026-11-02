@@ -1,4 +1,7 @@
 import { API_BASE_URL } from '../config/environment';
+import { requestActivity } from './request-activity';
+import { getLocale } from '../i18n/locale';
+import { messages } from '../i18n/messages';
 
 export class ApiError extends Error {
   constructor(
@@ -10,10 +13,15 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, options?: RequestInit): Promise<T> {
+  const finish = requestActivity.begin();
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...options?.headers },
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept-Language': getLocale(),
+        ...options?.headers,
+      },
       signal: options?.signal
         ? AbortSignal.any([options.signal, AbortSignal.timeout(12000)])
         : AbortSignal.timeout(12000),
@@ -23,7 +31,7 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
         message?: string | string[];
       } | null;
       const message =
-        typeof data?.message === 'string'
+        typeof data?.message === 'string' && Object.hasOwn(messages, data.message)
           ? data.message
           : response.status === 400
             ? 'Проверьте данные формы и попробуйте ещё раз.'
@@ -36,5 +44,7 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
       throw error;
     }
     throw new ApiError('Нет связи с магазином. Проверьте соединение и попробуйте ещё раз.', 0);
+  } finally {
+    finish();
   }
 }

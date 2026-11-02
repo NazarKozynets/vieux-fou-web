@@ -1,8 +1,10 @@
 # Assets and licenses
 
+The approved walking mascot also has a production transparent WebP sprite at `public/images/brand/walk-sprite.webp`. It derives from the generated ten-frame sheet and prompt in `public/previews/walk-oil/`; see [mascot-motion.md](mascot-motion.md) for normalization, usage and motion rules. The preview MP4 is not loaded by the storefront.
+
 The frontend refactor preserves the existing local files in `public/`, including the Vieux Fou wordmark/monogram, favicon and original CLO-derived WebP garment renders under `public/images/clo`. These are project-provided brand materials; this repository does not grant a new license to brand artwork or claim ownership of user-supplied originals. Source Desktop/CLO files are outside this repository and were not modified.
 
-The older local PNG campaign/product assets under `public/images` are retained for compatibility and provenance. No remote image hotlinks, new generated raster assets, stock-photo downloads or replacement brand marks were introduced by this refactor.
+The older local PNG campaign/product assets under `public/images` are retained for compatibility and provenance. No remote image hotlinks or replacement brand marks were introduced. The later user-approved mist/oil preview adds two generated illustration assets under `public/images/brand`; their prompts, source references and hashes are recorded in [mist-oil-preview.md](mist-oil-preview.md). These are brand illustrations, not product photographs.
 
 Font assets are bundled locally through Fontsource; the existing SIL Open Font License files remain available at:
 
@@ -10,6 +12,10 @@ Font assets are bundled locally through Fontsource; the existing SIL Open Font L
 - `public/Manrope-LICENSE.txt`
 - `public/Oswald-LICENSE.txt`
 
-The current Apple Store inspired storefront uses the operating system's font stack (Apple system font where available, Segoe UI on Windows). The old Manrope/Garamond/Oswald license files are retained as provenance; these font packages are no longer bundled. No Apple font files or artwork were copied. Lucide icons come from the declared `lucide-react` dependency; its package contains its license. Other dependencies retain their package licenses. No customer orders, subscriber emails, database files, secrets or private environment settings belong in this client repository.
+The current storefront bundles `@fontsource/cormorant-garamond` (300/400) and `@fontsource/manrope` (400/500/600). CSS uses Unicode ranges, local WOFF2 resources with WOFF fallback, and `font-display: swap`. Latin, Cyrillic, Ukrainian letters and the hryvnia symbol are supported. Times New Roman and Arial are the fallback families. The new public license is `public/Cormorant-Garamond-LICENSE.txt`. EB Garamond and Oswald are historical and are not loaded.
 
-Current design follows the user's Apple Store reference: neutral white/light-grey surfaces, large system typography, a thin navigation bar, expandable search/filters, rounded product cards and blue controls. The source wordmark/monogram and CLO image URLs are preserved. Product names remain plain Russian; there are no editorial slogans or invented offers. See [apple-store-design.md](apple-store-design.md).
+The original wordmark is outlined vector artwork. Its current AI/SVG files do not identify a source typeface. At the user's request, Cormorant Garamond replaces the earlier EB Garamond approximation. It is a visual companion, not a claim about the exact logo font. The old PSD's BradleyHandITC record belongs to another logo version. See [languages and type](languages-and-type.md).
+
+Interface glyphs use handwritten 24px SVG geometry in `src/shared/ui/BrandIcon.tsx`, informed by the user-approved `docs/design/gothic-icons-study-01.png`. The study used built-in ImageGen; the complete prompt is saved as `docs/design/gothic-icons-study-01-prompt.txt`. The PNG is not used as a UI sprite. Lucide was replaced and removed from dependencies. Other dependencies retain their package licenses. No customer orders, subscriber emails, database files, secrets or private environment settings belong in this client repository.
+
+The current visual preview follows the user's attached oil-painted old-man reference and cold mist palette. The underlying paper boutique styling remains intact, with the preview colors/layout isolated in `src/app/mist-theme.css`. Original CLO product renders retain their baked-in grey/olive backgrounds and their complete garment framing. Product pixels were not retouched, generated or recolored. See [mist-oil-preview.md](mist-oil-preview.md). The [paper boutique](fashion-boutique-design.md) and Apple Store documents describe earlier versions.

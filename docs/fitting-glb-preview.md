@@ -1,0 +1,47 @@
+# Prepared sweater GLB preview — 2026-11-02
+
+Current milestone supersedes the earlier shirt history below: three sweater GLBs are published locally. Actual native CLO CSVs measure height/chest/waist as 178.02/99.99/85.01, 178.02/97.99/83.01 and 178.02/101.99/87.01 cm. The form matches a prepared figure; the manual selector replaces the asset while preserving camera position and target. Color, burgundy trim, both logos and the owner's intentional opacity map are retained. Each GLB is self-contained (~15.85 MB); no physics or GPU server. See `fitting-service/docs/sweater-glb-library.md` for provenance and limitations. This is one garment size and one height group, not nine profiles or individual fit prediction. The remaining sections preserve earlier implementation history.
+
+User-approved spike: one prepared T-shirt on a neutral mannequin, orbit and zoom in the browser. No weather, measurement matching, catalog publication or GPU server.
+
+Open `/fitting-preview` on the existing client (http://localhost:3001/fitting-preview). The route is lazy-loaded; Three.js is not part of the initial storefront bundle. No NestJS or fitting-service API is called by this page. It only loads the local static GLB and existing fonts/brand assets. An ordinary static host with SPA fallback can serve it.
+
+The white T-shirt (`vf-tee-02`) product dialog now has an ordinary `target="_blank" rel="noopener noreferrer"` link. The original shopping tab keeps the selected size and bag. The sample notice is visible next to the link; other products have no 3D action until their own artifacts are prepared. Availability is explicitly scoped to the pilot ID for now; replace that condition with published catalog metadata when the importer/API integration is implemented.
+
+2026-11-02 branch clarification: the user meant taking uncommitted design work from the other design chat, not merging this work into main. Inspection found both chats use the same `D:/vieux-fou` checkout, with no second registered client/server worktree. The latest design files are already shared. No files were copied over that design, no commits or branch pointers were changed for this clarification, and main was left untouched.
+
+New-tab verification: an actual click opened a second `/fitting-preview` tab; the original tab stayed on `/` with the product dialog and size M selected. Prepared preview rendered in the new tab. Proof: `docs/qa/glb-preview/product-new-tab.png`. Three focused product/viewer tests passed, as did lint, TypeScript, architecture and production build. The concurrent full-suite run had 65 passing / three failing tests, all failures in `widgets/brand-motion/BrandMotion.test.tsx` during active animation changes in the other chat. Those files were not modified by this change. This result supersedes the earlier all-green full-suite snapshot until that parallel work is complete.
+
+## Presentation
+
+Minimal editorial product view: the existing outlined wordmark, Cormorant Garamond display type, Manrope controls; warm paper `#f5f3ee`, stage `#ece9e1`, ink `#302f2b`, thin rules, square 44px controls. Large model on the left, factual sample details on the right; stacked on narrow screens. Only the fabric swatch is round. Studio illumination is functional; no decorative animation or auto-rotation. UI copy and accessible labels are Ukrainian/English in the shared dictionary.
+
+Front/side/back/full-figure controls, drag rotation, wheel/pinch zoom, accessible rotate/zoom buttons, loading and failure states. Locale changes preserve the camera and do not recreate the viewer. Frames are requested only on interaction, resize, model load and visibility restoration. Disposal releases controls, observers, materials, textures, bitmap images and the WebGL context. The shared request loader covers asset loading.
+
+## Asset preparation
+
+The fitting-service repository contains `clo_export_glb.py` and `tools/glb/prepare.mjs`. Export refuses scenes other than the existing `data/probe/shirt.zprj` working copy. It does not save or change the CLO scene.
+
+CLO 2025.0.148 exported an embedded JSON glTF despite `.glb` and the binary flag. The preparation tool detects that representation and writes a genuine self-contained GLB. Hair, eyelashes and teeth are removed; body and eyes receive one matte neutral material. Only the mannequin is simplified; the simulated garment's surface is preserved. Fabric textures are limited to 1024px. The viewer adjusts light and fabric appearance without running physics.
+
+Raw export: 147,643,084 bytes. Prepared GLB: 10,342,340 bytes; 217,632 triangles; 37 meshes; five textures. Khronos glTF Validator: zero errors, 13 warnings (generated tangent space and inherited CLO skinned-node hierarchy), three NPOT texture information messages. No external model resources. Browser validation remains necessary; do not call this a production performance benchmark.
+
+The sample is the installed plain slim T-shirt, one existing Thomas body and one size. No Vieux Fou logo or made-up customer measurements have been added. Body geometry is a neutral rendering of that existing avatar, not a newly calibrated set of nine bodies.
+
+## Verification
+
+- GLB validator: zero errors; browser console: no errors/warnings observed during front/side/back and zoom checks.
+- Actual IAB drag rotation at a mobile viewport changed the model and cleared the selected preset.
+- English/Ukrainian switching preserved the selected back view and retained one canvas.
+- 390x844 responsive check: no horizontal overflow; orbit/zoom/view buttons visible. This is viewport emulation, not a real-phone GPU or pinch benchmark.
+- Desktop and mobile screenshots: `docs/qa/glb-preview/`.
+- Final client typecheck, lint, architecture and production build passed; 66 tests across 15 files passed, including late WebGL-resource cleanup under StrictMode. The 3D chunk is lazy-loaded (about 160 kB gzip); Vite reports its usual >500 kB uncompressed chunk-size advisory.
+- React Doctor full scan: 92/100, one pre-existing native-dialog warning in `shared/ui/Modal.tsx`; no finding in the new preview files. That unrelated dialog was preserved.
+
+Anti-slop self-review: 1/10 (familiar split layout), distinctiveness 8/10 (brand type/wordmark and a garment-first interaction). Readiness 9/10. These are design judgments, not automated measurements.
+
+## Limits
+
+Requires browser WebGL 2. There is no individual fit calculation, weather simulation or automatic import-to-GLB publication. Pose, garment quality, final art direction and low-end-device budgets remain to be evaluated. Full-figure view and zoom intentionally allow inspecting the entire prepared mannequin.
+
+Future weather app idea is recorded on the owner's Desktop and in `fitting-service/ROADMAP.md` / `docs/weather-app-idea.md`.

@@ -1,4 +1,5 @@
-import { Minus, Plus, Trash2 } from 'lucide-react';
+import { BrandIcon } from '../../../shared/ui/BrandIcon';
+import { useI18n } from '../../../shared/i18n/useI18n';
 import type { CartItem, Product } from '../../../shared/api/types';
 import { money } from '../../../shared/lib/money';
 
@@ -10,42 +11,43 @@ export function CartLines({
   lines: CartLine[];
   onQuantity: (id: string, size: string, quantity: number) => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="cart-lines">
       {lines.map((item) => (
         <div className="cart-line" key={`${item.productId}-${item.size}`}>
-          <img src={item.product.image} alt={item.product.name} />
+          <img draggable={false} src={item.product.image} alt={t(item.product.name)} />
           <div className="cart-line-info">
-            <h3>{item.product.name}</h3>
+            <h3>{t(item.product.name)}</h3>
             <p>
-              {item.product.color} / {item.size}
+              {t(item.product.color)} / {item.size}
             </p>
             <strong>{money(item.product.price)}</strong>
             <div className="quantity-control">
               <button
                 className="icon-button"
-                aria-label={`Уменьшить количество ${item.product.name}`}
+                aria-label={t('Уменьшить количество {0}', { 0: t(item.product.name) })}
                 onClick={() => onQuantity(item.productId, item.size, item.quantity - 1)}
               >
-                <Minus size={14} />
+                <BrandIcon name="minus" size={14} />
               </button>
               <span>{item.quantity}</span>
               <button
                 className="icon-button"
-                aria-label={`Увеличить количество ${item.product.name}`}
+                aria-label={t('Увеличить количество {0}', { 0: t(item.product.name) })}
                 disabled={item.quantity >= 10}
                 onClick={() => onQuantity(item.productId, item.size, item.quantity + 1)}
               >
-                <Plus size={14} />
+                <BrandIcon name="plus" size={14} />
               </button>
             </div>
           </div>
           <button
             className="icon-button remove-item"
-            aria-label={`Удалить ${item.product.name}`}
+            aria-label={t('Удалить {0}', { 0: t(item.product.name) })}
             onClick={() => onQuantity(item.productId, item.size, 0)}
           >
-            <Trash2 size={17} />
+            <BrandIcon name="trash" size={17} />
           </button>
         </div>
       ))}

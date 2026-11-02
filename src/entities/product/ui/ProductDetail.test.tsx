@@ -43,18 +43,57 @@ it('switches original front and back renders while preserving the selected size'
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: 'M' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Вид сзади' }));
+  expect(screen.queryByRole('link', { name: /3D/ })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Вигляд ззаду' }));
   expect(
     screen
-      .getByRole('img', { name: 'Maille Ligne — Écru / Bordeaux, вид сзади' })
+      .getByRole('img', { name: 'Maille Ligne — Écru / Bordeaux, вигляд ззаду' })
       .getAttribute('src'),
   ).toBe('/images/clo/maille-ligne-back.webp');
-  fireEvent.click(screen.getByRole('button', { name: /добавить в корзину/i }));
+  fireEvent.click(screen.getByRole('button', { name: /додати до кошика/i }));
   expect(addedSize).toBe('M');
-  fireEvent.click(screen.getByRole('button', { name: 'Вид спереди' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Вигляд спереду' }));
   expect(
     screen
-      .getByRole('img', { name: 'Maille Ligne — Écru / Bordeaux, вид спереди' })
+      .getByRole('img', { name: 'Maille Ligne — Écru / Bordeaux, вигляд спереду' })
       .getAttribute('src'),
   ).toBe('/images/clo/maille-ligne-front.webp');
+});
+
+it('opens only the available sample in a new tab without losing the selected size', () => {
+  const product: Product = {
+    id: 'vf-tee-02',
+    slug: 'le-fou-tee-blanc',
+    name: 'Белая футболка',
+    category: 'tees',
+    price: 1800,
+    color: 'Blanc',
+    colorHex: '#f5f5f0',
+    image: '/images/clo/tee-blanc-front.webp',
+    sizes: ['S', 'M', 'L'],
+    description: 'Данные образца',
+    composition: 'Данные образца',
+    fit: 'Свободный крой',
+  };
+  let selected = '';
+  render(
+    <ProductDetail
+      product={product}
+      config={null}
+      onClose={() => {}}
+      onAdd={(size) => {
+        selected = size;
+      }}
+      onCart={() => {}}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'M' }));
+  const preview = screen.getByRole('link', { name: /3D/ });
+  expect(preview.getAttribute('href')).toBe('/fitting-preview');
+  expect(preview.getAttribute('target')).toBe('_blank');
+  expect(preview.getAttribute('rel')).toContain('noopener');
+  expect(preview.getAttribute('aria-label')).toContain('новій вкладці');
+  // The browser handles the link; selecting a size still belongs to this product dialog.
+  fireEvent.click(screen.getByRole('button', { name: /додати до кошика/i }));
+  expect(selected).toBe('M');
 });

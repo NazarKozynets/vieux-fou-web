@@ -1,3 +1,4 @@
+import { useI18n } from '../../shared/i18n/useI18n';
 import { useState } from 'react';
 import type { CartItem, Product, StoreConfig } from '../../shared/api/types';
 import { Modal } from '../../shared/ui/Modal';
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export function Cart({ items, products, config, onQuantity, onClose, onComplete }: Props) {
+  const { t } = useI18n();
   const [step, setStep] = useState<'bag' | 'checkout'>('bag');
   const { receipt, pending, error, customer, changeCustomer, resetRequest, submit } = useCheckout(
     items,
@@ -35,7 +37,9 @@ export function Cart({ items, products, config, onQuantity, onClose, onComplete 
 
   return (
     <Modal
-      title={receipt ? 'Заказ сохранён' : step === 'checkout' ? 'Оформление заказа' : 'Корзина'}
+      title={
+        receipt ? t('Заказ сохранён') : step === 'checkout' ? t('Оформление заказа') : t('Корзина')
+      }
       className="drawer cart-drawer"
       onClose={onClose}
       dismissible={!pending}

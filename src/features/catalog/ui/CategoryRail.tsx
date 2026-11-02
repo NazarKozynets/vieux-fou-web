@@ -1,25 +1,22 @@
-import { Shirt } from 'lucide-react';
-import { categories } from '../../../entities/product/model/categories';
-import type { Category, Product } from '../../../entities/product/model/types';
+import { useI18n } from '../../../shared/i18n/useI18n';
+import type { CatalogCategory } from '../../../entities/product/model/categories';
+import type { Category } from '../../../entities/product/model/types';
 
 export function CategoryRail({
-  products,
   category,
+  categories,
   favoritesOnly,
   onCategory,
 }: {
-  products: Product[];
   category: 'all' | Category;
+  categories: readonly CatalogCategory[];
   favoritesOnly: boolean;
   onCategory: (category: 'all' | Category) => void;
 }) {
+  const { t } = useI18n();
   return (
-    <div className="category-rail" role="group" aria-label="Выбрать категорию">
+    <div className="category-rail" role="group" aria-label={t('Выбрать категорию')}>
       {categories.map((item) => {
-        const image =
-          item.id === 'all'
-            ? '/brand/monogram.svg'
-            : products.find((product) => product.category === item.id)?.image;
         const selected = !favoritesOnly && category === item.id;
         return (
           <button
@@ -28,14 +25,7 @@ export function CategoryRail({
             aria-pressed={selected}
             onClick={() => onCategory(item.id)}
           >
-            <span className={'category-art' + (item.id === 'all' ? ' is-brand' : '')}>
-              {image ? (
-                <img src={image} alt="" width="96" height="96" />
-              ) : (
-                <Shirt size={40} strokeWidth={1.2} />
-              )}
-            </span>
-            <span>{item.label}</span>
+            <span>{t(item.label)}</span>
           </button>
         );
       })}

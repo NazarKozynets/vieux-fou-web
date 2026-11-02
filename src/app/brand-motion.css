@@ -1,0 +1,224 @@
+/* Approved whole-body frames: never splice a fixed torso onto moving legs. */
+.old-man-sprite {
+  --sprite-width: 48px;
+  --sprite-frame-width: calc(var(--sprite-width) * 1.5);
+  display: block;
+  flex: none;
+  width: var(--sprite-frame-width);
+  height: calc(var(--sprite-width) * 1.5);
+  background: url('/images/brand/walk-v7.webp') 0 0 / 1000% 100% no-repeat;
+  animation: old-man-steps 1.26s steps(10, end) infinite;
+}
+@keyframes old-man-steps {
+  to {
+    background-position-x: calc(var(--sprite-frame-width) * -10);
+  }
+}
+.request-loader {
+  position: fixed;
+  z-index: 90;
+  inset: auto auto max(12px, env(safe-area-inset-bottom)) 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  padding: 0 12px 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  pointer-events: none;
+}
+.store-site:has(dialog[open]) > .request-loader {
+  display: none;
+}
+.store-site {
+  position: relative;
+  isolation: isolate;
+}
+/* One actor lives in the hero scenery, behind content, never a passing clone. */
+.brand-actor-track {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.brand-pose-preload {
+  display: none;
+}
+.brand-actor,
+.brand-actor-trigger {
+  --actor-width: 176px;
+
+  position: absolute;
+  top: 105px;
+  left: 0;
+  width: var(--actor-width);
+  height: calc(var(--actor-width) * 1.5);
+  transform: translateX(
+    calc(var(--home-x) * (1 - var(--progress)) + var(--edge-x) * var(--progress))
+  );
+}
+.brand-actor {
+  transition: transform 100ms linear;
+  opacity: 0.85;
+  pointer-events: none;
+}
+/* Art stays behind content. Only this transparent, body-sized button accepts
+   input, and only while idle; it never covers controls during a pass. */
+.brand-actor-controls {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+/* Catalogue controls stay above the idle hit area, including compact favorites. */
+.catalog > :not(.store-intro),
+.store-intro-copy {
+  position: relative;
+  z-index: 2;
+}
+.brand-actor-trigger {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.brand-actor-trigger[aria-disabled='true'] {
+  pointer-events: none;
+}
+.brand-actor-trigger:focus-visible {
+  outline: 1px solid var(--wine);
+  outline-offset: 4px;
+}
+.brand-actor-pose,
+.brand-actor-walk,
+.brand-actor > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.brand-actor-pose {
+  background-image: url('/images/brand/character-poses-v1.webp');
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+}
+.brand-actor-walk {
+  --sprite-width: var(--actor-width);
+  --sprite-frame-width: calc(var(--sprite-width) * 1.5);
+  background-repeat: no-repeat;
+  animation: none !important;
+}
+.brand-actor-walk--left {
+  transform: scaleX(-1);
+}
+.store-intro:not(.store-intro--compact) {
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 767px) {
+  .brand-actor,
+  .brand-actor-trigger {
+    --actor-width: 120px;
+
+    top: 125px;
+  }
+  .store-intro:not(.store-intro--compact) {
+    min-height: 260px;
+    align-items: flex-start;
+    padding-top: 40px;
+  }
+  .store-intro-copy {
+    max-width: 65%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .old-man-sprite {
+    animation: none;
+  }
+  /* Explicit user preference: only this decorative actor still moves. */
+  .brand-actor {
+    transition-duration: 100ms !important;
+  }
+}
+
+.brand-actor > .brand-sweater {
+  position: absolute;
+  left: 75%;
+  top: 30%;
+  width: 55%;
+  height: auto;
+  animation: sweater-toss var(--throw-time) linear both;
+  animation-duration: var(--throw-time) !important;
+}
+@keyframes sweater-toss {
+  from {
+    transform: translate(0, 0) rotate(-15deg);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(153px, -68px) rotate(80deg);
+  }
+  to {
+    transform: translate(340px, -25px) rotate(200deg);
+    opacity: 1;
+  }
+}
+/* Run each leg as one compositor animation, rather than retargeting transitions
+   at every sprite tick. The walk keeps moving smoothly between pose updates. */
+.brand-actor[data-travel='left'],
+.brand-actor[data-travel='right'] {
+  transition: none;
+  animation-duration: var(--travel-time) !important;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+.brand-actor[data-travel='left'] {
+  animation-name: actor-walk-left;
+}
+.brand-actor[data-travel='right'] {
+  animation-name: actor-walk-right;
+}
+@keyframes actor-walk-left {
+  from {
+    transform: translateX(var(--home-x));
+  }
+  to {
+    transform: translateX(var(--edge-x));
+  }
+}
+@keyframes actor-walk-right {
+  from {
+    transform: translateX(var(--edge-x));
+  }
+  to {
+    transform: translateX(var(--home-x));
+  }
+}
+/* Pose canvases include extra horizontal arm room; body height and foot baseline
+   match the walk. Extending an arm must never shrink the entire person. */
+.brand-actor-pose {
+  width: 125%;
+  margin-left: -12.5%;
+}
+.brand-actor-walk {
+  width: 150%;
+  margin-left: -25%;
+}
+.brand-motion-settings button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* Pause the same mounted nodes, so CSS travel/steps/toss resume, never restart. */
+.brand-actor[data-paused='true'],
+.brand-actor[data-paused='true'] .brand-actor-walk,
+.brand-actor[data-paused='true'] .brand-sweater {
+  animation-play-state: paused;
+}

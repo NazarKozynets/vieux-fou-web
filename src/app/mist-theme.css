@@ -1,0 +1,284 @@
+/* Preview art direction. Remove this import to restore the paper boutique palette. */
+:root {
+  color-scheme: dark;
+  --paper: #202e35;
+  --page: #142128;
+  --ink: #ece9df;
+  --muted: #b8c3c2;
+  --line: #52666f;
+  --wine: #d4b5ad;
+  --link: #d4b5ad;
+  --image: #989d9b;
+  --selected: #344952;
+  --button-fill: #71434d;
+  --on-button: #f5ece4;
+  --atmosphere: url('/images/brand/fog-oil.png');
+}
+
+.store-site {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  background: var(--page);
+}
+.store-site::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 530px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, #142128a6 0, #14212899 65%, var(--page) 100%), var(--atmosphere);
+  background-position: center bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.store-header {
+  background: #16252bf5;
+  border-color: #71889259;
+}
+.header-logo,
+.footer-brand .brand-monogram {
+  color: var(--ink);
+}
+.header-action:hover,
+.product-title:hover {
+  color: var(--link);
+}
+.store-intro {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: center;
+  gap: 48px;
+  min-height: 296px;
+  padding-block: 16px;
+}
+.store-intro-copy {
+  position: relative;
+  z-index: 1;
+  padding-block: 24px;
+}
+.store-intro:not(.store-intro--compact)::after {
+  content: '';
+  position: absolute;
+  right: 50px;
+  bottom: 10px;
+  width: 200px;
+  height: 16px;
+  background: radial-gradient(ellipse, #07101480, transparent 70%);
+  pointer-events: none;
+}
+.brand-meaning {
+  display: block;
+  margin-bottom: 16px;
+  font-family: var(--display);
+  font-size: 24px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.store-intro h1 {
+  font-size: 64px;
+}
+.store-intro-portrait {
+  display: block;
+  justify-self: center;
+  align-self: end;
+  width: 188px;
+  height: 282px;
+  object-fit: contain;
+}
+.store-intro--compact {
+  display: block;
+  min-height: 0;
+  padding-block: 16px 24px;
+}
+.store-intro--compact .store-intro-copy {
+  padding-block: 0;
+}
+.catalog-heading {
+  border-color: #8da1a961;
+}
+.catalog-filters.is-open,
+.catalog-message {
+  background: #18282fed;
+}
+.product-image-wrap {
+  border: 1px solid #b7c3c547;
+}
+.product-image-button:focus-visible {
+  outline-color: var(--page);
+  box-shadow: inset 0 0 0 4px var(--ink);
+}
+.favorite {
+  background: #1b2b32ed;
+  border: 1px solid #849ba66b;
+  color: var(--ink);
+}
+.favorite.is-favorite {
+  color: #e8c0b7;
+}
+.product-skeleton > div {
+  background-image: linear-gradient(#18282f99, #18282fbb), var(--atmosphere);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--line);
+}
+.product-skeleton > span {
+  background: #647a8366;
+}
+.button.dark,
+.newsletter-input button {
+  background: var(--button-fill);
+  border-color: #b59392;
+  color: var(--on-button);
+}
+.button.dark:hover,
+.newsletter-input button:hover {
+  background: #85535e;
+}
+.newsletter {
+  background: #18282f66;
+}
+.newsletter-input input,
+.field input,
+.price-inputs input {
+  background: #17272e;
+  border-color: var(--line);
+}
+input::placeholder {
+  color: #a8b7ba;
+  opacity: 1;
+}
+.form-error {
+  color: #f5b5a8;
+}
+.modal::backdrop {
+  background: #030b10b8;
+}
+.detail-image {
+  background: var(--image);
+}
+.toast {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+.toast > button {
+  color: var(--ink);
+}
+.store-footer {
+  background: #101e25;
+}
+
+@media (max-width: 1023px) {
+  .store-intro {
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 24px;
+  }
+  .store-intro:not(.store-intro--compact)::after {
+    right: 20px;
+  }
+}
+@media (max-width: 767px) {
+  :lang(en) .store-intro h1 {
+    font-size: clamp(28px, 7.7vw, 36px);
+    letter-spacing: 0.015em;
+  }
+  .store-site::before {
+    height: 420px;
+  }
+  .store-intro {
+    min-height: 240px;
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 8px;
+    padding-block: 16px 24px;
+  }
+  .store-intro-copy {
+    padding-block: 12px;
+  }
+  .store-intro:not(.store-intro--compact)::after {
+    right: 0;
+    bottom: 30px;
+    width: 120px;
+    height: 12px;
+  }
+  .brand-meaning {
+    max-width: 220px;
+    margin-bottom: 12px;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .store-intro h1 {
+    font-size: 36px;
+  }
+  .store-intro-portrait {
+    width: 132px;
+    max-width: 100%;
+    height: 216px;
+    align-self: center;
+  }
+  .store-intro--compact {
+    min-height: 0;
+    padding-block: 24px;
+  }
+}
+@media (max-width: 359px) {
+  .store-intro {
+    grid-template-columns: minmax(0, 1fr) 96px;
+  }
+}
+
+/* Keep the complete collection masthead visible without polling scroll or
+   changing the actor's viewport-based route. Short screens need room for items. */
+@media (min-width: 1024px) and (min-height: 700px) {
+  .store-site:not(:has(.store-intro--compact)) {
+    --pinned-intro-height: 300px;
+    --pinned-masthead-height: calc(80px + var(--pinned-intro-height));
+  }
+  .store-site:not(:has(.store-intro--compact))::before {
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--pinned-masthead-height);
+    z-index: 12;
+    background-color: var(--page);
+  }
+  .store-site:not(:has(.store-intro--compact)) .catalog {
+    padding-top: var(--pinned-intro-height);
+  }
+  .store-site:not(:has(.store-intro--compact)) .catalog,
+  .store-site:not(:has(.store-intro--compact)) .catalog-heading {
+    scroll-margin-top: calc(var(--pinned-masthead-height) + 16px);
+  }
+  .store-site:not(:has(.store-intro--compact)) .store-intro {
+    position: fixed;
+    inset: 80px 0 auto;
+    z-index: 14;
+    width: min(1440px, 100%);
+    height: var(--pinned-intro-height);
+    margin-inline: auto;
+    padding-inline: 64px;
+    pointer-events: none;
+  }
+  .store-site:not(:has(.store-intro--compact)) .store-intro-copy {
+    pointer-events: auto;
+  }
+  .store-site:not(:has(.store-intro--compact)) .brand-actor-track,
+  .store-site:not(:has(.store-intro--compact)) .brand-actor-controls {
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--pinned-masthead-height);
+  }
+  .store-site:not(:has(.store-intro--compact)) .brand-actor-track {
+    z-index: 13;
+  }
+  .store-site:not(:has(.store-intro--compact)) .brand-actor-controls {
+    z-index: 14;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1199px) and (min-height: 700px) {
+  .store-site:not(:has(.store-intro--compact)) .store-intro {
+    padding-inline: 32px;
+  }
+}

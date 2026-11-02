@@ -1,5 +1,6 @@
+import { BrandIcon } from '../../../shared/ui/BrandIcon';
+import { useI18n } from '../../../shared/i18n/useI18n';
 import { useState } from 'react';
-import { ArrowRight, Check, Ruler } from 'lucide-react';
 import type { StoreConfig } from '../../../shared/api/types';
 import type { Product, Size } from '../model/types';
 import { money } from '../../../shared/lib/money';
@@ -18,53 +19,77 @@ export function ProductDetail({
   onAdd: (size: Size) => void;
   onCart: () => void;
 }) {
+  const { t } = useI18n();
   const [size, setSize] = useState<Size | null>(null);
   const [error, setError] = useState(false);
   const [guide, setGuide] = useState(false);
   const [added, setAdded] = useState(false);
   const [view, setView] = useState(0);
   const images = product.images?.length ? product.images : [product.image];
-  const viewLabel = view === 0 ? 'вид спереди' : 'вид сзади';
+  const viewLabel = view === 0 ? t('вид спереди') : t('вид сзади');
 
   return (
-    <Modal title={product.name} onClose={onClose} className="product-modal">
+    <Modal title={t(product.name)} onClose={onClose} className="product-modal">
       <div className="detail-image">
-        <img src={images[view]} alt={`${product.name} — ${product.color}, ${viewLabel}`} />
+        <img
+          draggable={false}
+          src={images[view]}
+          alt={`${t(product.name)} — ${t(product.color)}, ${viewLabel}`}
+        />
         {images.length > 1 ? (
-          <div className="gallery-controls" role="group" aria-label="Ракурсы изделия">
+          <div className="gallery-controls" role="group" aria-label={t('Ракурсы изделия')}>
             {images.map((image, index) => (
               <button
                 key={image}
                 onClick={() => setView(index)}
                 className={view === index ? 'selected' : ''}
-                aria-label={index === 0 ? 'Вид спереди' : 'Вид сзади'}
+                aria-label={index === 0 ? t('Вид спереди') : t('Вид сзади')}
                 aria-pressed={view === index}
               >
                 <span>{String(index + 1).padStart(2, '0')}</span>
-                {index === 0 ? 'Спереди' : 'Сзади'}
+                {index === 0 ? t('Спереди') : t('Сзади')}
               </button>
             ))}
           </div>
         ) : null}
       </div>
       <div className="detail-content">
-        <p className="eyebrow">Vieux Fou · Артикул {product.id}</p>
-        <h2>{product.name}</h2>
+        <p className="eyebrow">
+          {t('Vieux Fou · Артикул')} {product.id}
+        </p>
+        <h2>{t(product.name)}</h2>
         <p className="detail-price">{money(product.price)}</p>
-        <p className="detail-description">{product.description}</p>
+        <p className="detail-description">{t(product.description)}</p>
         <p className="detail-color">
           <span className="color-swatch" style={{ backgroundColor: product.colorHex }} />
-          {product.color}
+          {t(product.color)}
         </p>
+        {product.id === 'vf-tee-02' ? (
+          <div className="product-preview">
+            <a
+              className="product-preview-link"
+              href="/fitting-preview"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${t('fitting.open')} — ${t('fitting.newTab')}`}
+            >
+              <span>{t('fitting.open')}</span>
+              <BrandIcon name="arrow-right" className="product-preview-arrow" size={18} />
+            </a>
+            <small>{t('fitting.sampleNotice')}</small>
+          </div>
+        ) : null}
         <div className="size-label">
-          <span>Размер {size ? `/ ${size}` : ''}</span>
+          <span>
+            {t('Размер')} {size ? `/ ${size}` : ''}
+          </span>
           <button className="text-button" onClick={() => setGuide(!guide)} aria-expanded={guide}>
-            <Ruler size={15} /> Размерная сетка
+            <BrandIcon name="ruler" size={15} /> {t('Размерная сетка')}
           </button>
         </div>
         {guide ? (
           <div className="size-guide">
-            <p>Ориентир по обхвату груди, см</p>
+            <p>{t('Ориентир по обхвату груди, см')}</p>
             <div className="size-guide-grid">
               {[
                 ['XS', '82–88'],
@@ -80,11 +105,13 @@ export function ProductDetail({
               ))}
             </div>
             <small>
-              Демонстрационные размеры. Финальные мерки будут уточнены после утверждения образца.
+              {t(
+                'Демонстрационные размеры. Финальные мерки будут уточнены после утверждения образца.',
+              )}
             </small>
           </div>
         ) : null}
-        <div className="size-options" role="group" aria-label="Выберите размер">
+        <div className="size-options" role="group" aria-label={t('Выберите размер')}>
           {(['XS', 'S', 'M', 'L', 'XL'] as Size[]).map((value) => (
             <button
               key={value}
@@ -103,7 +130,7 @@ export function ProductDetail({
         </div>
         {error ? (
           <p className="form-error" role="alert">
-            Сначала выберите размер.
+            {t('Сначала выберите размер.')}
           </p>
         ) : null}
         <button
@@ -119,47 +146,50 @@ export function ProductDetail({
         >
           {added ? (
             <>
-              <span>Добавлено в корзину</span>
-              <Check size={19} />
+              <span>{t('Добавлено в корзину')}</span>
+              <BrandIcon name="check" size={19} />
             </>
           ) : (
             <>
-              <span>Добавить в корзину</span>
-              <ArrowRight size={19} />
+              <span>{t('Добавить в корзину')}</span>
+              <BrandIcon name="arrow-right" size={19} />
             </>
           )}
         </button>
         {added ? (
           <button className="text-button view-cart" onClick={onCart}>
-            Перейти в корзину <ArrowRight size={15} />
+            {t('Перейти в корзину')} <BrandIcon name="arrow-right" size={15} />
           </button>
         ) : null}
         <p className="detail-note">
           {config ? (
-            <>Бесплатная доставка от {money(config.freeShippingFrom)}</>
+            <>
+              {t('Бесплатная доставка от')} {money(config.freeShippingFrom)}
+            </>
           ) : (
-            'Условия доставки временно недоступны'
+            t('Условия доставки временно недоступны')
           )}
         </p>
         <div className="product-accordions">
           <details>
-            <summary>Посадка</summary>
-            <p>{product.fit}</p>
+            <summary>{t('Посадка')}</summary>
+            <p>{t(product.fit)}</p>
           </details>
           <details>
-            <summary>Состав и уход</summary>
-            <p>{product.composition}</p>
+            <summary>{t('Состав и уход')}</summary>
+            <p>{t(product.composition)}</p>
           </details>
           <details>
-            <summary>Доставка</summary>
+            <summary>{t('Доставка')}</summary>
             <p>
               {config ? (
                 <>
-                  Демонстрационный расчёт для Украины: {money(config.shippingPrice)}, бесплатно от{' '}
-                  {money(config.freeShippingFrom)}. Реальная отправка в этой версии не выполняется.
+                  {t('Демонстрационный расчёт для Украины:')} {money(config.shippingPrice)}
+                  {t(', бесплатно от')} {money(config.freeShippingFrom)}
+                  {t('. Реальная отправка в этой версии не выполняется.')}
                 </>
               ) : (
-                'Условия доставки временно недоступны. Попробуйте обновить каталог.'
+                t('Условия доставки временно недоступны. Попробуйте обновить каталог.')
               )}
             </p>
           </details>

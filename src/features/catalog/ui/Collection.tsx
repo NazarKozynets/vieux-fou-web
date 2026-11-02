@@ -1,10 +1,13 @@
+import { BrandIcon } from '../../../shared/ui/BrandIcon';
+import { useI18n } from '../../../shared/i18n/useI18n';
 import { useState } from 'react';
-import { SlidersHorizontal, X } from 'lucide-react';
 import type { Category, Product, Size } from '../../../entities/product/model/types';
 import { CatalogFilters } from './CatalogFilters';
 import { CatalogResults } from './CatalogResults';
 import { CategoryRail } from './CategoryRail';
+import { CollectionIntro } from './CollectionIntro';
 import { filterProducts, type CatalogSort } from '../model/filter-products';
+import { getAvailableCategories } from '../../../entities/product/model/available-categories';
 
 interface Props {
   products: Product[];
@@ -36,18 +39,25 @@ export function Collection({
   onFavorite,
   onSelect,
 }: Props) {
+  const { t, locale } = useI18n();
   const [sort, setSort] = useState<CatalogSort>('featured');
   const [sizes, setSizes] = useState<Size[]>([]);
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const availableCategories = getAvailableCategories(products);
+  const effectiveCategory = availableCategories.some((item) => item.id === category)
+    ? category
+    : 'all';
   const visible = filterProducts(
     products,
-    { category, query, sizes, minPrice, maxPrice, favorites, favoritesOnly },
+    { category: effectiveCategory, query, sizes, minPrice, maxPrice, favorites, favoritesOnly },
     sort,
+    locale,
   );
   const filterCount = sizes.length + Number(minPrice !== '') + Number(maxPrice !== '');
   function resetFilters() {
+    onQuery('');
     setSizes([]);
     setMinPrice('');
     setMaxPrice('');
@@ -60,73 +70,69 @@ export function Collection({
   }
   return (
     <section id="collection" className="catalog store-container" aria-labelledby="catalog-title">
-      <div className="store-intro">
-        <h1 id="catalog-title">Магазин.</h1>
-        <div className="store-intro-description">
-          <p>Футболки и свитеры.</p>
-          <span>Одежда Vieux Fou.</span>
-        </div>
-      </div>
-      <CategoryRail
-        products={products}
-        category={category}
-        favoritesOnly={favoritesOnly}
-        onCategory={onCategory}
-      />
+      <CollectionIntro favoritesOnly={favoritesOnly} />
       <div id="catalog-products" className="catalog-heading">
-        <div className="catalog-section-title">
-          <h2>{favoritesOnly ? 'Избранное.' : 'Каталог.'}</h2>
+        <CategoryRail
+          categories={availableCategories}
+          category={effectiveCategory}
+          favoritesOnly={favoritesOnly}
+          onCategory={onCategory}
+        />
+        <div className="catalog-tools">
           {!loading && !error ? (
             <span className="catalog-count" role="status">
-              Товаров: {visible.length}
+              {t('Товаров:')} {visible.length}
             </span>
           ) : null}
-        </div>
-        <div className="catalog-controls">
-          {favoritesOnly ? (
-            <button className="text-button" onClick={onShowAll}>
-              Все товары <X size={14} />
-            </button>
-          ) : null}
-          <button
-            className={'filter-toggle' + (filtersOpen ? ' selected' : '')}
-            aria-expanded={filtersOpen}
-            aria-controls="catalog-filters"
-            onClick={() => setFiltersOpen(!filtersOpen)}
-          >
-            <SlidersHorizontal size={14} />
-            Фильтры{filterCount ? ' · ' + filterCount : ''}
-          </button>
-          <label className="sort-control">
-            <span className="sr-only">Сортировка</span>
-            <select
-              aria-label="Сортировка"
-              value={sort}
-              onChange={(event) => setSort(event.target.value as CatalogSort)}
+          <div className="catalog-controls">
+            <button
+              className={'filter-toggle' + (filtersOpen ? ' selected' : '')}
+              aria-expanded={filtersOpen}
+              aria-controls="catalog-filters"
+              onClick={() => setFiltersOpen(!filtersOpen)}
             >
-              <option value="featured">По умолчанию</option>
-              <option value="price-asc">Сначала дешевле</option>
-              <option value="price-desc">Сначала дороже</option>
-            </select>
-          </label>
+              <BrandIcon name="filters" size={16} />
+              {t('Фильтры')}
+              {filterCount ? ' · ' + filterCount : ''}
+            </button>
+            <label className="sort-control">
+              <span className="sr-only">{t('Сортировка')}</span>
+              <select
+                aria-label={t('Сортировка')}
+                value={sort}
+                onChange={(event) => setSort(event.target.value as CatalogSort)}
+              >
+                <option value="featured">{t('По умолчанию')}</option>
+                <option value="price-asc">{t('Сначала дешевле')}</option>
+                <option value="price-desc">{t('Сначала дороже')}</option>
+              </select>
+            </label>
+          </div>
         </div>
       </div>
       {query ? (
         <div className="catalog-query">
-          <span>Поиск: «{query}»</span>
-          <button className="icon-button" aria-label="Очистить поиск" onClick={() => onQuery('')}>
-            <X size={15} />
+          <span>{t('Поиск: {0}', { 0: query })}</span>
+          <button
+            className="icon-button"
+            aria-label={t('Очистить поиск')}
+            onClick={() => onQuery('')}
+          >
+            <BrandIcon name="close" size={15} />
           </button>
         </div>
       ) : null}
       <aside
         id="catalog-filters"
         className={'catalog-filters' + (filtersOpen ? ' is-open' : '')}
-        aria-label="Фильтры товаров"
+        aria-label={t('Фильтры товаров')}
       >
         <CatalogFilters
+          categories={availableCategories}
+          query={query}
+          onQuery={onQuery}
           products={products}
-          category={category}
+          category={effectiveCategory}
           onCategory={onCategory}
           sizes={sizes}
           onSizes={setSizes}

@@ -1,7 +1,11 @@
+import { useI18n } from '../../../shared/i18n/useI18n';
 import type { Category, Product, Size } from '../../../entities/product/model/types';
-import { categories } from '../../../entities/product/model/categories';
+import type { CatalogCategory } from '../../../entities/product/model/categories';
 
 interface Props {
+  query: string;
+  onQuery: (query: string) => void;
+  categories: readonly CatalogCategory[];
   products: Product[];
   category: 'all' | Category;
   onCategory: (category: 'all' | Category) => void;
@@ -16,6 +20,9 @@ interface Props {
 
 export function CatalogFilters({
   products,
+  query,
+  onQuery,
+  categories,
   category,
   onCategory,
   sizes,
@@ -26,10 +33,15 @@ export function CatalogFilters({
   onMaxPrice,
   onReset,
 }: Props) {
+  const { t } = useI18n();
   return (
     <>
+      <label className="catalog-search-field field">
+        <span>{t('catalog.search')}</span>
+        <input type="search" value={query} onChange={(event) => onQuery(event.target.value)} />
+      </label>
       <fieldset>
-        <legend>Категория</legend>
+        <legend>{t('Категория')}</legend>
         <div className="filter-categories">
           {categories.map((item) => (
             <button
@@ -38,7 +50,7 @@ export function CatalogFilters({
               aria-pressed={category === item.id}
               onClick={() => onCategory(item.id)}
             >
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
               <span>
                 {
                   products.filter((product) => item.id === 'all' || product.category === item.id)
@@ -50,28 +62,28 @@ export function CatalogFilters({
         </div>
       </fieldset>
       <fieldset>
-        <legend>Цена, ₴</legend>
+        <legend>{t('Цена, ₴')}</legend>
         <div className="price-inputs">
           <label>
-            <span>От</span>
+            <span>{t('От')}</span>
             <input
               type="number"
               min="0"
               step="100"
-              aria-label="Цена от"
+              aria-label={t('Цена от')}
               placeholder="0"
               value={minPrice}
               onChange={(event) => onMinPrice(event.target.value)}
             />
           </label>
           <label>
-            <span>До</span>
+            <span>{t('До')}</span>
             <input
               type="number"
               min="0"
               step="100"
-              aria-label="Цена до"
-              placeholder="Любая"
+              aria-label={t('Цена до')}
+              placeholder={t('Любая')}
               value={maxPrice}
               onChange={(event) => onMaxPrice(event.target.value)}
             />
@@ -79,7 +91,7 @@ export function CatalogFilters({
         </div>
       </fieldset>
       <fieldset>
-        <legend>Размер</legend>
+        <legend>{t('Размер')}</legend>
         <div className="filter-sizes">
           {(['XS', 'S', 'M', 'L', 'XL'] as Size[]).map((size) => (
             <label key={size}>
@@ -100,7 +112,7 @@ export function CatalogFilters({
         </div>
       </fieldset>
       <button className="filter-reset" onClick={onReset}>
-        Сбросить фильтры
+        {t('Сбросить фильтры')}
       </button>
     </>
   );

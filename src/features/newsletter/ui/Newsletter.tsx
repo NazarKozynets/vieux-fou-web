@@ -1,9 +1,11 @@
+import { BrandIcon } from '../../../shared/ui/BrandIcon';
+import { useI18n } from '../../../shared/i18n/useI18n';
 import { useState, type FormEvent } from 'react';
-import { Check } from 'lucide-react';
 
 import { subscribeNewsletter } from '../api/newsletter';
 
 export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
+  const { t } = useI18n();
   const [state, setState] = useState<'idle' | 'pending' | 'done'>('idle');
   const [error, setError] = useState('');
   async function subscribe(event: FormEvent<HTMLFormElement>) {
@@ -23,36 +25,36 @@ export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
   return (
     <section className="newsletter" aria-labelledby="newsletter-title">
       <div>
-        <h2 id="newsletter-title">Подписка на обновления</h2>
-        <p>Оставьте email для новостей о товарах. Отправка писем пока не подключена.</p>
+        <h2 id="newsletter-title">{t('Подписка на обновления')}</h2>
+        <p>{t('Оставьте email для новостей о товарах. Отправка писем пока не подключена.')}</p>
       </div>
       <div className="newsletter-right">
         {state === 'done' ? (
           <div className="newsletter-done" role="status">
-            <Check size={24} strokeWidth={1.2} />
+            <BrandIcon name="check" size={24} />
             <div>
-              <strong>Email сохранён</strong>
-              <span>Спасибо за подписку.</span>
+              <strong>{t('Email сохранён')}</strong>
+              <span>{t('Спасибо за подписку.')}</span>
             </div>
           </div>
         ) : (
           <form onSubmit={subscribe}>
             <label className="sr-only" htmlFor="newsletter-email">
-              Ваш email
+              {t('Ваш email')}
             </label>
             <div className="newsletter-input">
               <input
                 id="newsletter-email"
                 name="email"
                 type="email"
-                placeholder="Ваш email"
+                placeholder={t('Ваш email')}
                 autoComplete="email"
                 maxLength={254}
                 disabled={state === 'pending'}
                 required
               />
-              <button type="submit" aria-label="Подписаться" disabled={state === 'pending'}>
-                {state === 'pending' ? 'Сохраняем…' : 'Подписаться'}
+              <button type="submit" aria-label={t('Подписаться')} disabled={state === 'pending'}>
+                {state === 'pending' ? t('Сохраняем…') : t('Подписаться')}
               </button>
             </div>
             <div className="consent">
@@ -64,16 +66,16 @@ export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
               />
               <span>
                 <label htmlFor="newsletter-consent">
-                  Согласен на сохранение email в списке Vieux Fou.
+                  {t('Согласен на сохранение email в списке Vieux Fou.')}
                 </label>{' '}
                 <button type="button" onClick={onPrivacy}>
-                  Подробнее
+                  {t('Подробнее')}
                 </button>
               </span>
             </div>
             {error ? (
               <p className="form-error" role="alert">
-                {error}
+                {t(error)}
               </p>
             ) : null}
           </form>

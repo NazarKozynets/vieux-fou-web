@@ -1,3 +1,4 @@
+import { useI18n } from '../../shared/i18n/useI18n';
 export function CartHeader({
   saved,
   step,
@@ -7,17 +8,18 @@ export function CartHeader({
   step: 'bag' | 'checkout';
   count: number;
 }) {
+  const { t } = useI18n();
   return (
     <div className="drawer-header">
       <p className="eyebrow">Vieux Fou</p>
       <h2>
         {saved ? (
-          'Заказ сохранён'
+          t('Заказ сохранён')
         ) : step === 'checkout' ? (
-          'Оформление заказа'
+          t('Оформление заказа')
         ) : (
           <>
-            КОРЗИНА <sup>({count})</sup>
+            {t('КОРЗИНА')} <sup>({count})</sup>
           </>
         )}
       </h2>

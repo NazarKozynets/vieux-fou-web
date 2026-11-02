@@ -11,6 +11,6 @@ services:
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     ports:
-      - '127.0.0.1:${CLIENT_PORT:-8080}:8080'
+      - '127.0.0.1:${CLIENT_PORT:-3001}:8080'
     init: true
     restart: unless-stopped

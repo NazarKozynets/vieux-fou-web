@@ -1,0 +1,122 @@
+{
+  "results": [
+    {
+      "width": 360,
+      "scrollWidth": 360,
+      "actors": 1,
+      "footerButtons": 1,
+      "hit": true,
+      "controlsAccessible": true,
+      "artPointerEvents": "none",
+      "artLayer": "-1"
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "actors": 1,
+      "footerButtons": 1,
+      "hit": true,
+      "controlsAccessible": true,
+      "artPointerEvents": "none",
+      "artLayer": "-1"
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "actors": 1,
+      "footerButtons": 1,
+      "hit": true,
+      "controlsAccessible": true,
+      "artPointerEvents": "none",
+      "artLayer": "-1"
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "actors": 1,
+      "footerButtons": 1,
+      "hit": true,
+      "controlsAccessible": true,
+      "artPointerEvents": "none",
+      "artLayer": "-1"
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "actors": 1,
+      "footerButtons": 1,
+      "hit": true,
+      "controlsAccessible": true,
+      "artPointerEvents": "none",
+      "artLayer": "-1"
+    },
+    {
+      "width": 1920,
+      "scrollWidth": 1920,
+      "actors": 1,
+      "footerButtons": 1,
+      "hit": true,
+      "controlsAccessible": true,
+      "artPointerEvents": "none",
+      "artLayer": "-1"
+    }
+  ],
+  "frozen": {
+    "sheet": "idle",
+    "frame": "8",
+    "travel": "left",
+    "paused": "true",
+    "active": "true",
+    "transform": "matrix(1, 0, 0, 1, 223.015, 0)",
+    "flight": false,
+    "animations": [
+      {
+        "name": "actor-walk-left",
+        "time": 416.60799999988063,
+        "state": "paused"
+      }
+    ]
+  },
+  "resumed": {
+    "sheet": "idle",
+    "frame": "13",
+    "travel": "left",
+    "paused": "false",
+    "active": "true",
+    "transform": "matrix(1, 0, 0, 1, 200.703, 0)",
+    "flight": false,
+    "animations": [
+      {
+        "name": "actor-walk-left",
+        "time": 716.6039999999567,
+        "state": "running"
+      }
+    ]
+  },
+  "recovery": {
+    "sheet": "recover",
+    "frame": "0",
+    "travel": "none",
+    "paused": "true",
+    "active": "true",
+    "transform": "matrix(1, 0, 0, 1, 254, 0)",
+    "flight": true,
+    "animations": [
+      {
+        "name": "sweater-toss",
+        "time": 149.94200000024804,
+        "state": "paused"
+      }
+    ]
+  },
+  "pointerFocus": {
+    "visible": false,
+    "outline": "none"
+  },
+  "keyboardFocus": {
+    "focused": true,
+    "visible": true,
+    "outline": "solid"
+  },
+  "errors": []
+}

@@ -1,17 +1,19 @@
-import { ArrowRight, ShoppingBag } from 'lucide-react';
+import { BrandIcon } from '../../../shared/ui/BrandIcon';
+import { useI18n } from '../../../shared/i18n/useI18n';
 
 export function EmptyCart({ waiting, onClose }: { waiting: boolean; onClose: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="empty-bag">
-      <ShoppingBag size={48} strokeWidth={1} />
-      <h3>{waiting ? 'Корзина сохранена' : 'Корзина пуста'}</h3>
+      <BrandIcon name="bag" size={48} />
+      <h3>{waiting ? t('Корзина сохранена') : t('Корзина пуста')}</h3>
       <p>
         {waiting
-          ? 'Для оформления дождитесь загрузки товаров и условий доставки.'
-          : 'Добавьте товары из каталога.'}
+          ? t('Для оформления дождитесь загрузки товаров и условий доставки.')
+          : t('Добавьте товары из каталога.')}
       </p>
       <button className="button dark full" onClick={onClose}>
-        Перейти в каталог <ArrowRight size={18} />
+        {t('Перейти в каталог')} <BrandIcon name="arrow-right" size={18} />
       </button>
     </div>
   );

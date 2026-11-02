@@ -1,5 +1,7 @@
+import { BrandIcon } from './BrandIcon';
+import { useI18n } from '../i18n/useI18n';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { RequestLoader } from './RequestLoader';
 
 interface Props {
   title: string;
@@ -10,15 +12,18 @@ interface Props {
 }
 
 export function Modal({ title, onClose, children, className = '', dismissible = true }: Props) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialog.showModal();
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       dialog.close();
       document.body.style.overflow = previous;
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
     };
   }, []);
 
@@ -49,11 +54,12 @@ export function Modal({ title, onClose, children, className = '', dismissible = 
         className="icon-button modal-close"
         onClick={onClose}
         disabled={!dismissible}
-        aria-label="Закрыть окно"
+        aria-label={t('Закрыть окно')}
       >
-        <X size={22} />
+        <BrandIcon name="close" size={22} />
       </button>
       {children}
+      <RequestLoader />
     </dialog>
   );
 }

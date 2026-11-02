@@ -1,5 +1,6 @@
+import { BrandIcon } from '../../shared/ui/BrandIcon';
+import { useI18n } from '../../shared/i18n/useI18n';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
 import type { Category, Product, Size } from '../../entities/product/model/types';
 import type { StoreConfig } from '../../shared/api/types';
 import { addItem, setQuantity } from '../../features/cart/model/cart';
@@ -12,8 +13,13 @@ import { Footer, Header, type Info } from '../../widgets/brand/Brand';
 import { InfoDialog } from '../../widgets/brand/InfoDialog';
 import { Collection } from '../../features/catalog/ui/Collection';
 import { Newsletter } from '../../features/newsletter/ui/Newsletter';
+import { useMotionPreference } from '../../widgets/brand-motion/useMotionPreference';
+import { BrandMotion } from '../../widgets/brand-motion/BrandMotion';
+import { RequestLoader } from '../../shared/ui/RequestLoader';
 
 export function StorefrontPage() {
+  const { t } = useI18n();
+  const { enabled: motionEnabled, setEnabled: setMotionEnabled } = useMotionPreference();
   const [products, setProducts] = useState<Product[]>([]);
   const [config, setConfig] = useState<StoreConfig | null>(null);
   const [loading, setLoading] = useState(true);
@@ -27,7 +33,7 @@ export function StorefrontPage() {
   const [selected, setSelected] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [info, setInfo] = useState<Info>(null);
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState<{ name: string; size: Size } | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,7 +62,7 @@ export function StorefrontPage() {
 
   useEffect(() => {
     if (!toast) return;
-    const timeout = setTimeout(() => setToast(''), 3500);
+    const timeout = setTimeout(() => setToast(null), 3500);
     return () => clearTimeout(timeout);
   }, [toast]);
 
@@ -69,35 +75,34 @@ export function StorefrontPage() {
   function goToCollection(nextCategory: 'all' | Category = 'all', onlyFavorites = false) {
     setCategory(nextCategory);
     setFavoritesOnly(onlyFavorites);
-    document.getElementById('catalog-products')?.scrollIntoView({
+    document.getElementById(onlyFavorites ? 'collection' : 'catalog-products')?.scrollIntoView({
       behavior: 'instant',
     });
   }
   function addProduct(product: Product, size: Size) {
     setCart((items) => addItem(items, { productId: product.id, size, quantity: 1 }));
-    setToast(`${product.name} / ${size} — в корзине`);
+    setToast({ name: product.name, size });
   }
   function openCart() {
     setSelected(null);
     setCartOpen(true);
-    setToast('');
+    setToast(null);
   }
 
   return (
     <div id="top" className="store-site">
       <a className="skip-link" href="#collection">
-        Перейти к каталогу
+        {t('Перейти к каталогу')}
       </a>
       <Header
         count={cart.reduce((sum, item) => sum + item.quantity, 0)}
         favorites={favorites.length}
-        config={config}
-        query={query}
-        onQuery={setQuery}
+        onHome={() => {
+          setQuery('');
+          goToCollection();
+        }}
         onCart={openCart}
-        onCollection={goToCollection}
         onFavorites={() => goToCollection('all', true)}
-        onInfo={setInfo}
       />
       <main>
         <Collection
@@ -120,13 +125,15 @@ export function StorefrontPage() {
         />
         <Newsletter onPrivacy={() => setInfo('privacy')} />
       </main>
-      <Footer onInfo={setInfo} />
+      <Footer onInfo={setInfo} motionEnabled={motionEnabled} onMotionChange={setMotionEnabled} />
+      <BrandMotion enabled={motionEnabled} />
+      <RequestLoader />
       {toast && !selected ? (
         <div className="toast" role="status">
-          <Check size={17} />
-          <span>{toast}</span>
+          <BrandIcon name="check" size={17} />
+          <span>{t('{0} / {1} — в корзине', { 0: t(toast.name), 1: toast.size })}</span>
           <button onClick={openCart}>
-            В корзину <ArrowRight size={14} />
+            {t('В корзину')} <BrandIcon name="arrow-right" size={14} />
           </button>
         </div>
       ) : null}

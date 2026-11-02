@@ -1,4 +1,5 @@
-import { ArrowRight } from 'lucide-react';
+import { BrandIcon } from '../../../shared/ui/BrandIcon';
+import { useI18n } from '../../../shared/i18n/useI18n';
 import { money } from '../../../shared/lib/money';
 
 interface Props {
@@ -19,23 +20,26 @@ export function CartSummary({
   ready,
   onCheckout,
 }: Props) {
+  const { t } = useI18n();
   return (
     <div className="cart-summary">
       <div>
-        <span>Сумма</span>
+        <span>{t('Сумма')}</span>
         <span>{money(subtotal)}</span>
       </div>
       <div>
-        <span>Доставка</span>
-        <span>{shipping === null ? 'Уточняется' : shipping ? money(shipping) : 'Бесплатно'}</span>
+        <span>{t('Доставка')}</span>
+        <span>
+          {shipping === null ? t('Уточняется') : shipping ? money(shipping) : t('Бесплатно')}
+        </span>
       </div>
       <div className="cart-total">
-        <span>ИТОГО</span>
-        <span>{shipping === null ? 'Уточняется' : money(subtotal + shipping)}</span>
+        <span>{t('ИТОГО')}</span>
+        <span>{shipping === null ? t('Уточняется') : money(subtotal + shipping)}</span>
       </div>
       {error ? (
         <p className="form-error" role="alert">
-          {error}
+          {t(error)}
         </p>
       ) : null}
       {step === 'bag' ? (
@@ -46,7 +50,7 @@ export function CartSummary({
           disabled={!ready}
           onClick={onCheckout}
         >
-          ОФОРМИТЬ ЗАКАЗ <ArrowRight size={18} />
+          {t('ОФОРМИТЬ ЗАКАЗ')} <BrandIcon name="arrow-right" size={18} />
         </button>
       ) : (
         <button
@@ -56,14 +60,14 @@ export function CartSummary({
           form="checkout-form"
           disabled={pending || !ready}
         >
-          {pending ? 'СОХРАНЯЕМ…' : 'СОЗДАТЬ ТЕСТОВЫЙ ЗАКАЗ'}
-          <ArrowRight size={18} />
+          {pending ? t('СОХРАНЯЕМ…') : t('СОЗДАТЬ ТЕСТОВЫЙ ЗАКАЗ')}
+          <BrandIcon name="arrow-right" size={18} />
         </button>
       )}
       <p className="summary-note">
         {step === 'bag'
-          ? 'Стоимость доставки включена в итоговую сумму.'
-          : 'Заказ сохранится только в этом магазине.'}
+          ? t('Стоимость доставки включена в итоговую сумму.')
+          : t('Заказ сохранится только в этом магазине.')}
       </p>
     </div>
   );

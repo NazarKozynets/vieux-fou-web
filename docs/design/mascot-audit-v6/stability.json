@@ -1,0 +1,15 @@
+{
+  "v5_distinct_upper_body_images": 24,
+  "v6_distinct_upper_body_images": 1,
+  "v6_frames": 40,
+  "browser_widths": [
+    360,
+    390,
+    768,
+    1280,
+    1440,
+    1920
+  ],
+  "preview_url": "http://127.0.0.1:3101",
+  "note": "V6 fixes upper-body identity flicker; lower-body motion is interpolated from approved original walking frames."
+}

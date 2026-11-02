@@ -27,12 +27,12 @@ it('keeps persisted selections when store configuration fails after the catalog 
       : Response.json({ message: 'Store configuration unavailable' }, { status: 503 }),
   );
   render(<StorefrontPage />);
-  await screen.findByText('Store configuration unavailable');
+  await screen.findByText('Не вдалося виконати запит. Спробуйте ще раз.');
   await waitFor(() => expect(JSON.parse(localStorage.getItem('vf-cart-v1')!)).toEqual(cart));
   expect(JSON.parse(localStorage.getItem('vf-favorites-v1')!)).toEqual(['saved-product']);
-  expect(screen.getByRole('button', { name: 'Открыть корзину, товаров: 2' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Открыть корзину, товаров: 2' }));
-  expect(screen.queryByRole('button', { name: 'ОФОРМИТЬ ЗАКАЗ' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Відкрити кошик, товарів: 2' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Відкрити кошик, товарів: 2' }));
+  expect(screen.queryByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' })).toBeNull();
 });
 
 it('preserves the cart when the server returns an unusable shipping policy', async () => {
@@ -44,6 +44,28 @@ it('preserves the cart when the server returns an unusable shipping policy', asy
       : Response.json({ currency: 'UAH', shippingPrice: -1, freeShippingFrom: 0 }),
   );
   render(<StorefrontPage />);
-  await screen.findByText('Не удалось загрузить условия доставки. Попробуйте ещё раз.');
+  await screen.findByText('Не вдалося завантажити умови доставки. Спробуйте ще раз.');
   expect(JSON.parse(localStorage.getItem('vf-cart-v1')!)).toEqual(cart);
+});
+
+it('scrolls favorites to its heading so the active view remains visible', async () => {
+  vi.stubGlobal('fetch', async (url: string) =>
+    Response.json(
+      url.endsWith('/products')
+        ? []
+        : { currency: 'UAH', shippingPrice: 150, freeShippingFrom: 5000 },
+    ),
+  );
+  render(<StorefrontPage />);
+  await screen.findByRole('status');
+  const showHeading = vi.fn();
+  const showProducts = vi.fn();
+  document.getElementById('collection')!.scrollIntoView = showHeading;
+  document.getElementById('catalog-products')!.scrollIntoView = showProducts;
+
+  fireEvent.click(screen.getByRole('button', { name: 'Показати обране' }));
+
+  expect(screen.getByRole('heading', { name: 'Обране' })).toBeTruthy();
+  expect(showHeading).toHaveBeenCalledOnce();
+  expect(showProducts).not.toHaveBeenCalled();
 });

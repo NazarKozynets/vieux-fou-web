@@ -1,7 +1,8 @@
 import type { Category } from './types';
 
-export const categories: { id: 'all' | Category; label: string }[] = [
+export type CatalogCategory = { id: 'all' | Category; label: string };
+export const categories: CatalogCategory[] = [
   { id: 'all', label: 'Все товары' },
-  { id: 'knit', label: 'Свитеры' },
   { id: 'tees', label: 'Футболки' },
+  { id: 'knit', label: 'Свитеры' },
 ];

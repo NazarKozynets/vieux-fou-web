@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vieux Fou — проба походки</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#142128;color:#ece9df;font:15px/1.5 Arial,sans-serif}main{max-width:1100px;margin:auto;padding:32px 20px}h1{font:400 clamp(28px,5vw,44px)/1.1 Georgia,serif;margin:0 0 12px}p{color:#b8c3c2;margin:0 0 24px}.scene{position:relative;overflow:hidden;background:linear-gradient(#14212844,#14212844),url('/images/brand/fog-oil.png') center bottom/cover;border:1px solid #52666f}canvas{display:block;width:100%;height:auto;aspect-ratio:2.25}nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}button,select{font:inherit;background:#202e35;color:#ece9df;border:1px solid #7d929b;border-radius:2px;min-height:44px;padding:8px 16px;cursor:pointer}button[aria-pressed=true]{background:#d4b5ad;color:#142128}label{display:flex;align-items:center;gap:10px}input{accent-color:#d4b5ad;max-width:130px}:focus-visible{outline:2px solid #ece9df;outline-offset:4px}.note{font-size:13px}a{color:#d4b5ad}#status{min-height:24px;font-size:13px;color:#b8c3c2}@media(max-width:600px){main{padding:24px 16px}canvas{aspect-ratio:1.25}}
+  </style>
+</head>
+<body><main>
+  <h1>Vieux Fou — проба походки</h1>
+  <p>Тот же старик, теперь в движении. Черновой цикл из 10 кадров.</p>
+  <div class="scene"><canvas id="scene" width="1200" height="540" aria-label="Анимация старика, шагающего по туманной сцене"></canvas></div>
+  <nav aria-label="Управление анимацией">
+    <button id="play">Пауза</button>
+    <button id="stationary" aria-pressed="true">На месте</button>
+    <button id="travel" aria-pressed="false">Проход</button>
+    <label>Темп <select id="speed"><option value="0.75">Медленнее</option><option value="1" selected>Обычный</option><option value="1.3">Быстрее</option></select></label>
+  </nav>
+  <div id="status" role="status">Загружаем кадры…</div>
+  <p class="note">Это проба движения: небольшие колебания формы между кадрами ещё требуют выравнивания. В магазин анимация пока не встроена.</p>
+  <a href="/">Вернуться в магазин</a>
+</main>
+<script>
+const canvas=document.querySelector('#scene'),ctx=canvas.getContext('2d');
+const sheet=new Image(), status=document.querySelector('#status');
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches, mode='stationary',speed=1,time=0,last=0,ready=false,frames=[];
+const play=document.querySelector('#play');play.textContent=paused?'Воспроизвести':'Пауза';
+play.onclick=()=>{paused=!paused;play.textContent=paused?'Воспроизвести':'Пауза'};
+for(const name of ['stationary','travel'])document.querySelector('#'+name).onclick=()=>{mode=name;time=0;for(const n of ['stationary','travel'])document.querySelector('#'+n).setAttribute('aria-pressed',String(n===mode))};
+document.querySelector('#speed').onchange=e=>speed=Number(e.target.value);
+sheet.onload=()=>{
+  const w=sheet.naturalWidth/5,h=sheet.naturalHeight/2;
+  // Normalize each generated pose's scale and foot baseline without changing its pixels.
+  for(let i=0;i<10;i++){
+    const probe=document.createElement('canvas');probe.width=Math.floor(w);probe.height=Math.floor(h);
+    const p=probe.getContext('2d',{willReadFrequently:true});p.drawImage(sheet,(i%5)*w,Math.floor(i/5)*h,w,h,0,0,w,h);
+    const data=p.getImageData(0,0,probe.width,probe.height).data;let x0=probe.width,y0=probe.height,x1=0,y1=0;
+    for(let y=0;y<probe.height;y++)for(let x=0;x<probe.width;x++)if(data[(y*probe.width+x)*4+3]>100){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+    frames.push({x:(i%5)*w+x0,y:Math.floor(i/5)*h+y0,w:x1-x0+1,h:y1-y0+1});
+  }
+  ready=true;status.textContent='10 кадров · цикл 1,4 секунды';
+};
+sheet.onerror=()=>{status.textContent='Не удалось загрузить кадры. Обновите страницу.'};sheet.src='./walk-sheet.png';
+function render(now){
+  const delta=last?Math.min(now-last,60):0;last=now;if(!paused&&!document.hidden)time+=delta*speed;
+  if(ready){
+    const i=Math.floor(time/140)%10,f=frames[i];ctx.clearRect(0,0,canvas.width,canvas.height);
+    const height=canvas.height*.72,width=height*f.w/f.h;
+    const x=mode==='travel'?((time/11000)%1)*(canvas.width+width*2)-width:(canvas.width-width)/2;
+    const baseline=canvas.height*.91;
+    ctx.drawImage(sheet,f.x,f.y,f.w,f.h,x,baseline-height,width,height);
+    canvas.dataset.frame=String(i+1);
+  }
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script></body></html>

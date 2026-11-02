@@ -1,5 +1,6 @@
+import { BrandIcon } from '../../../shared/ui/BrandIcon';
+import { useI18n } from '../../../shared/i18n/useI18n';
 import type { FormEventHandler } from 'react';
-import { ArrowLeft } from 'lucide-react';
 import type { Customer } from '../../../shared/api/types';
 
 interface Props {
@@ -10,19 +11,20 @@ interface Props {
   submit: FormEventHandler<HTMLFormElement>;
 }
 export function CheckoutForm({ customer, pending, onChange, onBack, submit }: Props) {
+  const { t } = useI18n();
   return (
     <form id="checkout-form" className="checkout-form" onSubmit={submit}>
       <button type="button" className="text-button back-to-bag" disabled={pending} onClick={onBack}>
-        <ArrowLeft size={16} /> Вернуться в корзину
+        <BrandIcon name="arrow-left" size={16} /> {t('Вернуться в корзину')}
       </button>
-      <p className="checkout-intro">Контактные данные и адрес</p>
+      <p className="checkout-intro">{t('Контактные данные и адрес')}</p>
       {(
         [
-          ['name', 'Имя и фамилия', 'text', 'name', 'Александр Иванов'],
+          ['name', t('Имя и фамилия'), 'text', 'name', t('Александр Иванов')],
           ['email', 'Email', 'email', 'email', 'you@example.com'],
-          ['phone', 'Телефон', 'tel', 'tel', '+380 99 123 45 67'],
-          ['city', 'Город', 'text', 'address-level2', 'Киев'],
-          ['address', 'Улица, дом, квартира', 'text', 'street-address', 'Адрес доставки'],
+          ['phone', t('Телефон'), 'tel', 'tel', '+380 99 123 45 67'],
+          ['city', t('Город'), 'text', 'address-level2', t('Киев')],
+          ['address', t('Улица, дом, квартира'), 'text', 'street-address', t('Адрес доставки')],
         ] as const
       ).map(([key, label, type, autocomplete, placeholder]) => (
         <label key={key} className="field">
@@ -43,9 +45,9 @@ export function CheckoutForm({ customer, pending, onChange, onBack, submit }: Pr
         </label>
       ))}
       <p className="demo-note">
-        Тестовое оформление · Украина
+        {t('Тестовое оформление · Украина')}
         <br />
-        Оплата и реальная доставка пока не подключены.
+        {t('Оплата и реальная доставка пока не подключены.')}
       </p>
     </form>
   );
