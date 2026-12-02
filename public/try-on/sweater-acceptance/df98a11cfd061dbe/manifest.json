@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "product": {
+    "id": "sweater-acceptance",
+    "name": {
+      "uk": "Светр Vieux Fou",
+      "en": "Vieux Fou sweater"
+    }
+  },
+  "revision": "df98a11cfd061dbe",
+  "variants": [
+    {
+      "size": "sample",
+      "color": "cream",
+      "colorName": {
+        "uk": "Кремовий",
+        "en": "Cream"
+      },
+      "profiles": [
+        {
+          "id": "base",
+          "stature": 178,
+          "height": 178.02,
+          "chest": 99.99,
+          "waist": 85.01,
+          "modelUrl": "/try-on/sweater-acceptance/df98a11cfd061dbe/0-base-b460e1608b4551a6.glb"
+        },
+        {
+          "id": "slimmer",
+          "stature": 178,
+          "height": 178.02,
+          "chest": 97.99,
+          "waist": 83.01,
+          "modelUrl": "/try-on/sweater-acceptance/df98a11cfd061dbe/0-slimmer-e034007c5d914b72.glb"
+        },
+        {
+          "id": "fuller",
+          "stature": 178,
+          "height": 178.02,
+          "chest": 101.99,
+          "waist": 87.01,
+          "modelUrl": "/try-on/sweater-acceptance/df98a11cfd061dbe/0-fuller-6fd3ddc47014001c.glb"
+        }
+      ]
+    }
+  ]
+}

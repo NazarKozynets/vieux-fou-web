@@ -46,18 +46,19 @@ When changing only `API_UPSTREAM`, update `.env` and run `docker compose up -d -
 The optional parent `compose.yaml` assumes sibling `client/` and `server/` checkouts. From their parent directory:
 
 ```powershell
-docker compose config
-docker compose up --build -d
+docker compose --env-file server/.env config --quiet
+docker compose --env-file server/.env up --build -d
 ```
 
-Open `http://localhost:3001`. The client waits for the API healthcheck and proxies `/api` to `http://server:3000`. SQLite data lives in the server's named volume. The parent folder does not need to be a Git repository; each checkout retains its own canonical infrastructure files.
-
-For the optional PostgreSQL profile, follow the server's infrastructure guide to set `DATABASE_DRIVER=postgres` and a `DATABASE_URL` using service name `postgres`, then run from the parent directory:
-
-```powershell
-docker compose --env-file server/.env --profile postgres config
-docker compose --env-file server/.env --profile postgres up --build -d
-```
+Configure `server/.env` from the server example first, including a unique
+`POSTGRES_PASSWORD`. PostgreSQL is required and persists in its `postgres-data`
+named volume; there is no optional database profile. The API receives raw credentials through separate `PG*` environment variables
+and connects to `postgres:5432`; host development uses port 15432.
+Open `http://localhost:3001`. The client waits for API health and proxies `/api` to
+`http://server:3000`. Database credentials belong only to server configuration,
+never to VITE variables or browser code. Each checkout retains its own Git and
+canonical infrastructure files. The two Compose project names have separate
+volumes; switch deliberately and migrate data when changing topology.
 
 Run one stack at a time when using the default host ports. These templates provide local HTTP; production domains, TLS, and hosting configuration can be added when a deployment target is chosen.
 

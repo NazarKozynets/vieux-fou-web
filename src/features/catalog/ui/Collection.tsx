@@ -5,7 +5,6 @@ import type { Category, Product, Size } from '../../../entities/product/model/ty
 import { CatalogFilters } from './CatalogFilters';
 import { CatalogResults } from './CatalogResults';
 import { CategoryRail } from './CategoryRail';
-import { CollectionIntro } from './CollectionIntro';
 import { filterProducts, type CatalogSort } from '../model/filter-products';
 import { getAvailableCategories } from '../../../entities/product/model/available-categories';
 
@@ -69,8 +68,7 @@ export function Collection({
     onShowAll();
   }
   return (
-    <section id="collection" className="catalog store-container" aria-labelledby="catalog-title">
-      <CollectionIntro favoritesOnly={favoritesOnly} />
+    <>
       <div id="catalog-products" className="catalog-heading">
         <CategoryRail
           categories={availableCategories}
@@ -154,6 +152,6 @@ export function Collection({
         onFavorite={onFavorite}
         onSelect={onSelect}
       />
-    </section>
+    </>
   );
 }

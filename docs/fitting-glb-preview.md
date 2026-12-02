@@ -1,5 +1,56 @@
 # Prepared sweater GLB preview — 2026-11-02
 
+2026-11-03 release preparation supersedes the earlier pilot paths: the real sweater
+is bound to `vf-knit-01`, owner-confirmed M, cream. Product links carry prepared
+size and colour and never substitute an unrelated demo; S/L/XL stay purchasable
+without pretending their 3D has been generated. `/fitting-preview?product=vf-knit-01&size=m&color=cream`
+opens the new publication. The old test publication remains available.
+
+Published profiles optionally include modelBytes, posterUrl and exactly eight
+views [{angle,url}]. The parser validates sizes, unique ordered angles and local
+revision-scoped WebP URLs. The page shows one poster during 3D loading, switches
+to a single selected image on failure, and provides Images/3D and explicit retry.
+Images mode survives figure changes without another GLB download. Broken images,
+locale, camera, abort/activity and GPU disposal have regression coverage. Checkout
+in the original tab remains independent of the separate preview tab.
+
+New GLBs carry explicit versioned material roles/policy (configured printMaterials),
+consumed by storefront and local review. BLEND prints draw after depth-writing
+shells; MASK/OPAQUE prints retain their depth/alpha semantics. Meshopt decoding is
+bundled locally; no CDN/runtime preparation-service connection is needed.
+Lossless geometry/UV/index checks and selective lossless texture compression reduce
+this batch from ~15.85MB to ~11.49MB per model (about 27.5%). Per-profile poster is
+small WebP; the remaining angles load only when selected. Real phone/hosting
+acceptance remains a separate next milestone.
+
+2026-11-03 print-layer correction: CLO exports the two logos as separate BLEND
+meshes. Sorting these together with BLEND fabric by camera distance could hide a
+logo when orbiting. `configure-garment-layers.ts` keeps the original textures,
+smooth graphic alpha, fabric opacity map, colours and geometry. For tagged garments
+with recognised separate print materials (`logo`, `graphic`, `print` prefix, or
+explicit `renderRole: print`), the cloth shell writes depth and the prints draw
+after the shell with depth testing retained. Empty fabric texels do not occlude.
+Materials are cloned per shell so shared materials on unrelated objects stay unchanged.
+This is a storefront rendering fix; native exports and published GLB bytes are untouched.
+
+Verification: 169 client tests, lint, formatting, architecture/API checks and build;
+real headless WebGL regression confirms print visibility and foreground-cloth
+occlusion, plus 30 views across all three published profiles and the actual
+storefront page. The regression fails with the old rendering policy. Reproduce with
+`node scripts/print-materials-check.mjs <local-playwright-core-index.mjs>` against
+the running dev site; add output directory and `before` to reproduce the old failure.
+QA uses an isolated headless Chrome profile and never attaches to the owner's
+browser/CLO session. Review now consumes the same versioned material policy.
+
+Connected batch continuation: `/fitting-preview?product=PRODUCT_ID` now reads a
+validated static `/try-on/PRODUCT_ID/manifest.json`, with optional `size`/`color`
+query filters. Published variants have UK/EN product/color names and measured
+profiles; missing products or sizes never fall back to the unrelated pilot.
+Product dialogs discover their own manifest and open it in a new tab. The original
+no-query pilot remains available. Shared HTTP activity, abort/timeout handling and
+locale persistence are retained. Source CLO files and queue management are not
+published. See fitting-service/docs/batch-tool.md and docs/qa/batch-tool/README.md.
+
 Current milestone supersedes the earlier shirt history below: three sweater GLBs are published locally. Actual native CLO CSVs measure height/chest/waist as 178.02/99.99/85.01, 178.02/97.99/83.01 and 178.02/101.99/87.01 cm. The form matches a prepared figure; the manual selector replaces the asset while preserving camera position and target. Color, burgundy trim, both logos and the owner's intentional opacity map are retained. Each GLB is self-contained (~15.85 MB); no physics or GPU server. See `fitting-service/docs/sweater-glb-library.md` for provenance and limitations. This is one garment size and one height group, not nine profiles or individual fit prediction. The remaining sections preserve earlier implementation history.
 
 User-approved spike: one prepared T-shirt on a neutral mannequin, orbit and zoom in the browser. No weather, measurement matching, catalog publication or GPU server.

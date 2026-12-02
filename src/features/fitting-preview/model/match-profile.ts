@@ -9,6 +9,9 @@ export interface PreparedProfile extends Measurements {
   /** Configured height group; measured height can differ by a few millimetres. */
   stature: number;
   modelUrl: string;
+  posterUrl?: string;
+  views?: readonly { angle: number; url: string }[];
+  modelBytes?: number;
 }
 
 export const measurementLimits = {

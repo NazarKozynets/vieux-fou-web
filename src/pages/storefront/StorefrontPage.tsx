@@ -11,7 +11,14 @@ import { ProductDetail } from '../../entities/product/ui/ProductDetail';
 import { Cart } from '../../widgets/cart/Cart';
 import { Footer, Header, type Info } from '../../widgets/brand/Brand';
 import { InfoDialog } from '../../widgets/brand/InfoDialog';
-import { Collection } from '../../features/catalog/ui/Collection';
+import { StorefrontContent } from '../../widgets/storefront/StorefrontContent';
+import {
+  readStorefrontView,
+  storefrontHref,
+  type StorefrontView,
+} from '../../shared/lib/storefront-view';
+import { readCheckout } from '../../features/checkout/model/session';
+import { rememberOrder } from '../../entities/order/model/order-history';
 import { Newsletter } from '../../features/newsletter/ui/Newsletter';
 import { useMotionPreference } from '../../widgets/brand-motion/useMotionPreference';
 import { BrandMotion } from '../../widgets/brand-motion/BrandMotion';
@@ -28,12 +35,22 @@ export function StorefrontPage() {
   const [category, setCategory] = useState<'all' | Category>('all');
   const [query, setQuery] = useState('');
   const { favorites, setFavorites, toggleFavorite } = useFavorites();
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [view, setView] = useState<StorefrontView>(readStorefrontView);
   const { cart, setCart } = useCart();
   const [selected, setSelected] = useState<Product | null>(null);
-  const [cartOpen, setCartOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(
+    () => new URLSearchParams(window.location.search).get('payment') === 'return',
+  );
   const [info, setInfo] = useState<Info>(null);
   const [toast, setToast] = useState<{ name: string; size: Size } | null>(null);
+
+  useEffect(() => {
+    const saved = readCheckout();
+    if (saved) rememberOrder(saved.receipt);
+    const restoreView = () => setView(readStorefrontView());
+    window.addEventListener('popstate', restoreView);
+    return () => window.removeEventListener('popstate', restoreView);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -74,10 +91,21 @@ export function StorefrontPage() {
   }
   function goToCollection(nextCategory: 'all' | Category = 'all', onlyFavorites = false) {
     setCategory(nextCategory);
-    setFavoritesOnly(onlyFavorites);
+    changeView(onlyFavorites ? 'wishlist' : 'catalog');
     document.getElementById(onlyFavorites ? 'collection' : 'catalog-products')?.scrollIntoView({
       behavior: 'instant',
     });
+  }
+  function changeView(next: StorefrontView) {
+    setView(next);
+    const href = storefrontHref(next);
+    if (href !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      window.history.pushState(null, '', href);
+    }
+  }
+  function navigate(next: StorefrontView) {
+    changeView(next);
+    document.getElementById('collection')?.scrollIntoView({ behavior: 'instant' });
   }
   function addProduct(product: Product, size: Size) {
     setCart((items) => addItem(items, { productId: product.id, size, quantity: 1 }));
@@ -92,36 +120,41 @@ export function StorefrontPage() {
   return (
     <div id="top" className="store-site">
       <a className="skip-link" href="#collection">
-        {t('Перейти к каталогу')}
+        {t('store.skip')}
       </a>
       <Header
         count={cart.reduce((sum, item) => sum + item.quantity, 0)}
         favorites={favorites.length}
         onHome={() => {
           setQuery('');
-          goToCollection();
+          setCategory('all');
+          navigate('catalog');
         }}
         onCart={openCart}
         onFavorites={() => goToCollection('all', true)}
       />
       <main>
-        <Collection
-          products={products}
-          loading={loading}
-          error={loadError}
-          onRetry={retryLoad}
-          query={query}
-          onQuery={setQuery}
-          category={category}
-          onCategory={(value) => {
-            setCategory(value);
-            setFavoritesOnly(false);
+        <StorefrontContent
+          view={view}
+          onNavigate={navigate}
+          catalog={{
+            products,
+            loading,
+            error: loadError,
+            onRetry: retryLoad,
+            query,
+            onQuery: setQuery,
+            category,
+            onCategory: (value) => {
+              setCategory(value);
+              changeView('catalog');
+            },
+            favorites: new Set(favorites),
+            favoritesOnly: view === 'wishlist',
+            onShowAll: () => goToCollection(),
+            onFavorite: toggleFavorite,
+            onSelect: setSelected,
           }}
-          favorites={new Set(favorites)}
-          favoritesOnly={favoritesOnly}
-          onShowAll={() => goToCollection()}
-          onFavorite={toggleFavorite}
-          onSelect={setSelected}
         />
         <Newsletter onPrivacy={() => setInfo('privacy')} />
       </main>

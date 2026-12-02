@@ -16,6 +16,27 @@ const profiles: PreparedProfile[] = [
 ];
 
 describe('prepared avatar matching', () => {
+  it('selects every measured target in a nine-profile grid without a baseline candidate', () => {
+    // Synthetic actual measurements deliberately differ from requested preset values.
+    const grid: PreparedProfile[] = [172, 178, 184].flatMap((stature) =>
+      [36, 40, 44].map((preset, index) => ({
+        id: `male-${stature}-${preset}`,
+        stature,
+        height: stature + 0.12,
+        chest: 91.54 + index * 10.16,
+        waist: 77.57 + index * 10.16,
+        modelUrl: `/${stature}-${preset}.glb`,
+      })),
+    );
+    for (const { id, height, chest, waist } of grid) {
+      expect(matchProfile(grid, { height, chest, waist })?.id).toBe(id);
+    }
+    expect(matchProfile(grid, { height: 183, chest: 91.54, waist: 77.57 })?.id).toBe('male-184-36');
+    expect(matchProfile(grid, { height: 173, chest: 111.86, waist: 97.89 })?.id).toBe(
+      'male-172-44',
+    );
+  });
+
   it('chooses the nearest height group first, then chest and waist within that group', () => {
     expect(matchProfile(profiles, { height: 182, chest: 102, waist: 88 })?.id).toBe('184-small');
     expect(matchProfile(profiles, { height: 178, chest: 94, waist: 80 })?.id).toBe('178-small');

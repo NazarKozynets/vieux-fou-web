@@ -5,6 +5,7 @@ import type { StoreConfig } from '../../../shared/api/types';
 import type { Product, Size } from '../model/types';
 import { money } from '../../../shared/lib/money';
 import { Modal } from '../../../shared/ui/Modal';
+import { ProductFittingPreview } from './ProductFittingPreview';
 
 export function ProductDetail({
   product,
@@ -64,21 +65,7 @@ export function ProductDetail({
           <span className="color-swatch" style={{ backgroundColor: product.colorHex }} />
           {t(product.color)}
         </p>
-        {product.id === 'vf-tee-02' ? (
-          <div className="product-preview">
-            <a
-              className="product-preview-link"
-              href="/fitting-preview"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${t('fitting.open')} — ${t('fitting.newTab')}`}
-            >
-              <span>{t('fitting.open')}</span>
-              <BrandIcon name="arrow-right" className="product-preview-arrow" size={18} />
-            </a>
-            <small>{t('fitting.sampleNotice')}</small>
-          </div>
-        ) : null}
+        <ProductFittingPreview productId={product.id} size={size} color={product.color} />
         <div className="size-label">
           <span>
             {t('Размер')} {size ? `/ ${size}` : ''}

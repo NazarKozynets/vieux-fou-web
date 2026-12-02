@@ -1,8 +1,13 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, expect, it } from 'vitest';
+import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { Product } from '../model/types';
 import { ProductDetail } from './ProductDetail';
+import { useFittingPublication } from '../../../shared/api/fitting-publication';
+
+vi.mock('../../../shared/api/fitting-publication', () => ({
+  useFittingPublication: vi.fn(() => ({ data: null, loading: false })),
+}));
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () {
@@ -12,7 +17,10 @@ beforeAll(() => {
     this.open = false;
   };
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.mocked(useFittingPublication).mockReturnValue({ data: null, loading: false });
+});
 
 it('switches original front and back renders while preserving the selected size', () => {
   const product: Product = {
@@ -60,14 +68,31 @@ it('switches original front and back renders while preserving the selected size'
   ).toBe('/images/clo/maille-ligne-front.webp');
 });
 
-it('opens only the available sample in a new tab without losing the selected size', () => {
+it('opens the matching prepared product in a new tab without losing the selected purchase size', () => {
+  vi.mocked(useFittingPublication).mockReturnValue({
+    data: {
+      schemaVersion: 1,
+      product: { id: 'vf-knit-01', name: { uk: 'Светр', en: 'Sweater' } },
+      revision: '0123456789abcdef',
+      variants: [
+        {
+          size: 'm',
+          color: 'cream',
+          catalogColor: 'Молочный / бордовый',
+          colorName: { uk: 'Кремовий', en: 'Cream' },
+          profiles: [],
+        },
+      ],
+    },
+    loading: false,
+  });
   const product: Product = {
-    id: 'vf-tee-02',
+    id: 'vf-knit-01',
     slug: 'le-fou-tee-blanc',
     name: 'Белая футболка',
     category: 'tees',
     price: 1800,
-    color: 'Blanc',
+    color: 'Молочный / бордовый',
     colorHex: '#f5f5f0',
     image: '/images/clo/tee-blanc-front.webp',
     sizes: ['S', 'M', 'L'],
@@ -89,7 +114,9 @@ it('opens only the available sample in a new tab without losing the selected siz
   );
   fireEvent.click(screen.getByRole('button', { name: 'M' }));
   const preview = screen.getByRole('link', { name: /3D/ });
-  expect(preview.getAttribute('href')).toBe('/fitting-preview');
+  expect(preview.getAttribute('href')).toBe(
+    '/fitting-preview?product=vf-knit-01&size=m&color=cream',
+  );
   expect(preview.getAttribute('target')).toBe('_blank');
   expect(preview.getAttribute('rel')).toContain('noopener');
   expect(preview.getAttribute('aria-label')).toContain('новій вкладці');

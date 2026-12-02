@@ -74,7 +74,7 @@
   inset: 0;
   pointer-events: none;
 }
-/* Catalogue controls stay above the idle hit area, including compact favorites. */
+/* Catalogue controls stay above the idle hit area, across storefront views. */
 .catalog > :not(.store-intro),
 .store-intro-copy {
   position: relative;
@@ -117,7 +117,7 @@
 .brand-actor-walk--left {
   transform: scaleX(-1);
 }
-.store-intro:not(.store-intro--compact) {
+.store-intro {
   min-height: 300px;
   display: flex;
   align-items: center;
@@ -129,7 +129,7 @@
 
     top: 125px;
   }
-  .store-intro:not(.store-intro--compact) {
+  .store-intro {
     min-height: 260px;
     align-items: flex-start;
     padding-top: 40px;

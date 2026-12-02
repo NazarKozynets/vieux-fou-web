@@ -1,12 +1,11 @@
 import {
   ACESFilmicToneMapping,
   Box3,
-  Color,
   DirectionalLight,
   Group,
   HemisphereLight,
   Mesh,
-  MeshStandardMaterial,
+  LoadingManager,
   PerspectiveCamera,
   Scene,
   Texture,
@@ -15,6 +14,9 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { staticBinaryAsset } from '../../../shared/api/http';
+import { configureGarmentLayers } from './configure-garment-layers';
 
 export type ViewPreset = 'front' | 'side' | 'back' | 'whole';
 export interface ViewerCamera {
@@ -150,14 +152,25 @@ export async function createViewer(
     controls.target.fromArray(initialCamera.target);
     controls.update();
   }
-  new GLTFLoader().load(
-    modelUrl,
-    (gltf) => {
+  const download = new AbortController();
+  const manager = new LoadingManager();
+  const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
+  // Fetch independently: Three's URL deduplication can otherwise tie a new viewer
+  // to an older aborted request for the same asset (including React StrictMode).
+  void staticBinaryAsset(modelUrl, { signal: download.signal })
+    .then((bytes) => {
+      if (disposed) return null;
+      const base = new URL('.', new URL(modelUrl, window.location.href)).href;
+      return loader.parseAsync(bytes, base);
+    })
+    .then((gltf) => {
+      if (!gltf) return;
       if (disposed) {
         disposeModel(gltf.scene);
         return;
       }
       model = gltf.scene;
+      configureGarmentLayers(model);
       const bounds = new Box3().setFromObject(model);
       const size = bounds.getSize(new Vector3());
       const center = bounds.getCenter(new Vector3());
@@ -173,25 +186,13 @@ export async function createViewer(
       stage.scale.setScalar(scale);
       stage.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
       scene.add(stage);
-      // Display changes only. The simulated cloth geometry stays untouched.
-      model.traverse((object) => {
-        if (!(object instanceof Mesh)) return;
-        const materials = Array.isArray(object.material) ? object.material : [object.material];
-        for (const material of materials) {
-          if (material instanceof MeshStandardMaterial && material.name.startsWith('K_Jersey')) {
-            material.roughness = 0.85;
-            material.color = new Color(0xf3f0e8);
-          }
-        }
-      });
+      // The reviewed GLB owns garment colours, textures and physical material appearance.
       onReady();
       render();
-    },
-    undefined,
-    () => {
+    })
+    .catch(() => {
       if (!disposed) onError();
-    },
-  );
+    });
 
   return {
     getCamera: () => ({
@@ -217,7 +218,10 @@ export async function createViewer(
       render();
     },
     dispose() {
+      if (disposed) return;
       disposed = true;
+      download.abort();
+      manager.abort();
       cancelAnimationFrame(frame);
       observer.disconnect();
       document.removeEventListener('visibilitychange', render);

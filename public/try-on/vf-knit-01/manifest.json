@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "product": {
+    "id": "vf-knit-01",
+    "name": {
+      "uk": "Светр з кантом",
+      "en": "Sweater with trim"
+    }
+  },
+  "revision": "f00043855fb3d51d",
+  "variants": [
+    {
+      "size": "m",
+      "color": "cream",
+      "colorName": {
+        "uk": "Кремовий",
+        "en": "Cream"
+      },
+      "profiles": [
+        {
+          "id": "base",
+          "stature": 178,
+          "height": 178.02,
+          "chest": 99.99,
+          "waist": 85.01,
+          "modelUrl": "/try-on/vf-knit-01/f00043855fb3d51d/0-base-6264b862f2b7afaa.glb",
+          "modelBytes": 11487188,
+          "views": [
+            {
+              "angle": 0,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-base-845cebfeb3c0afeb-view-0.webp"
+            },
+            {
+              "angle": 45,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-base-4af81a9884f1d05f-view-1.webp"
+            },
+            {
+              "angle": 90,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-base-db64e64e28d07012-view-2.webp"
+            },
+            {
+              "angle": 135,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-base-cef7b9e84997c7f9-view-3.webp"
+            },
+            {
+              "angle": 180,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-base-6e0e0f56686d1541-view-4.webp"
+            },
+            {
+              "angle": 225,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-base-974a54e2f5487a36-view-5.webp"
+            },
+            {
+              "angle": 270,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-base-4e2bd1b851a28037-view-6.webp"
+            },
+            {
+              "angle": 315,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-base-c7873c20181a5417-view-7.webp"
+            }
+          ],
+          "posterUrl": "/try-on/vf-knit-01/f00043855fb3d51d/0-base-845cebfeb3c0afeb-poster.webp"
+        },
+        {
+          "id": "slimmer",
+          "stature": 178,
+          "height": 178.02,
+          "chest": 97.99,
+          "waist": 83.01,
+          "modelUrl": "/try-on/vf-knit-01/f00043855fb3d51d/0-slimmer-72752cb9dda1e87e.glb",
+          "modelBytes": 11492184,
+          "views": [
+            {
+              "angle": 0,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-slimmer-af58fa520680a3a2-view-0.webp"
+            },
+            {
+              "angle": 45,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-slimmer-86f14893ac7ea1ee-view-1.webp"
+            },
+            {
+              "angle": 90,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-slimmer-73c651dd42d084b2-view-2.webp"
+            },
+            {
+              "angle": 135,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-slimmer-828f1bec5862c017-view-3.webp"
+            },
+            {
+              "angle": 180,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-slimmer-16d6fe4ec6941662-view-4.webp"
+            },
+            {
+              "angle": 225,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-slimmer-6211ac02603ee3f0-view-5.webp"
+            },
+            {
+              "angle": 270,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-slimmer-80ea505f5d1f28e2-view-6.webp"
+            },
+            {
+              "angle": 315,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-slimmer-ca26b4227e7c7f22-view-7.webp"
+            }
+          ],
+          "posterUrl": "/try-on/vf-knit-01/f00043855fb3d51d/0-slimmer-af58fa520680a3a2-poster.webp"
+        },
+        {
+          "id": "fuller",
+          "stature": 178,
+          "height": 178.02,
+          "chest": 101.99,
+          "waist": 87.01,
+          "modelUrl": "/try-on/vf-knit-01/f00043855fb3d51d/0-fuller-ac8fc89737097f4a.glb",
+          "modelBytes": 11486060,
+          "views": [
+            {
+              "angle": 0,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-fuller-c11a4ea3e7867571-view-0.webp"
+            },
+            {
+              "angle": 45,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-fuller-7124b5ccb5411885-view-1.webp"
+            },
+            {
+              "angle": 90,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-fuller-05ddea7f0b16d96f-view-2.webp"
+            },
+            {
+              "angle": 135,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-fuller-0f25dbda89ff2fa5-view-3.webp"
+            },
+            {
+              "angle": 180,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-fuller-afa3399b236d46cb-view-4.webp"
+            },
+            {
+              "angle": 225,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-fuller-bd728671b193946b-view-5.webp"
+            },
+            {
+              "angle": 270,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-fuller-dfb1ef4e15d0a699-view-6.webp"
+            },
+            {
+              "angle": 315,
+              "url": "/try-on/vf-knit-01/f00043855fb3d51d/0-fuller-c41ebf5b090f2a8f-view-7.webp"
+            }
+          ],
+          "posterUrl": "/try-on/vf-knit-01/f00043855fb3d51d/0-fuller-c11a4ea3e7867571-poster.webp"
+        }
+      ],
+      "catalogColor": "Молочный / бордовый"
+    }
+  ]
+}

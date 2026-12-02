@@ -3,153 +3,13 @@ import { useState } from 'react';
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { OrderReceipt, Product } from '../../shared/api/types';
+import type { Product } from '../../shared/api/types';
 import { Cart } from './Cart';
 
-beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function () {
-    this.open = false;
-  };
-});
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
-
-it('keeps the submitted cart locked until the saved receipt arrives', async () => {
-  let finish!: (response: Response) => void;
-  vi.stubGlobal('crypto', { randomUUID });
-  vi.stubGlobal(
-    'fetch',
-    () =>
-      new Promise<Response>((resolve) => {
-        finish = resolve;
-      }),
-  );
-  const product: Product = {
-    id: 'vf-tee-01',
-    slug: 'le-fou-tee',
-    name: 'Le Fou Tee',
-    category: 'tees',
-    price: 1800,
-    color: 'Чорний',
-    colorHex: '#222',
-    image: '/images/tee.png',
-    sizes: ['M'],
-    description: '',
-    composition: '',
-    fit: '',
-  };
-  function Harness() {
-    const [closed, setClosed] = useState(false);
-    const [saved, setSaved] = useState(false);
-    return (
-      <>
-        <span>{saved ? 'Cart cleared after save' : 'Cart preserved'}</span>
-        {closed ? (
-          <p>Cart dismissed</p>
-        ) : (
-          <Cart
-            items={[{ productId: product.id, size: 'M', quantity: 1 }]}
-            products={[product]}
-            config={{ currency: 'UAH', shippingPrice: 150, freeShippingFrom: 5000 }}
-            onClose={() => setClosed(true)}
-            onComplete={() => setSaved(true)}
-            onQuantity={() => {}}
-          />
-        )}
-      </>
-    );
-  }
-  render(<Harness />);
-  fireEvent.click(screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }));
-  for (const [label, value] of [
-    ['Ім’я та прізвище', 'Test Customer'],
-    ['Email', 'test@example.com'],
-    ['Телефон', '+380991234567'],
-    ['Місто', 'Київ'],
-    ['Вулиця, будинок, квартира', 'Тестовая, 10'],
-  ]) {
-    fireEvent.change(screen.getByLabelText(label!), { target: { value } });
-  }
-  fireEvent.submit(document.getElementById('checkout-form')!);
-  await screen.findByRole('button', { name: 'ЗБЕРІГАЄМО…' });
-  expect(
-    (screen.getByRole('button', { name: 'Закрити вікно' }) as HTMLButtonElement).disabled,
-  ).toBe(true);
-  expect(
-    (screen.getByRole('button', { name: 'Повернутися до кошика' }) as HTMLButtonElement).disabled,
-  ).toBe(true);
-  fireEvent(
-    screen.getByRole('dialog', { name: 'Оформлення замовлення' }),
-    new Event('cancel', { cancelable: true }),
-  );
-  expect(screen.queryByText('Cart dismissed')).toBeNull();
-  expect(screen.getByText('Cart preserved')).toBeTruthy();
-  const receipt: OrderReceipt = {
-    id: 'id',
-    number: 'VF-TEST',
-    subtotal: 1800,
-    shipping: 150,
-    total: 1950,
-    currency: 'UAH',
-    status: 'demo',
-    items: [{ productId: product.id, name: product.name, size: 'M', quantity: 1, unitPrice: 1800 }],
-    createdAt: '2026-10-31T00:00:00.000Z',
-  };
-  finish(
-    new Response(JSON.stringify(receipt), {
-      status: 201,
-      headers: { 'Content-Type': 'application/json' },
-    }),
-  );
-  await waitFor(() => expect(screen.getByText('Cart cleared after save')).toBeTruthy());
-  expect(screen.getByRole('heading', { name: 'Тестове замовлення збережено' })).toBeTruthy();
-});
-
-it('uses the server shipping policy and blocks checkout while it is unavailable', () => {
-  const product: Product = {
-    id: 'p',
-    slug: 'p',
-    name: 'Policy product',
-    category: 'tees',
-    price: 2000,
-    color: 'Black',
-    colorHex: '#222',
-    image: '/p.webp',
-    sizes: ['M'],
-    description: '',
-    composition: '',
-    fit: '',
-  };
-  const props = {
-    items: [{ productId: 'p', size: 'M' as const, quantity: 1 }],
-    products: [product],
-    onClose: () => {},
-    onComplete: () => {},
-    onQuantity: () => {},
-  };
-  const { rerender } = render(<Cart {...props} config={null} />);
-  expect(
-    (screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }) as HTMLButtonElement).disabled,
-  ).toBe(true);
-  rerender(
-    <Cart {...props} config={{ currency: 'UAH', shippingPrice: 700, freeShippingFrom: 10000 }} />,
-  );
-  expect(screen.getByText('700 ₴')).toBeTruthy();
-  expect(screen.getByText('2 700 ₴')).toBeTruthy();
-  expect(
-    (screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }) as HTMLButtonElement).disabled,
-  ).toBe(false);
-});
-
-const retryProduct: Product = {
-  id: 'retry',
-  slug: 'retry',
-  name: 'Retry product',
+const product: Product = {
+  id: 'tee',
+  slug: 'tee',
+  name: 'Tee',
   category: 'tees',
   price: 1800,
   color: 'Black',
@@ -160,77 +20,362 @@ const retryProduct: Product = {
   composition: '',
   fit: '',
 };
-function renderCheckout(onComplete = () => {}) {
-  render(
-    <Cart
-      items={[{ productId: retryProduct.id, size: 'M', quantity: 1 }]}
-      products={[retryProduct]}
-      config={{ currency: 'UAH', shippingPrice: 150, freeShippingFrom: 5000 }}
-      onClose={() => {}}
-      onComplete={onComplete}
-      onQuantity={() => {}}
-    />,
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }));
-  for (const [label, value] of [
-    ['Ім’я та прізвище', 'Test Customer'],
-    ['Email', 'test@example.com'],
-    ['Телефон', '+380991234567'],
-    ['Місто', 'Київ'],
-    ['Вулиця, будинок, квартира', 'Тестовая, 10'],
-  ])
-    fireEvent.change(screen.getByLabelText(label!), { target: { value } });
-}
-
-it('preserves the cart and request key across an ambiguous network failure', async () => {
-  vi.stubGlobal('crypto', { randomUUID });
-  const attempts: { requestId: string }[] = [];
-  let completed = 0;
-  vi.stubGlobal('fetch', async (_url: string, options: RequestInit) => {
-    attempts.push(JSON.parse(String(options.body)));
-    if (attempts.length === 1) throw new Error('Connection interrupted after save');
+const delivery = {
+  country: 'UA',
+  carrier: 'nova_poshta',
+  cityId: 'kyiv',
+  branchId: 'branch-1',
+  cityName: 'Київ',
+  branchName: 'Відділення 1',
+  address: 'Вулиця 10',
+};
+const receipt = {
+  id: 'saved',
+  number: 'VF-TEST',
+  subtotal: 1800,
+  shipping: 150,
+  total: 1950,
+  currency: 'UAH',
+  status: 'placed',
+  paymentMethod: 'cod',
+  delivery,
+  items: [{ productId: 'tee', name: 'Tee', size: 'M', quantity: 1, unitPrice: 1800 }],
+  createdAt: '2026-11-02T00:00:00.000Z',
+};
+const props = {
+  items: [{ productId: product.id, size: 'M' as const, quantity: 1 }],
+  products: [product],
+  config: { currency: 'UAH' as const, shippingPrice: 150, freeShippingFrom: 5000 },
+  onQuantity: () => {},
+  onClose: () => {},
+  onComplete: () => {},
+};
+function fixtures(url: string): Response | undefined {
+  if (url.includes('/delivery/options'))
     return Response.json({
-      id: 'saved',
-      number: 'VF-RETRY',
-      subtotal: 1800,
-      shipping: 150,
-      total: 1950,
-      currency: 'UAH',
-      status: 'demo',
-      items: [
-        {
-          productId: retryProduct.id,
-          name: retryProduct.name,
-          size: 'M',
-          quantity: 1,
-          unitPrice: 1800,
-        },
+      country: 'UA',
+      carriers: [
+        { id: 'nova_poshta', available: true },
+        { id: 'ukrposhta', available: true },
       ],
-      createdAt: '2026-10-31T00:00:00.000Z',
     });
+  if (url.includes('/payments/options'))
+    return Response.json({
+      methods: [
+        { id: 'monobank', available: true },
+        { id: 'cod', available: true },
+      ],
+    });
+  if (url.includes('/delivery/cities'))
+    return Response.json({
+      items: [
+        { id: 'kyiv', name: 'Київ', region: 'Київська' },
+        { id: 'lviv', name: 'Львів', region: 'Львівська' },
+      ],
+      hasMore: false,
+    });
+  if (url.includes('/delivery/branches'))
+    return Response.json({
+      items: [{ id: 'branch-1', name: 'Відділення 1', address: 'Вулиця 10', kind: 'branch' }],
+      hasMore: false,
+    });
+  if (url.includes('/payments/')) return Response.json({ provider: 'cod', status: 'cod_due' });
+}
+function stubRequests(order: (options: RequestInit) => Promise<Response> | Response) {
+  vi.stubGlobal('crypto', { randomUUID });
+  vi.stubGlobal(
+    'fetch',
+    async (url: string, options: RequestInit) => fixtures(url) ?? order(options),
+  );
+}
+async function fillCheckout(method = 'Оплата при отриманні') {
+  fireEvent.click(screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }));
+  fireEvent.change(screen.getByLabelText('Ім’я та прізвище'), {
+    target: { value: 'Test Customer' },
   });
-  renderCheckout(() => {
-    completed += 1;
+  fireEvent.change(screen.getByLabelText('Електронна пошта'), {
+    target: { value: 'test@example.com' },
   });
-  fireEvent.submit(document.getElementById('checkout-form')!);
-  await screen.findByRole('alert');
-  expect(completed).toBe(0);
-  fireEvent.submit(document.getElementById('checkout-form')!);
-  await screen.findByText('VF-RETRY');
-  expect(completed).toBe(1);
-  expect(attempts[0]!.requestId).toMatch(/^[0-9a-f-]{36}$/);
-  expect(attempts[1]!.requestId).toBe(attempts[0]!.requestId);
+  fireEvent.change(screen.getByLabelText('Телефон'), { target: { value: '+380991234567' } });
+  await waitFor(() =>
+    expect((screen.getByRole('radio', { name: 'Нова пошта' }) as HTMLInputElement).disabled).toBe(
+      false,
+    ),
+  );
+  fireEvent.click(screen.getByRole('radio', { name: 'Нова пошта' }));
+  await screen.findByRole('option', { name: 'Київ · Київська' });
+  fireEvent.change(screen.getByRole('listbox', { name: 'Виберіть зі списку Місто' }), {
+    target: { value: 'kyiv' },
+  });
+  await screen.findByRole('option', { name: 'Відділення 1 · Вулиця 10' });
+  fireEvent.change(
+    screen.getByRole('listbox', { name: 'Виберіть зі списку Відділення або поштомат' }),
+    { target: { value: 'branch-1' } },
+  );
+  fireEvent.click(screen.getByRole('radio', { name: method }));
+  await waitFor(() =>
+    expect(
+      (screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }) as HTMLButtonElement).disabled,
+    ).toBe(false),
+  );
+}
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+});
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+  vi.unstubAllGlobals();
 });
 
-it('does not clear the cart when an HTTP success has no saved receipt', async () => {
+it('locks submitted customer and dismissal until the matching placed receipt arrives', async () => {
+  let finish!: (response: Response) => void;
+  stubRequests(
+    () =>
+      new Promise<Response>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  function Harness() {
+    const [closed, setClosed] = useState(false);
+    const [saved, setSaved] = useState(false);
+    return (
+      <>
+        <span>{saved ? 'Cart cleared after save' : 'Cart preserved'}</span>
+        {closed ? (
+          <p>Cart dismissed</p>
+        ) : (
+          <Cart {...props} onClose={() => setClosed(true)} onComplete={() => setSaved(true)} />
+        )}
+      </>
+    );
+  }
+  render(<Harness />);
+  await fillCheckout();
+  fireEvent.submit(document.getElementById('checkout-form')!);
+  await screen.findByRole('button', { name: 'ЗБЕРІГАЄМО…' });
+  expect(
+    (screen.getByRole('button', { name: 'Закрити вікно' }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+  expect(
+    (screen.getByRole('button', { name: 'Повернутися до кошика' }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+  fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+  fireEvent.submit(document.getElementById('checkout-form')!);
+  expect(screen.getByText('Cart preserved')).toBeTruthy();
+  expect(screen.queryByText('Cart dismissed')).toBeNull();
+  finish(Response.json(receipt));
+  await screen.findByText('Cart cleared after save');
+  expect(screen.getByRole('heading', { name: 'Замовлення збережено', level: 3 })).toBeTruthy();
+  await screen.findByText('До сплати при отриманні');
+  expect(screen.queryByText('Оплату підтверджено банком')).toBeNull();
+});
+it('uses server shipping policy and blocks checkout without configuration', () => {
+  const { rerender } = render(<Cart {...props} config={null} />);
+  expect(
+    (screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+  rerender(
+    <Cart {...props} config={{ currency: 'UAH', shippingPrice: 700, freeShippingFrom: 10000 }} />,
+  );
+  expect(screen.getByText('700 ₴')).toBeTruthy();
+  expect(screen.getByText('2 500 ₴')).toBeTruthy();
+});
+it('recovers a saved order after the response is lost and remounts without another order POST', async () => {
+  const completed = vi.fn();
+  let posts = 0;
+  let lookups = 0;
+  let pendingId = '';
   vi.stubGlobal('crypto', { randomUUID });
-  vi.stubGlobal('fetch', async () => Response.json({}));
-  let completed = false;
-  renderCheckout(() => {
-    completed = true;
+  vi.stubGlobal('fetch', async (url: string, options: RequestInit) => {
+    if (url.endsWith('/orders')) {
+      posts += 1;
+      pendingId = JSON.parse(String(options.body)).requestId;
+      expect(sessionStorage.getItem('vf-checkout-pending-v1')).toBe(pendingId);
+      expect(sessionStorage.getItem('vf-checkout-session-v1')).toBeNull();
+      throw new Error('Saved server-side, response lost');
+    }
+    if (url.endsWith('/orders/receipt')) {
+      lookups += 1;
+      expect(JSON.parse(String(options.body))).toEqual({ requestId: pendingId });
+      if (lookups === 1) throw new Error('Still offline');
+      return Response.json(receipt);
+    }
+    return fixtures(url)!;
   });
+  const view = render(<Cart {...props} onComplete={completed} />);
+  await fillCheckout();
   fireEvent.submit(document.getElementById('checkout-form')!);
   await screen.findByRole('alert');
-  expect(completed).toBe(false);
-  expect(screen.getByRole('button', { name: 'СТВОРИТИ ТЕСТОВЕ ЗАМОВЛЕННЯ' })).toBeTruthy();
+  expect(completed).not.toHaveBeenCalled();
+  expect(sessionStorage.getItem('vf-checkout-pending-v1')).toBe(pendingId);
+  expect(
+    [...Array(sessionStorage.length)]
+      .map((_, i) => sessionStorage.getItem(sessionStorage.key(i)!))
+      .join(''),
+  ).not.toContain('test@example.com');
+  view.unmount();
+  render(<Cart {...props} onComplete={completed} />);
+  await screen.findByText('VF-TEST');
+  expect(posts).toBe(1);
+  expect(lookups).toBe(2);
+  expect(completed).toHaveBeenCalledTimes(1);
+  expect(sessionStorage.getItem('vf-checkout-pending-v1')).toBeNull();
+  expect(JSON.parse(sessionStorage.getItem('vf-checkout-session-v1')!).requestId).toBe(pendingId);
+});
+it('keeps an unknown UUID blocked until retry lookup or explicit abandon, never automatically posts an order', async () => {
+  const pendingId = 'bd21ce65-519f-40a9-b377-af7cd43f03e8';
+  sessionStorage.setItem('vf-checkout-pending-v1', pendingId);
+  const requests: string[] = [];
+  vi.stubGlobal('fetch', async (url: string, options: RequestInit) => {
+    requests.push(url);
+    expect(JSON.parse(String(options.body))).toEqual({ requestId: pendingId });
+    return Response.json({ message: 'Unknown order' }, { status: 404 });
+  });
+  const completed = vi.fn();
+  render(<Cart {...props} onComplete={completed} />);
+  await screen.findByRole('alert');
+  expect(screen.queryByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' })).toBeNull();
+  expect(sessionStorage.getItem('vf-checkout-pending-v1')).toBe(pendingId);
+  fireEvent.click(screen.getByRole('button', { name: 'ПЕРЕВІРИТИ ЗАМОВЛЕННЯ' }));
+  await waitFor(() => expect(requests).toHaveLength(2));
+  await screen.findByRole('alert');
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Залишити перевірку та почати нове оформлення' }),
+  );
+  expect(sessionStorage.getItem('vf-checkout-pending-v1')).toBeNull();
+  expect(screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' })).toBeTruthy();
+  expect(requests.every((url) => url.endsWith('/orders/receipt'))).toBe(true);
+  expect(completed).not.toHaveBeenCalled();
+});
+it('restores the receipt while preserving an unrelated current bag', async () => {
+  sessionStorage.setItem('vf-checkout-pending-v1', 'bd21ce65-519f-40a9-b377-af7cd43f03e8');
+  vi.stubGlobal('fetch', async (url: string) =>
+    url.endsWith('/orders/receipt') ? Response.json(receipt) : fixtures(url)!,
+  );
+  const completed = vi.fn();
+  render(
+    <Cart
+      {...props}
+      items={[{ productId: 'tee', size: 'M', quantity: 2 }]}
+      onComplete={completed}
+    />,
+  );
+  await screen.findByText('VF-TEST');
+  expect(completed).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Почати нове замовлення' })).toBeTruthy();
+});
+it('does not clear the bag on malformed or mismatched saved receipts', async () => {
+  const completed = vi.fn();
+  stubRequests(() => Response.json({ ...receipt, delivery: { ...delivery, branchId: 'other' } }));
+  render(<Cart {...props} onComplete={completed} />);
+  await fillCheckout();
+  fireEvent.submit(document.getElementById('checkout-form')!);
+  await screen.findByRole('alert');
+  expect(completed).not.toHaveBeenCalled();
+  expect(sessionStorage.getItem('vf-checkout-session-v1')).toBeNull();
+});
+it('resets branch on city or carrier change and blocks unresolved directory choices', async () => {
+  stubRequests(() => Response.json(receipt));
+  render(<Cart {...props} />);
+  await fillCheckout();
+  fireEvent.change(screen.getByRole('listbox', { name: 'Виберіть зі списку Місто' }), {
+    target: { value: 'lviv' },
+  });
+  expect(
+    (screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+  await screen.findByRole('option', { name: 'Відділення 1 · Вулиця 10' });
+  expect(
+    (
+      screen.getByRole('listbox', {
+        name: 'Виберіть зі списку Відділення або поштомат',
+      }) as HTMLSelectElement
+    ).value,
+  ).toBe('');
+  fireEvent.click(screen.getByRole('radio', { name: 'Укрпошта' }));
+  expect(
+    (screen.getByRole('listbox', { name: 'Виберіть зі списку Місто' }) as HTMLSelectElement).value,
+  ).toBe('');
+  expect(
+    (screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+});
+it('keeps saved order on payment creation failure, retries only payment and restores after reload', async () => {
+  let orders = 0;
+  let sessions = 0;
+  const requests: string[] = [];
+  const monoReceipt = { ...receipt, paymentMethod: 'monobank' };
+  vi.stubGlobal('crypto', { randomUUID });
+  vi.stubGlobal('fetch', async (url: string, options: RequestInit) => {
+    if (url.endsWith('/orders')) {
+      orders += 1;
+      requests.push(JSON.parse(String(options.body)).requestId);
+      return Response.json(monoReceipt);
+    }
+    if (url.endsWith('/payments/session')) {
+      sessions += 1;
+      requests.push(JSON.parse(String(options.body)).requestId);
+      if (sessions === 1) throw new Error('Bank unavailable');
+      return Response.json({
+        provider: 'monobank',
+        status: 'pending',
+        checkout: { kind: 'redirect', url: 'https://pay.mbnk.biz/invoice' },
+      });
+    }
+    if (url.endsWith('/payments/status'))
+      return Response.json({ provider: 'monobank', status: 'pending' });
+    return fixtures(url)!;
+  });
+  const completed = vi.fn();
+  const view = render(<Cart {...props} onComplete={completed} />);
+  await fillCheckout('monobank');
+  fireEvent.submit(document.getElementById('checkout-form')!);
+  await screen.findByRole('alert');
+  expect(completed).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole('button', { name: 'ПОВТОРИТИ ОПЛАТУ' }));
+  const bank = await screen.findByRole('link', { name: 'ПЕРЕЙТИ ДО БАНКУ' });
+  expect(bank.getAttribute('href')).toBe('https://pay.mbnk.biz/invoice');
+  expect(orders).toBe(1);
+  expect(sessions).toBe(2);
+  expect(new Set(requests).size).toBe(1);
+  const stored = sessionStorage.getItem('vf-checkout-session-v1')!;
+  expect(stored).not.toContain('test@example.com');
+  expect(stored).not.toContain('Test Customer');
+  expect(stored).not.toContain('+380991234567');
+  view.unmount();
+  render(<Cart {...props} items={[]} />);
+  await screen.findByText('VF-TEST');
+  await screen.findByText('Очікуємо оплату');
+  expect(screen.queryByText('Оплату підтверджено банком')).toBeNull();
+  expect(orders).toBe(1);
+});
+it('shows unavailable carriers and banks honestly when configuration keys are absent', async () => {
+  vi.stubGlobal('fetch', async (url: string) =>
+    Response.json(
+      url.includes('/delivery/')
+        ? { country: 'UA', carriers: [] }
+        : { methods: [{ id: 'cod', available: true }] },
+    ),
+  );
+  render(<Cart {...props} />);
+  fireEvent.click(screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }));
+  await waitFor(() =>
+    expect(screen.queryByText('Завантажуємо способи доставки та оплати…')).toBeNull(),
+  );
+  expect(
+    (screen.getByRole('radio', { name: 'Нова пошта · недоступно' }) as HTMLInputElement).disabled,
+  ).toBe(true);
+  expect(
+    (screen.getByRole('radio', { name: 'monobank · недоступно' }) as HTMLInputElement).disabled,
+  ).toBe(true);
+  expect(
+    (screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+  expect(screen.queryByRole('option', { name: /Відділення 1/ })).toBeNull();
 });

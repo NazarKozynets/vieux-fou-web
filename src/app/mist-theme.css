@@ -60,7 +60,7 @@
   z-index: 1;
   padding-block: 24px;
 }
-.store-intro:not(.store-intro--compact)::after {
+.store-intro::after {
   content: '';
   position: absolute;
   right: 50px;
@@ -88,14 +88,6 @@
   width: 188px;
   height: 282px;
   object-fit: contain;
-}
-.store-intro--compact {
-  display: block;
-  min-height: 0;
-  padding-block: 16px 24px;
-}
-.store-intro--compact .store-intro-copy {
-  padding-block: 0;
 }
 .catalog-heading {
   border-color: #8da1a961;
@@ -177,7 +169,7 @@ input::placeholder {
     grid-template-columns: minmax(0, 1fr) 240px;
     gap: 24px;
   }
-  .store-intro:not(.store-intro--compact)::after {
+  .store-intro::after {
     right: 20px;
   }
 }
@@ -198,7 +190,7 @@ input::placeholder {
   .store-intro-copy {
     padding-block: 12px;
   }
-  .store-intro:not(.store-intro--compact)::after {
+  .store-intro::after {
     right: 0;
     bottom: 30px;
     width: 120px;
@@ -219,10 +211,6 @@ input::placeholder {
     height: 216px;
     align-self: center;
   }
-  .store-intro--compact {
-    min-height: 0;
-    padding-block: 24px;
-  }
 }
 @media (max-width: 359px) {
   .store-intro {
@@ -233,25 +221,25 @@ input::placeholder {
 /* Keep the complete collection masthead visible without polling scroll or
    changing the actor's viewport-based route. Short screens need room for items. */
 @media (min-width: 1024px) and (min-height: 700px) {
-  .store-site:not(:has(.store-intro--compact)) {
+  .store-site {
     --pinned-intro-height: 300px;
     --pinned-masthead-height: calc(80px + var(--pinned-intro-height));
   }
-  .store-site:not(:has(.store-intro--compact))::before {
+  .store-site::before {
     position: fixed;
     inset: 0 0 auto;
     height: var(--pinned-masthead-height);
     z-index: 12;
     background-color: var(--page);
   }
-  .store-site:not(:has(.store-intro--compact)) .catalog {
+  .store-site .catalog {
     padding-top: var(--pinned-intro-height);
   }
-  .store-site:not(:has(.store-intro--compact)) .catalog,
-  .store-site:not(:has(.store-intro--compact)) .catalog-heading {
+  .store-site .catalog,
+  .store-site .catalog-heading {
     scroll-margin-top: calc(var(--pinned-masthead-height) + 16px);
   }
-  .store-site:not(:has(.store-intro--compact)) .store-intro {
+  .store-site .store-intro {
     position: fixed;
     inset: 80px 0 auto;
     z-index: 14;
@@ -261,24 +249,24 @@ input::placeholder {
     padding-inline: 64px;
     pointer-events: none;
   }
-  .store-site:not(:has(.store-intro--compact)) .store-intro-copy {
+  .store-site .store-intro-copy {
     pointer-events: auto;
   }
-  .store-site:not(:has(.store-intro--compact)) .brand-actor-track,
-  .store-site:not(:has(.store-intro--compact)) .brand-actor-controls {
+  .store-site .brand-actor-track,
+  .store-site .brand-actor-controls {
     position: fixed;
     inset: 0 0 auto;
     height: var(--pinned-masthead-height);
   }
-  .store-site:not(:has(.store-intro--compact)) .brand-actor-track {
+  .store-site .brand-actor-track {
     z-index: 13;
   }
-  .store-site:not(:has(.store-intro--compact)) .brand-actor-controls {
+  .store-site .brand-actor-controls {
     z-index: 14;
   }
 }
 @media (min-width: 1024px) and (max-width: 1199px) and (min-height: 700px) {
-  .store-site:not(:has(.store-intro--compact)) .store-intro {
+  .store-site .store-intro {
     padding-inline: 32px;
   }
 }

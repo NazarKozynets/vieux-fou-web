@@ -7,6 +7,9 @@
 | `widgets/brand`                                     | Header/footer and informational content                                               | Product data ownership                                                   |
 | `widgets/brand-motion`                              | One actor's scene clock and preference controller                                     | Page-wide scroll listeners, a second actor or request activity           |
 | `widgets/cart`                                      | Composition of bag and checkout features                                              | Independent copies of their state/rules                                  |
+| `widgets/storefront`                                | Shared catalog/wishlist/history masthead and section navigation                       | Order storage, payment truth or another animation timeline               |
+| `features/order-history`                            | Local saved-order list, receipt details and empty state                               | Repricing old orders or inferring paid/dispatched state                  |
+| `entities/order`                                    | Validated public receipt projection and bounded browser history                       | Contact data, payment capabilities or bank form credentials              |
 | `features/catalog`                                  | Parallel catalog/config reads, localized search/filter/sort, collection controls      | Saving orders or deriving categories from filtered results               |
 | `features/cart`                                     | Versioned local bag, quantity constraints and bag line/summary UI                     | Customer fields or authoritative server totals                           |
 | `features/checkout`                                 | Submission lock/key, customer fields, validated receipt and success                   | Persisting contact data in browser storage or importing the cart feature |

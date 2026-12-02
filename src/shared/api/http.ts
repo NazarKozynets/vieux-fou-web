@@ -13,9 +13,28 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, options?: RequestInit): Promise<T> {
+  return request<T>(`${API_BASE_URL}${path}`, options);
+}
+
+/** Same request lifecycle for generated manifests served beside the storefront. */
+export async function staticAsset<T>(path: string, options?: RequestInit): Promise<T> {
+  return request<T>(path, options);
+}
+
+/** Prepared models share cancellation/activity/error handling, with time for large assets. */
+export async function staticBinaryAsset(path: string, options?: RequestInit): Promise<ArrayBuffer> {
+  return request(path, options, (response) => response.arrayBuffer(), 120000);
+}
+
+async function request<T>(
+  url: string,
+  options?: RequestInit,
+  read: (response: Response) => Promise<T> = (response) => response.json() as Promise<T>,
+  timeoutMs = 12000,
+): Promise<T> {
   const finish = requestActivity.begin();
   try {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+    const response = await fetch(url, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -23,8 +42,8 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
         ...options?.headers,
       },
       signal: options?.signal
-        ? AbortSignal.any([options.signal, AbortSignal.timeout(12000)])
-        : AbortSignal.timeout(12000),
+        ? AbortSignal.any([options.signal, AbortSignal.timeout(timeoutMs)])
+        : AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) {
       const data = (await response.json().catch(() => null)) as {
@@ -38,7 +57,7 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
             : 'Не удалось выполнить запрос. Попробуйте ещё раз.';
       throw new ApiError(message, response.status);
     }
-    return (await response.json()) as T;
+    return await read(response);
   } catch (error) {
     if (error instanceof ApiError) {
       throw error;

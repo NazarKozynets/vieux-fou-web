@@ -9,6 +9,7 @@ import { CartSummary } from '../../features/cart/ui/CartSummary';
 import { ShippingProgress } from '../../features/cart/ui/ShippingProgress';
 import { OrderSuccess } from '../../features/checkout/ui/OrderSuccess';
 import { useCheckout } from '../../features/checkout/model/useCheckout';
+import { OrderRecovery } from '../../features/checkout/ui/OrderRecovery';
 import { CheckoutForm } from '../../features/checkout/ui/CheckoutForm';
 
 interface Props {
@@ -23,11 +24,31 @@ interface Props {
 export function Cart({ items, products, config, onQuantity, onClose, onComplete }: Props) {
   const { t } = useI18n();
   const [step, setStep] = useState<'bag' | 'checkout'>('bag');
-  const { receipt, pending, error, customer, changeCustomer, resetRequest, submit } = useCheckout(
-    items,
-    config !== null,
-    onComplete,
-  );
+  const {
+    receipt,
+    pending,
+    error,
+    customer,
+    changeCustomer,
+    resetRequest,
+    submit,
+    selection,
+    changeSelection,
+    commerceReady,
+    commerce,
+    payment,
+    paymentPending,
+    paymentError,
+    retryPayment,
+    refreshPayment,
+    startNewOrder,
+    finishViewing,
+    recovering,
+    recoveryPending,
+    recoveryError,
+    retryRecovery,
+    abandonRecovery,
+  } = useCheckout(items, config !== null, onComplete, step === 'checkout');
   const lines = items.flatMap((item) => {
     const product = products.find((product) => product.id === item.productId);
     return product ? [{ ...item, product }] : [];
@@ -50,7 +71,33 @@ export function Cart({ items, products, config, onQuantity, onClose, onComplete 
         count={items.reduce((sum, item) => sum + item.quantity, 0)}
       />
       {receipt ? (
-        <OrderSuccess receipt={receipt} onClose={onClose} />
+        <OrderSuccess
+          receipt={receipt}
+          payment={payment}
+          paymentPending={paymentPending}
+          paymentError={paymentError}
+          onRetryPayment={() => void retryPayment()}
+          onRefreshPayment={refreshPayment}
+          onClose={() => {
+            finishViewing();
+            onClose();
+          }}
+          onNewOrder={
+            items.length
+              ? () => {
+                  startNewOrder();
+                  setStep('bag');
+                }
+              : undefined
+          }
+        />
+      ) : recovering ? (
+        <OrderRecovery
+          pending={recoveryPending}
+          error={recoveryError}
+          onRetry={retryRecovery}
+          onAbandon={abandonRecovery}
+        />
       ) : !lines.length ? (
         <EmptyCart waiting={items.length > 0} onClose={onClose} />
       ) : (
@@ -69,6 +116,9 @@ export function Cart({ items, products, config, onQuantity, onClose, onComplete 
                 setStep('bag');
                 resetRequest();
               }}
+              selection={selection}
+              onSelection={changeSelection}
+              commerce={commerce}
               submit={submit}
             />
           )}
@@ -78,7 +128,7 @@ export function Cart({ items, products, config, onQuantity, onClose, onComplete 
             step={step}
             error={error}
             pending={pending}
-            ready={config !== null}
+            ready={config !== null && (step === 'bag' || commerceReady)}
             onCheckout={() => setStep('checkout')}
           />
         </>

@@ -16,6 +16,11 @@ interface Props {
   onSelect: (profile: PreparedProfile) => void;
 }
 
+const centimetres = {
+  uk: new Intl.NumberFormat('uk', { maximumFractionDigits: 1 }),
+  en: new Intl.NumberFormat('en', { maximumFractionDigits: 1 }),
+};
+
 export function FittingMeasurements({ profiles, selected, onSelect }: Props) {
   const { t, locale } = useI18n();
   const id = useId();
@@ -38,8 +43,7 @@ export function FittingMeasurements({ profiles, selected, onSelect }: Props) {
     );
     onSelect(profile);
   };
-  const cm = (value: number) =>
-    `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)} ${t('fitting.cm')}`;
+  const cm = (value: number) => `${centimetres[locale].format(value)} ${t('fitting.cm')}`;
 
   return (
     <section className="fitting-measurements" aria-label={t('fitting.yourMeasurements')}>

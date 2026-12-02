@@ -1,0 +1,113 @@
+.checkout-section {
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 24px 0 0;
+  margin: 24px 0 0;
+  min-width: 0;
+}
+.checkout-section legend {
+  padding: 0 12px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.checkout-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.checkout-choice:has(input:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+.checkout-choice input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+  flex-shrink: 0;
+}
+.checkout-picker {
+  margin-top: 16px;
+}
+.checkout-picker select {
+  width: 100%;
+  min-height: 132px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  border-radius: 0;
+}
+.checkout-picker option {
+  padding: 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.checkout-picker .field {
+  margin-bottom: 8px;
+}
+.checkout-help {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 10px 0;
+}
+.checkout-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.checkout-pagination button,
+.checkout-picker button,
+.checkout-section button {
+  min-height: 44px;
+}
+.checkout-payment {
+  text-align: left;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin: 20px 0;
+}
+.checkout-payment .button {
+  margin-top: 12px;
+}
+.checkout-payment .text-button {
+  min-height: 44px;
+  margin-right: 16px;
+}
+.checkout-payment-status {
+  font-weight: 600;
+}
+.checkout-form :is(input, select):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.checkout-picker .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.checkout-picker option {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.checkout-recovery {
+  padding: 24px 0;
+}
+.checkout-recovery h3 {
+  font-size: 28px;
+}
+.checkout-recovery .text-button {
+  min-height: 44px;
+}

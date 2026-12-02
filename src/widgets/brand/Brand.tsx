@@ -1,6 +1,7 @@
 import { BrandIcon } from '../../shared/ui/BrandIcon';
 import { useI18n } from '../../shared/i18n/useI18n';
 import { LanguageSwitch } from '../../shared/i18n/LanguageSwitch';
+import { storefrontHref } from '../../shared/lib/storefront-view';
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return <span className={'brand-wordmark ' + className} role="img" aria-label="VIEUX FOU" />;
@@ -28,10 +29,21 @@ export function Header({ count, favorites, onHome, onCart, onFavorites }: Header
             <LanguageSwitch compact />
           </div>
           <a
-            href="#top"
+            href={storefrontHref('catalog')}
             className="header-logo"
             aria-label={t('Vieux Fou — главная')}
-            onClick={onHome}
+            onClick={(event) => {
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+              )
+                return;
+              event.preventDefault();
+              onHome();
+            }}
           >
             <Wordmark />
           </a>

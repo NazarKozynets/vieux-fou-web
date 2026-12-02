@@ -86,7 +86,7 @@ it('keeps bag contents and entered checkout details across language changes', as
   expect(within(dialog).queryByRole('button', { name: 'English' })).toBeNull();
   act(() => setLocale('en'));
   expect((screen.getByLabelText('Full name') as HTMLInputElement).value).toBe('Олена Шевченко');
-  expect(screen.getByRole('button', { name: 'PLACE TEST ORDER' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'PLACE ORDER' })).toBeTruthy();
   expect(JSON.parse(localStorage.getItem('vf-cart-v1')!).items[0].quantity).toBe(1);
   act(() => setLocale('uk'));
   expect((screen.getByLabelText('Ім’я та прізвище') as HTMLInputElement).value).toBe(

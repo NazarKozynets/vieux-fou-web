@@ -27,3 +27,17 @@ import { Modal } from '../../../shared/ui/Modal';
 ```
 
 The dialog already provides a close button. There is currently no shared generic dropdown, button or text-field React component. Ordinary controls use semantic HTML and existing classes; do not claim those components exist or introduce a UI framework to fill the catalog.
+
+`src/widgets/storefront/StorefrontContent.tsx` composes catalog, wishlist and local
+order history under one full title scene and navigation. Keep the single actor in
+the page owner; do not add a second character to a view. Catalog filters stay
+mounted while history is shown. `src/features/order-history/ui/OrderHistory.tsx`
+owns saved-price receipt rows and native disclosure details; see
+[wishlist/history rules](wishlist-order-history.md).
+
+Checkout-specific searchable lists live in `src/features/checkout/ui/PlacePicker.tsx`.
+Reuse them within checkout for city/branch results: bounded native lists, keyboard
+selection, query cancellation and pagination are already handled. They are not a
+shared generic dropdown for unrelated product controls. The bank handoff and saved
+order/payment states are composed by `OrderSuccess.tsx`; never substitute browser
+return parameters for server-confirmed payment status.

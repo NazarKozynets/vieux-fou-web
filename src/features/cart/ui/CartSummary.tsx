@@ -60,14 +60,14 @@ export function CartSummary({
           form="checkout-form"
           disabled={pending || !ready}
         >
-          {pending ? t('СОХРАНЯЕМ…') : t('СОЗДАТЬ ТЕСТОВЫЙ ЗАКАЗ')}
+          {pending ? t('СОХРАНЯЕМ…') : t('checkout.placeOrder')}
           <BrandIcon name="arrow-right" size={18} />
         </button>
       )}
       <p className="summary-note">
         {step === 'bag'
           ? t('Стоимость доставки включена в итоговую сумму.')
-          : t('Заказ сохранится только в этом магазине.')}
+          : t('checkout.summaryNote')}
       </p>
     </div>
   );

@@ -14,4 +14,4 @@
 - Reassess a shared dropdown/button/form primitive after repeated real consumers appear. The specialized locale menu is not such a primitive.
 - Complete an automated Standard security scan after the Windows runtime failure is resolved; keep retained artifacts private.
 
-Payments, delivery and changes to the approved brand/motion design need their own product scope. No redesign or preparation-service work is implied by this roadmap.
+Payment/branch checkout is implemented; provider activation requires server credentials and live-account acceptance. Automated fulfillment and changes to the approved brand/motion design need their own product scope. No redesign or preparation-service work is implied by this roadmap.

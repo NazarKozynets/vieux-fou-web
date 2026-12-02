@@ -1,5 +1,6 @@
 import { api } from '../../../shared/api/http';
-import type { CartItem, CreateOrder, OrderReceipt } from '../../../shared/api/types';
+import type { CartItem, CreateOrder } from '../../../shared/api/types';
+import { isDelivery, isMethod, type CheckoutOrder, type CheckoutReceipt } from './commerce';
 
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -9,7 +10,11 @@ function amount(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
-function confirmsSelection(value: unknown, requested: CartItem[]): value is OrderReceipt {
+export function confirmsSelection(
+  value: unknown,
+  requested: CartItem[],
+  order?: CheckoutOrder,
+): value is CheckoutReceipt {
   if (
     !record(value) ||
     typeof value.id !== 'string' ||
@@ -17,7 +22,7 @@ function confirmsSelection(value: unknown, requested: CartItem[]): value is Orde
     typeof value.number !== 'string' ||
     !value.number ||
     value.currency !== 'UAH' ||
-    value.status !== 'demo' ||
+    (order ? value.status !== 'placed' : value.status !== 'demo' && value.status !== 'placed') ||
     !amount(value.subtotal) ||
     !amount(value.shipping) ||
     !amount(value.total) ||
@@ -26,6 +31,17 @@ function confirmsSelection(value: unknown, requested: CartItem[]): value is Orde
     !value.items.length ||
     typeof value.createdAt !== 'string' ||
     !Number.isFinite(Date.parse(value.createdAt))
+  )
+    return false;
+
+  if (
+    order &&
+    (value.paymentMethod !== order.paymentMethod ||
+      !isDelivery(value.delivery) ||
+      value.delivery.country !== order.delivery.country ||
+      value.delivery.carrier !== order.delivery.carrier ||
+      value.delivery.cityId !== order.delivery.cityId ||
+      value.delivery.branchId !== order.delivery.branchId)
   )
     return false;
 
@@ -58,14 +74,59 @@ function confirmsSelection(value: unknown, requested: CartItem[]): value is Orde
   return expected.size === 0 && Number.isSafeInteger(subtotal) && subtotal === value.subtotal;
 }
 
-export async function createOrder(order: CreateOrder): Promise<OrderReceipt> {
+export async function createOrder(order: CreateOrder | CheckoutOrder): Promise<CheckoutReceipt> {
   const receipt = await api<unknown>('/orders', {
     method: 'POST',
     body: JSON.stringify(order),
   });
   // A 2xx response alone cannot authorize clearing the bag. Prices remain server-owned.
-  if (!confirmsSelection(receipt, order.items)) {
+  if (
+    !confirmsSelection(
+      receipt,
+      order.items,
+      'paymentMethod' in order ? (order as CheckoutOrder) : undefined,
+    )
+  ) {
     throw new Error('Магазин не подтвердил сохранение заказа. Попробуйте ещё раз.');
   }
+  return receipt;
+}
+
+export function isPlacedReceipt(value: unknown): value is CheckoutReceipt {
+  if (
+    !record(value) ||
+    value.status !== 'placed' ||
+    !isMethod(value.paymentMethod) ||
+    !isDelivery(value.delivery) ||
+    !Array.isArray(value.items)
+  )
+    return false;
+  const items: CartItem[] = [];
+  for (const item of value.items) {
+    if (
+      !record(item) ||
+      typeof item.productId !== 'string' ||
+      typeof item.size !== 'string' ||
+      typeof item.quantity !== 'number'
+    )
+      return false;
+    items.push({
+      productId: item.productId,
+      size: item.size as CartItem['size'],
+      quantity: item.quantity,
+    });
+  }
+  return confirmsSelection(value, items);
+}
+export async function lookupOrder(
+  requestId: string,
+  signal: AbortSignal,
+): Promise<CheckoutReceipt> {
+  const receipt = await api<unknown>('/orders/receipt', {
+    method: 'POST',
+    body: JSON.stringify({ requestId }),
+    signal,
+  });
+  if (!isPlacedReceipt(receipt)) throw new Error('checkout.recoveryError');
   return receipt;
 }

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "product": {
+    "id": "tshirt-pilot",
+    "name": {
+      "uk": "Футболка — тестовий зразок",
+      "en": "T-shirt — test sample"
+    }
+  },
+  "revision": "71e93981308dad6d",
+  "variants": [
+    {
+      "size": "sample",
+      "color": "white",
+      "colorName": {
+        "uk": "Білий",
+        "en": "White"
+      },
+      "profiles": [
+        {
+          "id": "base",
+          "stature": 178,
+          "height": 178.02,
+          "chest": 99.99,
+          "waist": 85.01,
+          "modelUrl": "/try-on/tshirt-pilot/71e93981308dad6d/0-base-2c8a5fca4f135426.glb",
+          "modelBytes": 7427560,
+          "views": [
+            {
+              "angle": 0,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-base-2aab4d7e7f4a58f0-view-0.webp"
+            },
+            {
+              "angle": 45,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-base-d6ce1af8a3915feb-view-1.webp"
+            },
+            {
+              "angle": 90,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-base-058e93f4c49ba0e6-view-2.webp"
+            },
+            {
+              "angle": 135,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-base-ff04c6eb11d1f747-view-3.webp"
+            },
+            {
+              "angle": 180,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-base-aa7e89359021f868-view-4.webp"
+            },
+            {
+              "angle": 225,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-base-41df0f16688e0f86-view-5.webp"
+            },
+            {
+              "angle": 270,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-base-cedde58475620570-view-6.webp"
+            },
+            {
+              "angle": 315,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-base-8afb4cd9e5319294-view-7.webp"
+            }
+          ],
+          "posterUrl": "/try-on/tshirt-pilot/71e93981308dad6d/0-base-2aab4d7e7f4a58f0-poster.webp"
+        },
+        {
+          "id": "slimmer",
+          "stature": 178,
+          "height": 178.02,
+          "chest": 97.99,
+          "waist": 83.01,
+          "modelUrl": "/try-on/tshirt-pilot/71e93981308dad6d/0-slimmer-89bbe9d610edbe42.glb",
+          "modelBytes": 7431856,
+          "views": [
+            {
+              "angle": 0,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-slimmer-ccd5bc3f76f63bda-view-0.webp"
+            },
+            {
+              "angle": 45,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-slimmer-1416e235a6b143fe-view-1.webp"
+            },
+            {
+              "angle": 90,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-slimmer-7e8b04cfcdf46856-view-2.webp"
+            },
+            {
+              "angle": 135,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-slimmer-e93d608f6bb3d376-view-3.webp"
+            },
+            {
+              "angle": 180,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-slimmer-6741791623e051e5-view-4.webp"
+            },
+            {
+              "angle": 225,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-slimmer-d7fdb4d5311fb230-view-5.webp"
+            },
+            {
+              "angle": 270,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-slimmer-44a04d4b5ecbfe70-view-6.webp"
+            },
+            {
+              "angle": 315,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-slimmer-ae7419a985eea7c3-view-7.webp"
+            }
+          ],
+          "posterUrl": "/try-on/tshirt-pilot/71e93981308dad6d/0-slimmer-ccd5bc3f76f63bda-poster.webp"
+        },
+        {
+          "id": "fuller",
+          "stature": 178,
+          "height": 178.02,
+          "chest": 101.99,
+          "waist": 87.01,
+          "modelUrl": "/try-on/tshirt-pilot/71e93981308dad6d/0-fuller-18c107c5740c75db.glb",
+          "modelBytes": 7425756,
+          "views": [
+            {
+              "angle": 0,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-fuller-ce152914c38b9a54-view-0.webp"
+            },
+            {
+              "angle": 45,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-fuller-b330a0e86735b092-view-1.webp"
+            },
+            {
+              "angle": 90,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-fuller-b711f340d6df5479-view-2.webp"
+            },
+            {
+              "angle": 135,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-fuller-deb8d7f998265527-view-3.webp"
+            },
+            {
+              "angle": 180,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-fuller-d5f4d5b8d7352f40-view-4.webp"
+            },
+            {
+              "angle": 225,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-fuller-920e3c173ab54e0e-view-5.webp"
+            },
+            {
+              "angle": 270,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-fuller-0bbb01ac45680e99-view-6.webp"
+            },
+            {
+              "angle": 315,
+              "url": "/try-on/tshirt-pilot/71e93981308dad6d/0-fuller-d78687fd58bf0b5b-view-7.webp"
+            }
+          ],
+          "posterUrl": "/try-on/tshirt-pilot/71e93981308dad6d/0-fuller-ce152914c38b9a54-poster.webp"
+        }
+      ]
+    }
+  ]
+}

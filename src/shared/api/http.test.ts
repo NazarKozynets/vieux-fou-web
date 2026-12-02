@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { api } from './http';
+import { api, staticBinaryAsset } from './http';
 import { requestActivity } from './request-activity';
 
 afterEach(() => {
@@ -64,6 +64,32 @@ it('keeps activity until all parallel requests and their response bodies finish'
   expect(requestActivity.getSnapshot()).toBe(1);
   finishBody({});
   await second;
+  expect(requestActivity.getSnapshot()).toBe(0);
+});
+
+it('keeps binary downloads cancellable and active through body decoding', async () => {
+  let finishBody!: (body: ArrayBuffer) => void;
+  let signal: AbortSignal | undefined;
+  const timeout = vi.spyOn(AbortSignal, 'timeout');
+  vi.stubGlobal('fetch', async (_url: string, options: RequestInit) => {
+    signal = options.signal as AbortSignal;
+    return {
+      ok: true,
+      arrayBuffer: () =>
+        new Promise<ArrayBuffer>((resolve) => {
+          finishBody = resolve;
+        }),
+    };
+  });
+  const caller = new AbortController();
+  const request = staticBinaryAsset('/model.glb', { signal: caller.signal });
+  await vi.waitFor(() => expect(finishBody).toBeTypeOf('function'));
+  expect(requestActivity.getSnapshot()).toBe(1);
+  expect(timeout).toHaveBeenCalledWith(120000);
+  caller.abort();
+  expect(signal?.aborted).toBe(true);
+  finishBody(new ArrayBuffer(4));
+  expect((await request).byteLength).toBe(4);
   expect(requestActivity.getSnapshot()).toBe(0);
 });
 

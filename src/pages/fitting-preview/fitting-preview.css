@@ -88,6 +88,79 @@
 .fitting-canvas canvas:active {
   cursor: grabbing;
 }
+.fitting-canvas:not([data-state='ready']) {
+  visibility: hidden;
+}
+.fitting-mode {
+  position: absolute;
+  top: 16px;
+  right: 22px;
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+.fitting-mode button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 11px;
+}
+.fitting-mode button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--ink);
+}
+.fitting-image,
+.fitting-image-empty {
+  position: absolute;
+  inset: 72px 24px 150px;
+  pointer-events: none;
+}
+.fitting-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.fitting-image-empty {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.fitting-stage[data-mode='images'] .fitting-image,
+.fitting-stage[data-mode='images'] .fitting-image-empty {
+  bottom: 190px;
+}
+.fitting-preview-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.fitting-preview-status p {
+  max-width: 260px;
+  margin: 0;
+}
+.fitting-preview-status .fitting-retry {
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--ink);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.fitting-stage[data-mode='images'] .fitting-stage-bottom {
+  flex-direction: column;
+  align-items: center;
+}
+.fitting-image-views {
+  justify-content: center;
+}
+.fitting-image-views button {
+  min-width: 44px;
+}
 .fitting-stage-message {
   position: absolute;
   inset: 40% 24px auto;
@@ -396,6 +469,17 @@
   }
   .fitting-canvas {
     inset: 55px 0 112px;
+  }
+  .fitting-mode {
+    right: 12px;
+    top: 10px;
+  }
+  .fitting-mode button {
+    padding-inline: 8px;
+  }
+  .fitting-stage[data-mode='images'] .fitting-image,
+  .fitting-stage[data-mode='images'] .fitting-image-empty {
+    bottom: 250px;
   }
   .fitting-tools {
     right: 12px;
