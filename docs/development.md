@@ -12,7 +12,7 @@ Use the catalog below before creating a primitive. Prefer an existing component 
 
 Keep Ukrainian and English strings/accessibility labels in the existing dictionary. Language changes preserve forms, cart, filters, selections and camera state. Do not refetch the catalog for locale changes, import server source, hardcode shipping terms or change storage formats silently.
 
-Preserve the approved brand shell and motion behavior. Optimize measured work before adding memoization or a new state/data-fetching library. Independent reads already start together. The fitting page is lazy-loaded; its large optional 3D chunk does not belong in the storefront's initial payload.
+Preserve the approved brand shell and motion behavior. Optimize measured work before adding memoization or a new state/data-fetching library. Independent reads already start together. 3D fitting is deferred on `feat/prepared-try-on`; this branch has no fitting page, publication requests or 3D delivery assets. See [branch recovery](main-site-branches.md).
 
 ## Verification
 

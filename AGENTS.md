@@ -1,5 +1,7 @@
 # Frontend rules
 
+Current branch scope: `codex/main-site` is the shop without 3D fitting. Keep fitting work on `feat/prepared-try-on`; see [branch recovery guide](docs/main-site-branches.md). Historical fitting docs apply to that deferred branch.
+
 Start with [development rules](docs/development.md), the [existing component catalog](docs/components.md) and the [module map](docs/modules.md). Reuse current components when their semantics match; do not invent a generic component that the catalog does not provide.
 
 ## Brand shell and icons
@@ -12,7 +14,7 @@ Start with [development rules](docs/development.md), the [existing component cat
 
 ## Languages and typography
 
-- Exactly two storefront locales: `uk` and `en`. Ukrainian is the default; `vf-locale-v1` persists the selection. Keep a custom UK / EN dropdown only in the storefront header; native dialogs have no language controls. The separate fitting preview keeps its existing control.
+- Exactly two storefront locales: `uk` and `en`. Ukrainian is the default; `vf-locale-v1` persists the selection. Keep a custom UK / EN dropdown only in the storefront header; native dialogs have no language controls.
 - All visible copy, accessible labels, product names/descriptions/colors/fit/care, errors and notices must have Ukrainian and English versions in `src/shared/i18n/messages.ts`. Use `useI18n()` in UI, never a DOM text-replacement pass. Existing Russian strings are legacy lookup keys/API source data, not a supported UI locale. Add both translations when introducing copy or products; do not publish untranslated catalog records.
 - Switching language must preserve product/size selection, filters, bag, favorites and entered customer fields. Do not remount the application or refetch the catalog just to switch language. Localize search text, document language/description and price formatting; keep document.title exactly VIEUX FOU in every locale; keep UAH as the currency.
 - Keep API/storage data unchanged. Map known server error messages through the dictionary; use a translated generic error for unknown responses rather than displaying an arbitrary server-language string.

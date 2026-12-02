@@ -1,13 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { Product } from '../model/types';
 import { ProductDetail } from './ProductDetail';
-import { useFittingPublication } from '../../../shared/api/fitting-publication';
-
-vi.mock('../../../shared/api/fitting-publication', () => ({
-  useFittingPublication: vi.fn(() => ({ data: null, loading: false })),
-}));
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () {
@@ -17,9 +12,15 @@ beforeAll(() => {
     this.open = false;
   };
 });
+beforeEach(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => Response.json({})),
+  );
+});
 afterEach(() => {
   cleanup();
-  vi.mocked(useFittingPublication).mockReturnValue({ data: null, loading: false });
+  vi.unstubAllGlobals();
 });
 
 it('switches original front and back renders while preserving the selected size', () => {
@@ -68,9 +69,9 @@ it('switches original front and back renders while preserving the selected size'
   ).toBe('/images/clo/maille-ligne-front.webp');
 });
 
-it('opens the matching prepared product in a new tab without losing the selected purchase size', () => {
-  vi.mocked(useFittingPublication).mockReturnValue({
-    data: {
+it('keeps buying available without exposing deferred 3D even when a publication exists', () => {
+  vi.mocked(fetch).mockImplementation(async () =>
+    Response.json({
       schemaVersion: 1,
       product: { id: 'vf-knit-01', name: { uk: 'Светр', en: 'Sweater' } },
       revision: '0123456789abcdef',
@@ -83,9 +84,8 @@ it('opens the matching prepared product in a new tab without losing the selected
           profiles: [],
         },
       ],
-    },
-    loading: false,
-  });
+    }),
+  );
   const product: Product = {
     id: 'vf-knit-01',
     slug: 'le-fou-tee-blanc',
@@ -113,14 +113,8 @@ it('opens the matching prepared product in a new tab without losing the selected
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: 'M' }));
-  const preview = screen.getByRole('link', { name: /3D/ });
-  expect(preview.getAttribute('href')).toBe(
-    '/fitting-preview?product=vf-knit-01&size=m&color=cream',
-  );
-  expect(preview.getAttribute('target')).toBe('_blank');
-  expect(preview.getAttribute('rel')).toContain('noopener');
-  expect(preview.getAttribute('aria-label')).toContain('новій вкладці');
-  // The browser handles the link; selecting a size still belongs to this product dialog.
+  expect(screen.queryByRole('link', { name: /3D/ })).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: /додати до кошика/i }));
   expect(selected).toBe('M');
 });

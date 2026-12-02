@@ -1,5 +1,7 @@
 # Vieux Fou client
 
+Active development: `codex/main-site` (shop). 3D fitting is deferred on `feat/prepared-try-on`; see [branch and recovery guide](docs/main-site-branches.md).
+
 Independent React 19 + Vite storefront. Node.js 24 and npm are required. The server is a separate repository; no parent workspace, runtime shared package, or sibling checkout is used to install, test, or build this client.
 
 ```sh

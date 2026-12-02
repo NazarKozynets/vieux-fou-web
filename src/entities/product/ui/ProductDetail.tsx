@@ -5,7 +5,6 @@ import type { StoreConfig } from '../../../shared/api/types';
 import type { Product, Size } from '../model/types';
 import { money } from '../../../shared/lib/money';
 import { Modal } from '../../../shared/ui/Modal';
-import { ProductFittingPreview } from './ProductFittingPreview';
 
 export function ProductDetail({
   product,
@@ -65,7 +64,6 @@ export function ProductDetail({
           <span className="color-swatch" style={{ backgroundColor: product.colorHex }} />
           {t(product.color)}
         </p>
-        <ProductFittingPreview productId={product.id} size={size} color={product.color} />
         <div className="size-label">
           <span>
             {t('Размер')} {size ? `/ ${size}` : ''}
