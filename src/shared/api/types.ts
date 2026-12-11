@@ -1,14 +1,9 @@
 import type { components } from './generated/schema';
 
 type Schemas = components['schemas'];
-export type Size = Schemas['CartItemRequestDto']['size'];
-export type Product = Schemas['ProductResponseDto'] & {
-  modelId?: string;
-  modelName?: string;
-  measurements?: { size: Size; widthCm: number; lengthCm: number }[];
-  availability?: { size: Size; available: boolean }[];
-};
+export type Product = Schemas['ProductResponseDto'];
 export type Category = Product['category'];
+export type Size = Schemas['CartItemRequestDto']['size'];
 export type CartItem = Schemas['CartItemRequestDto'];
 export type Customer = Schemas['CustomerRequestDto'];
 export type CreateOrder = Schemas['CreateOrderRequestDto'];

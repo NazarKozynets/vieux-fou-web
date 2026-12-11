@@ -116,6 +116,35 @@ it('keeps editorial details out of filtered and price-sorted shopping results', 
   expect(screen.getAllByRole('article')[0].textContent).toContain('Чорна футболка');
 });
 
+it('sorts wishlist models by the prices of their saved colors', () => {
+  const black = { ...products[2], modelId: 'tee', modelName: 'Футболка Le Fou' };
+  const white = { ...products[3], modelId: 'tee', modelName: 'Футболка Le Fou', price: 4900 };
+  const onSelect = vi.fn();
+  render(
+    <Collection
+      products={[black, white, knit]}
+      loading={false}
+      error=""
+      onRetry={() => {}}
+      query=""
+      onQuery={() => {}}
+      category="all"
+      onCategory={() => {}}
+      favorites={new Set([white.id, knit.id])}
+      favoritesOnly
+      onShowAll={() => {}}
+      onFavorite={() => {}}
+      onSelect={onSelect}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: /^Сортування(?: |$)/ }));
+  fireEvent.click(screen.getByRole('menuitemradio', { name: 'Спочатку дешевші' }));
+  const [first, second] = screen.getAllByRole('article');
+  expect(within(first).getByRole('heading', { name: 'Светр із кантом' })).toBeTruthy();
+  fireEvent.click(within(second).getByRole('button', { name: 'Футболка Le Fou' }));
+  expect(onSelect).toHaveBeenCalledWith(white);
+});
+
 it('falls back to the original product image when a prepared cutout fails', () => {
   const onOpen = vi.fn();
   render(

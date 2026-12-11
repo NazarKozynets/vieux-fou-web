@@ -84,6 +84,10 @@ export function Collection({
       },
     ];
   });
+  if (favoritesOnly && sort !== 'featured') {
+    const direction = sort === 'price-asc' ? 1 : -1;
+    visible.sort((a, b) => direction * (a.product.price - b.product.price));
+  }
   const filterCount = sizes.length + Number(minPrice !== '') + Number(maxPrice !== '');
   function resetFilters() {
     onQuery('');
