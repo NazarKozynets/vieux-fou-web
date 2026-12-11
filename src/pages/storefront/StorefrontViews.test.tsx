@@ -5,6 +5,7 @@ import { StorefrontPage } from './StorefrontPage';
 import { setLocale } from '../../shared/i18n/locale';
 
 beforeEach(() => {
+  vi.stubGlobal('WebSocket', undefined);
   localStorage.clear();
   sessionStorage.clear();
   setLocale('uk');

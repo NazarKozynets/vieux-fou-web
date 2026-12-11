@@ -21,6 +21,7 @@ const knit: Product = {
 };
 let products: Product[];
 beforeEach(() => {
+  vi.stubGlobal('WebSocket', undefined);
   products = [knit];
   localStorage.clear();
   setLocale('uk');

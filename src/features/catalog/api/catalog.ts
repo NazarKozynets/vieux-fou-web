@@ -19,6 +19,8 @@ export async function loadStorefront(signal: AbortSignal) {
   return { products, config };
 }
 
-export function loadProducts(signal: AbortSignal) {
-  return api<Product[]>('/products', { signal, cache: 'no-store' });
+export async function loadProducts(signal: AbortSignal) {
+  const products = await api<Product[]>('/products', { signal, cache: 'no-store' });
+  if (!Array.isArray(products)) throw new Error('Не удалось выполнить запрос. Попробуйте ещё раз.');
+  return products;
 }

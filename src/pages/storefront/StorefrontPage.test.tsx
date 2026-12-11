@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { StorefrontPage } from './StorefrontPage';
 
 beforeEach(() => {
+  vi.stubGlobal('WebSocket', undefined);
   localStorage.clear();
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;

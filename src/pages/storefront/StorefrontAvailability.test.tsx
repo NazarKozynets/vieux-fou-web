@@ -168,3 +168,60 @@ it('groups legacy color IDs, displays actual measurements and updates the detail
   );
   expect(fetchMock.mock.calls.filter(([url]) => url.endsWith('/store-config'))).toHaveLength(1);
 });
+
+it('rereads an invalidated snapshot after HTTP recovers even while the socket stays open', async () => {
+  let failNext = false;
+  let available = true;
+  vi.stubGlobal('fetch', async (url: string) => {
+    if (!url.endsWith('/products'))
+      return Response.json({ currency: 'UAH', shippingPrice: 150, freeShippingFrom: 5000 });
+    if (failNext) {
+      failNext = false;
+      return Response.json({}, { status: 503 });
+    }
+    return Response.json([{ ...black, availability: [{ size: 'M', available }] }]);
+  });
+  render(<StorefrontPage />);
+  const heading = await screen.findByRole('heading', { name: 'Футболка Le Fou' });
+  fireEvent.click(within(heading).getByRole('button'));
+  const socket = CatalogSocket.connections[0];
+  await act(async () => socket.open());
+
+  vi.useFakeTimers();
+  failNext = true;
+  available = false;
+  await act(async () => socket.message('catalog.changed'));
+  const detail = within(screen.getByRole('dialog'));
+  expect(detail.getByRole('button', { name: 'M' }).hasAttribute('disabled')).toBe(false);
+  await act(() => vi.advanceTimersByTimeAsync(1000));
+  expect(detail.getByRole('button', { name: 'M — недоступний' }).hasAttribute('disabled')).toBe(
+    true,
+  );
+  expect(CatalogSocket.connections).toHaveLength(1);
+});
+
+it('uses the HTTP fallback when no WebSocket is available', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('WebSocket', undefined);
+  let available = false;
+  vi.stubGlobal('fetch', async (url: string) =>
+    Response.json(
+      url.endsWith('/products')
+        ? [{ ...black, availability: [{ size: 'M', available }] }]
+        : { currency: 'UAH', shippingPrice: 150, freeShippingFrom: 5000 },
+    ),
+  );
+  await act(async () => {
+    render(<StorefrontPage />);
+  });
+  fireEvent.click(
+    within(screen.getByRole('heading', { name: 'Футболка Le Fou' })).getByRole('button'),
+  );
+  const detail = within(screen.getByRole('dialog'));
+  expect(detail.getByRole('button', { name: 'M — недоступний' }).hasAttribute('disabled')).toBe(
+    true,
+  );
+  available = true;
+  await act(() => vi.advanceTimersByTimeAsync(15_000));
+  expect(detail.getByRole('button', { name: 'M' }).hasAttribute('disabled')).toBe(false);
+});

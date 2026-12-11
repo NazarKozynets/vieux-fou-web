@@ -24,6 +24,7 @@ const product = {
 };
 
 beforeEach(() => {
+  vi.stubGlobal('WebSocket', undefined);
   localStorage.clear();
   setLocale('uk');
   HTMLDialogElement.prototype.showModal = function () {

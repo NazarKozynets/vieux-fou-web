@@ -17,23 +17,36 @@ export function useCatalog() {
     let unsubscribe: (() => void) | undefined;
     let refreshing = false;
     let dirty = false;
+    let refreshTimer: ReturnType<typeof setTimeout>;
+    let retryDelay = 1000;
 
     async function refreshProducts() {
+      if (signal.aborted) return;
       if (refreshing) {
         dirty = true;
         return;
       }
+      clearTimeout(refreshTimer);
       refreshing = true;
+      let failed = false;
       do {
         dirty = false;
         try {
           const snapshot = await loadProducts(signal);
           if (!signal.aborted) setProducts(snapshot);
+          failed = false;
         } catch {
-          // Keep the last successful snapshot. The next invalidation can retry.
+          failed = true;
         }
       } while (dirty && !signal.aborted);
       refreshing = false;
+      if (signal.aborted) return;
+      if (failed) {
+        refreshTimer = setTimeout(() => void refreshProducts(), retryDelay);
+        retryDelay = Math.min(retryDelay * 2, 30_000);
+      } else {
+        retryDelay = 1000;
+      }
     }
 
     void loadStorefront(signal)
@@ -42,9 +55,7 @@ export function useCatalog() {
         setProducts(snapshot);
         setConfig(settings);
         refresh.current = () => void refreshProducts();
-        if (snapshot.some((color) => color.availability !== undefined)) {
-          unsubscribe = subscribeToCatalog(refresh.current);
-        }
+        unsubscribe = subscribeToCatalog(refresh.current);
       })
       .catch((caught: Error) => {
         if (!signal.aborted) setError(caught.message);
@@ -55,6 +66,7 @@ export function useCatalog() {
 
     return () => {
       controller.abort();
+      clearTimeout(refreshTimer);
       unsubscribe?.();
       refresh.current = null;
     };

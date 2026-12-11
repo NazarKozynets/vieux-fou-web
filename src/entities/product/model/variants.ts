@@ -19,5 +19,6 @@ export function canBuySize(product: Product | undefined, size: Size): boolean {
   if (!product?.sizes.includes(size)) return false;
   return product.availability === undefined
     ? !product.modelId
-    : product.availability.some((entry) => entry.size === size && entry.available === true);
+    : Array.isArray(product.availability) &&
+        product.availability.some((entry) => entry.size === size && entry.available === true);
 }
