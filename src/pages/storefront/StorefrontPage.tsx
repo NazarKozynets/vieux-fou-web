@@ -2,11 +2,10 @@ import { BrandIcon } from '../../shared/ui/BrandIcon';
 import { useI18n } from '../../shared/i18n/useI18n';
 import { useEffect, useState } from 'react';
 import type { Category, Product, Size } from '../../entities/product/model/types';
-import type { StoreConfig } from '../../shared/api/types';
 import { addItem, setQuantity } from '../../features/cart/model/cart';
 import { useCart } from '../../features/cart/model/useCart';
 import { useFavorites } from '../../features/favorites/model/useFavorites';
-import { loadStorefront } from '../../features/catalog/api/catalog';
+import { groupByModel, modelKey } from '../../entities/product/model/variants';
 import { ProductDetail } from '../../entities/product/ui/ProductDetail';
 import { Cart } from '../../widgets/cart/Cart';
 import { Footer, Header, type Info } from '../../widgets/brand/Brand';
@@ -23,26 +22,29 @@ import { Newsletter } from '../../features/newsletter/ui/Newsletter';
 import { useMotionPreference } from '../../widgets/brand-motion/useMotionPreference';
 import { BrandMotion } from '../../widgets/brand-motion/BrandMotion';
 import { RequestLoader } from '../../shared/ui/RequestLoader';
+import { useCatalog } from './useCatalog';
 
 export function StorefrontPage() {
   const { t } = useI18n();
   const { enabled: motionEnabled, setEnabled: setMotionEnabled } = useMotionPreference();
-  const [products, setProducts] = useState<Product[]>([]);
-  const [config, setConfig] = useState<StoreConfig | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-  const [retry, setRetry] = useState(0);
+  const { products, config, loading, error: loadError, retryLoad } = useCatalog();
   const [category, setCategory] = useState<'all' | Category>('all');
   const [query, setQuery] = useState('');
-  const { favorites, setFavorites, toggleFavorite } = useFavorites();
+  const { favorites, toggleFavorite } = useFavorites();
   const [view, setView] = useState<StorefrontView>(readStorefrontView);
   const { cart, setCart } = useCart();
-  const [selected, setSelected] = useState<Product | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(
     () => new URLSearchParams(window.location.search).get('payment') === 'return',
   );
   const [info, setInfo] = useState<Info>(null);
   const [toast, setToast] = useState<{ name: string; size: Size } | null>(null);
+  const models = groupByModel(products);
+  const selected = products.find((product) => product.id === selectedId);
+  const favoriteIds = new Set(favorites);
+  const favoriteCount = [...models.values()].filter((colors) =>
+    colors.some(({ id }) => favoriteIds.has(id)),
+  ).length;
 
   useEffect(() => {
     const saved = readCheckout();
@@ -53,42 +55,11 @@ export function StorefrontPage() {
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    loadStorefront(controller.signal)
-      .then(({ products: data, config: settings }) => {
-        if (controller.signal.aborted) return;
-        setProducts(data);
-        setConfig(settings);
-        const currentProducts = new Map(data.map((product) => [product.id, product]));
-        const validVariants = new Set(
-          data.flatMap((product) => product.sizes.map((size) => `${product.id}:${size}`)),
-        );
-        setCart((items) =>
-          items.filter((item) => validVariants.has(`${item.productId}:${item.size}`)),
-        );
-        setFavorites((items) => items.filter((id) => currentProducts.has(id)));
-      })
-      .catch((error: Error) => {
-        if (!controller.signal.aborted) setLoadError(error.message);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [retry, setCart, setFavorites]);
-
-  useEffect(() => {
     if (!toast) return;
     const timeout = setTimeout(() => setToast(null), 3500);
     return () => clearTimeout(timeout);
   }, [toast]);
 
-  function retryLoad() {
-    setLoading(true);
-    setLoadError('');
-    setConfig(null);
-    setRetry((value) => value + 1);
-  }
   function goToCollection(nextCategory: 'all' | Category = 'all', onlyFavorites = false) {
     setCategory(nextCategory);
     changeView(onlyFavorites ? 'wishlist' : 'catalog');
@@ -112,7 +83,7 @@ export function StorefrontPage() {
     setToast({ name: product.name, size });
   }
   function openCart() {
-    setSelected(null);
+    setSelectedId(null);
     setCartOpen(true);
     setToast(null);
   }
@@ -124,7 +95,7 @@ export function StorefrontPage() {
       </a>
       <Header
         count={cart.reduce((sum, item) => sum + item.quantity, 0)}
-        favorites={favorites.length}
+        favorites={favoriteCount}
         onHome={() => {
           setQuery('');
           setCategory('all');
@@ -149,11 +120,15 @@ export function StorefrontPage() {
               setCategory(value);
               changeView('catalog');
             },
-            favorites: new Set(favorites),
+            favorites: favoriteIds,
             favoritesOnly: view === 'wishlist',
             onShowAll: () => goToCollection(),
-            onFavorite: toggleFavorite,
-            onSelect: setSelected,
+            onFavorite: (product) =>
+              toggleFavorite(
+                product.id,
+                models.get(modelKey(product))?.map(({ id }) => id),
+              ),
+            onSelect: (product) => setSelectedId(product.id),
           }}
         />
         <Newsletter onPrivacy={() => setInfo('privacy')} />
@@ -174,9 +149,10 @@ export function StorefrontPage() {
         <ProductDetail
           key={selected.id}
           product={selected}
+          colors={models.get(modelKey(selected))}
           config={config}
-          onClose={() => setSelected(null)}
-          onAdd={(size) => addProduct(selected, size)}
+          onClose={() => setSelectedId(null)}
+          onAdd={(size, product) => addProduct(product, size)}
           onCart={openCart}
         />
       ) : null}

@@ -10,6 +10,7 @@ import { CatalogResults } from './CatalogResults';
 import { CategoryRail } from './CategoryRail';
 import { filterProducts, type CatalogSort } from '../model/filter-products';
 import { getAvailableCategories } from '../../../entities/product/model/available-categories';
+import { groupByModel, modelKey } from '../../../entities/product/model/variants';
 
 interface Props {
   products: Product[];
@@ -23,7 +24,7 @@ interface Props {
   favorites: Set<string>;
   favoritesOnly: boolean;
   onShowAll: () => void;
-  onFavorite: (id: string) => void;
+  onFavorite: (product: Product) => void;
   onSelect: (product: Product) => void;
 }
 export function Collection({
@@ -51,12 +52,38 @@ export function Collection({
   const effectiveCategory = availableCategories.some((item) => item.id === category)
     ? category
     : 'all';
-  const visible = filterProducts(
+  const models = groupByModel(products);
+  const favoriteColors = new Map<string, Product>();
+  for (const product of products) {
+    if (favorites.has(product.id) && !favoriteColors.has(modelKey(product))) {
+      favoriteColors.set(modelKey(product), product);
+    }
+  }
+  const matchingColors = filterProducts(
     products,
-    { category: effectiveCategory, query, sizes, minPrice, maxPrice, favorites, favoritesOnly },
+    {
+      category: effectiveCategory,
+      query,
+      sizes,
+      minPrice,
+      maxPrice,
+      favorites,
+      favoritesOnly: false,
+    },
     sort,
     locale,
   );
+  const visible = [...groupByModel(matchingColors).entries()].flatMap(([key, colors]) => {
+    const favorite = favoriteColors.get(key);
+    if (favoritesOnly && !favorite) return [];
+    return [
+      {
+        product: colors.find((color) => favoritesOnly && color.id === favorite?.id) ?? colors[0],
+        colors: models.get(key)!.length,
+        favorite: Boolean(favorite),
+      },
+    ];
+  });
   const filterCount = sizes.length + Number(minPrice !== '') + Number(maxPrice !== '');
   function resetFilters() {
     onQuery('');
@@ -153,10 +180,10 @@ export function Collection({
           !filterCount &&
           sort === 'featured'
         }
-        products={visible}
+        models={visible}
         loading={loading}
         error={error}
-        favorites={favorites}
+        hasFavorites={favoriteColors.size > 0}
         favoritesOnly={favoritesOnly}
         onRetry={onRetry}
         onReset={resetAll}

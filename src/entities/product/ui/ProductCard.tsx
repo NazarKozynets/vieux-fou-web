@@ -8,6 +8,7 @@ import { money } from '../../../shared/lib/money';
 
 interface Props {
   product: Product;
+  colors?: number;
   priority?: boolean;
   position?: number;
   detail?: ReactNode;
@@ -18,6 +19,7 @@ interface Props {
 
 export function ProductCard({
   product,
+  colors = 1,
   priority = false,
   position = 1,
   detail,
@@ -26,6 +28,7 @@ export function ProductCard({
   onOpen,
 }: Props) {
   const { t } = useI18n();
+  const title = t(product.modelName ?? product.name);
 
   return (
     <article
@@ -36,16 +39,14 @@ export function ProductCard({
         <button
           className="product-image-button"
           onClick={onOpen}
-          aria-label={t('Открыть') + ' ' + t(product.name)}
+          aria-label={t('Открыть') + ' ' + title}
         >
           <ProductArtwork product={product} priority={priority} />
         </button>
         <button
           className={'icon-button favorite' + (favorite ? ' is-favorite' : '')}
           onClick={onFavorite}
-          aria-label={
-            (favorite ? t('Убрать из избранного:') : t('В избранное:')) + ' ' + t(product.name)
-          }
+          aria-label={(favorite ? t('Убрать из избранного:') : t('В избранное:')) + ' ' + title}
           aria-pressed={favorite}
         >
           <BrandIcon name="heart" size={19} filled={favorite} />
@@ -54,13 +55,16 @@ export function ProductCard({
       <div className="product-card-info">
         <h3>
           <button className="product-title" onClick={onOpen}>
-            {t(product.name)}
+            {title}
           </button>
         </h3>
         <p className="product-price">{money(product.price)}</p>
-        <p className="product-color">{t(product.color)}</p>
+        <p className="product-color">
+          {colors > 1 ? t('catalog.colorCount', { 0: colors }) : t(product.color)}
+        </p>
         <button className="product-buy" onClick={onOpen}>
-          {t('Выбрать размер')} <BrandIcon name="arrow-right" size={16} />
+          {t(colors > 1 ? 'catalog.chooseVariant' : 'Выбрать размер')}{' '}
+          <BrandIcon name="arrow-right" size={16} />
         </button>
       </div>
       {detail}

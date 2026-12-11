@@ -3,26 +3,27 @@ import { catalogPresentation } from '../../../entities/product/model/catalog-pre
 import { BrandIcon } from '../../../shared/ui/BrandIcon';
 import { useI18n } from '../../../shared/i18n/useI18n';
 import type { Product } from '../../../entities/product/model/types';
+import { modelKey } from '../../../entities/product/model/variants';
 import { ProductCard } from '../../../entities/product/ui/ProductCard';
 
 interface Props {
-  products: Product[];
+  models: { product: Product; colors: number; favorite: boolean }[];
   loading: boolean;
   error: string;
-  favorites: ReadonlySet<string>;
+  hasFavorites: boolean;
   favoritesOnly: boolean;
   showDetails?: boolean;
   onRetry: () => void;
   onReset: () => void;
-  onFavorite: (id: string) => void;
+  onFavorite: (product: Product) => void;
   onSelect: (product: Product) => void;
 }
 
 export function CatalogResults({
-  products,
+  models,
   loading,
   error,
-  favorites,
+  hasFavorites,
   favoritesOnly,
   showDetails = true,
   onRetry,
@@ -59,8 +60,8 @@ export function CatalogResults({
         ))}
       </div>
     );
-  if (!products.length) {
-    const emptyFavorites = favoritesOnly && !favorites.size;
+  if (!models.length) {
+    const emptyFavorites = favoritesOnly && !hasFavorites;
     return (
       <div className="catalog-message">
         <h2>{emptyFavorites ? t('В избранном пока нет товаров') : t('Товары не найдены')}</h2>
@@ -76,8 +77,8 @@ export function CatalogResults({
     );
   }
   const detailProduct =
-    showDetails && !favoritesOnly && products.length >= 3
-      ? products.find((product) => catalogPresentation(product.image)?.detail)
+    showDetails && !favoritesOnly && models.length >= 3
+      ? models.find(({ product }) => catalogPresentation(product.image)?.detail)?.product
       : undefined;
   const detailImage = detailProduct ? catalogPresentation(detailProduct.image)?.detail : undefined;
   return (
@@ -87,14 +88,15 @@ export function CatalogResults({
         (detailProduct && detailImage ? ' catalog-gallery--editorial' : '')
       }
     >
-      {products.map((product, index) => (
+      {models.map(({ product, colors, favorite }, index) => (
         <ProductCard
-          key={product.id}
+          key={modelKey(product)}
           product={product}
+          colors={colors}
           position={index + 1}
           priority={index < 2}
-          favorite={favorites.has(product.id)}
-          onFavorite={() => onFavorite(product.id)}
+          favorite={favorite}
+          onFavorite={() => onFavorite(product)}
           onOpen={() => onSelect(product)}
           detail={
             product.id === detailProduct?.id && detailImage ? (

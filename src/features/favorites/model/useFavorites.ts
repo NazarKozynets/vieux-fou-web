@@ -16,10 +16,12 @@ export function useFavorites() {
   useEffect(() => {
     writeStorage('vf-favorites-v1', JSON.stringify(favorites));
   }, [favorites]);
-  function toggleFavorite(id: string) {
+  function toggleFavorite(id: string, colors: readonly string[] = [id]) {
     setFavorites((items) =>
-      items.includes(id) ? items.filter((item) => item !== id) : [...items, id],
+      items.some((item) => colors.includes(item))
+        ? items.filter((item) => !colors.includes(item))
+        : [...items, id],
     );
   }
-  return { favorites, setFavorites, toggleFavorite };
+  return { favorites, toggleFavorite };
 }

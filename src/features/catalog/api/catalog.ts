@@ -3,7 +3,7 @@ import type { Product, StoreConfig } from '../../../shared/api/types';
 
 export async function loadStorefront(signal: AbortSignal) {
   const [products, config] = await Promise.all([
-    api<Product[]>('/products', { signal }),
+    loadProducts(signal),
     api<StoreConfig>('/store-config', { signal }),
   ]);
   if (
@@ -17,4 +17,8 @@ export async function loadStorefront(signal: AbortSignal) {
     throw new Error('Не удалось загрузить условия доставки. Попробуйте ещё раз.');
   }
   return { products, config };
+}
+
+export function loadProducts(signal: AbortSignal) {
+  return api<Product[]>('/products', { signal, cache: 'no-store' });
 }

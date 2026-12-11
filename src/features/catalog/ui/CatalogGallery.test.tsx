@@ -60,10 +60,10 @@ it('keeps every product purchasable and opens the actual item from its editorial
   const onSelect = vi.fn();
   render(
     <CatalogResults
-      products={products}
+      models={products.map((product) => ({ product, colors: 1, favorite: false }))}
       loading={false}
       error=""
-      favorites={new Set()}
+      hasFavorites={false}
       favoritesOnly={false}
       onRetry={() => {}}
       onReset={() => {}}
@@ -143,10 +143,14 @@ it.each([products[0], products[1]])(
     const onSelect = vi.fn();
     render(
       <CatalogResults
-        products={[product, ...products.filter((item) => item.id !== product.id)]}
+        models={[product, ...products.filter((item) => item.id !== product.id)].map((item) => ({
+          product: item,
+          colors: 1,
+          favorite: false,
+        }))}
         loading={false}
         error=""
-        favorites={new Set()}
+        hasFavorites={false}
         favoritesOnly={false}
         onRetry={() => {}}
         onReset={() => {}}

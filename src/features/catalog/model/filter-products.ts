@@ -39,7 +39,13 @@ export function filterProducts(
     const categoryLabel =
       categories.find((category) => category.id === product.category)?.label ?? '';
     const text = normalize(
-      [product.name, product.color, product.description, categoryLabel]
+      [
+        product.modelName ?? product.name,
+        product.name,
+        product.color,
+        product.description,
+        categoryLabel,
+      ]
         .flatMap((value) => [value, translate(value, locale)])
         .join(' '),
     );

@@ -4,7 +4,8 @@ import type { CartItem, Product, StoreConfig } from '../../shared/api/types';
 import { Modal } from '../../shared/ui/Modal';
 import { CartHeader } from './CartHeader';
 import { EmptyCart } from '../../features/cart/ui/EmptyCart';
-import { CartLines } from '../../features/cart/ui/CartLines';
+import { CartLines, type CartLine } from '../../features/cart/ui/CartLines';
+import { canBuySize } from '../../entities/product/model/variants';
 import { CartSummary } from '../../features/cart/ui/CartSummary';
 import { ShippingProgress } from '../../features/cart/ui/ShippingProgress';
 import { OrderSuccess } from '../../features/checkout/ui/OrderSuccess';
@@ -24,6 +25,13 @@ interface Props {
 export function Cart({ items, products, config, onQuantity, onClose, onComplete }: Props) {
   const { t } = useI18n();
   const [step, setStep] = useState<'bag' | 'checkout'>('bag');
+  const productsById = new Map(products.map((product) => [product.id, product]));
+  const lines = items.map<CartLine>((item) => {
+    const product = productsById.get(item.productId);
+    return { ...item, product, available: canBuySize(product, item.size) };
+  });
+  const soldOut = lines.some((line) => !line.available);
+  const ready = config !== null && !soldOut;
   const {
     receipt,
     pending,
@@ -48,13 +56,11 @@ export function Cart({ items, products, config, onQuantity, onClose, onComplete 
     recoveryError,
     retryRecovery,
     abandonRecovery,
-  } = useCheckout(items, config !== null, onComplete, step === 'checkout');
-  const lines = items.flatMap((item) => {
-    const product = products.find((product) => product.id === item.productId);
-    return product ? [{ ...item, product }] : [];
-  });
-  const subtotal = lines.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const shipping = config ? (subtotal >= config.freeShippingFrom ? 0 : config.shippingPrice) : null;
+  } = useCheckout(items, ready, onComplete, step === 'checkout');
+  const subtotal = lines.reduce((sum, item) => sum + (item.product?.price ?? 0) * item.quantity, 0);
+  const hasPrices = lines.every((line) => line.product);
+  const shipping =
+    config && hasPrices ? (subtotal >= config.freeShippingFrom ? 0 : config.shippingPrice) : null;
 
   return (
     <Modal
@@ -98,13 +104,13 @@ export function Cart({ items, products, config, onQuantity, onClose, onComplete 
           onRetry={retryRecovery}
           onAbandon={abandonRecovery}
         />
-      ) : !lines.length ? (
-        <EmptyCart waiting={items.length > 0} onClose={onClose} />
+      ) : !lines.length || (!config && !lines.some((line) => line.product)) ? (
+        <EmptyCart waiting={lines.length > 0} onClose={onClose} />
       ) : (
         <>
           {step === 'bag' ? (
             <>
-              <ShippingProgress subtotal={subtotal} config={config} />
+              <ShippingProgress subtotal={subtotal} config={hasPrices ? config : null} />
               <CartLines lines={lines} onQuantity={onQuantity} />
             </>
           ) : (
@@ -126,9 +132,9 @@ export function Cart({ items, products, config, onQuantity, onClose, onComplete 
             subtotal={subtotal}
             shipping={shipping}
             step={step}
-            error={error}
+            error={error || (soldOut ? 'cart.checkAvailability' : '')}
             pending={pending}
-            ready={config !== null && (step === 'bag' || commerceReady)}
+            ready={ready && (step === 'bag' || commerceReady)}
             onCheckout={() => setStep('checkout')}
           />
         </>

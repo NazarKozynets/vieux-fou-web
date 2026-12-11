@@ -232,6 +232,35 @@ export const messages: Record<string, readonly [uk: string, en: string]> = {
   'Выберите размер': ['Виберіть розмір', 'Choose a size'],
   'Сначала выберите размер.': ['Спочатку виберіть розмір.', 'Please choose a size first.'],
   'Размерная сетка': ['Розмірна сітка', 'Size guide'],
+  'Футболка Le Fou': ['Футболка Le Fou', 'Le Fou T-shirt'],
+  'catalog.chooseVariant': ['Обрати колір і розмір', 'Choose color and size'],
+  'catalog.colors': ['Кольори', 'Colors'],
+  'catalog.colorCount': ['Кольорів — {0}', 'Colors — {0}'],
+  'catalog.measurements': ['Мірки виробу', 'Garment measurements'],
+  'catalog.widthCm': ['Ширина, см', 'Width, cm'],
+  'catalog.lengthCm': ['Довжина, см', 'Length, cm'],
+  'catalog.measurementsUnavailable': [
+    'Мірки виробу ще не додані.',
+    'Garment measurements are unavailable.',
+  ],
+  'catalog.unavailableSize': ['{0} — недоступний', '{0} — unavailable'],
+  'catalog.sizeUnavailable': [
+    'Цей розмір зараз недоступний. Оберіть інший розмір або колір.',
+    'This size is currently unavailable. Choose another size or color.',
+  ],
+  'catalog.colorUnavailable': [
+    'Цей колір зараз недоступний.',
+    'This color is currently unavailable.',
+  ],
+  'cart.stockUnavailable': ['Зараз недоступно', 'Currently unavailable'],
+  'cart.stockQuantity': [
+    'Такої кількості вже немає. Зменште кількість або видаліть позицію.',
+    'This quantity is unavailable. Reduce the quantity or remove the item.',
+  ],
+  'cart.checkAvailability': [
+    'Перегляньте кошик і видаліть недоступні позиції, щоб продовжити.',
+    'Review your bag and remove unavailable items to continue.',
+  ],
   'Ориентир по обхвату груди, см': [
     'Орієнтир за обхватом грудей, см',
     'Approximate chest measurement, cm',

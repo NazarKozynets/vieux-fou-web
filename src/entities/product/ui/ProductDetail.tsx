@@ -5,43 +5,55 @@ import type { StoreConfig } from '../../../shared/api/types';
 import type { Product, Size } from '../model/types';
 import { money } from '../../../shared/lib/money';
 import { Modal } from '../../../shared/ui/Modal';
+import { canBuySize } from '../model/variants';
 
 export function ProductDetail({
-  product,
+  product: initialColor,
+  colors = [initialColor],
   config,
   onClose,
   onAdd,
   onCart,
 }: {
   product: Product;
+  colors?: Product[];
   config: StoreConfig | null;
   onClose: () => void;
-  onAdd: (size: Size) => void;
+  onAdd: (size: Size, product: Product) => void;
   onCart: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const [colorId, setColorId] = useState(initialColor.id);
+  const product = colors.find((color) => color.id === colorId) ?? initialColor;
   const [size, setSize] = useState<Size | null>(null);
   const [error, setError] = useState(false);
   const [guide, setGuide] = useState(false);
   const [added, setAdded] = useState(false);
-  const [view, setView] = useState(0);
+  const [imageIndex, setImageIndex] = useState(0);
   const images = product.images?.length ? product.images : [product.image];
+  const view = imageIndex < images.length ? imageIndex : 0;
   const viewLabel = view === 0 ? t('вид спереди') : t('вид сзади');
+  const title = t(product.modelName ?? product.name);
+  const sizeAvailable = size
+    ? canBuySize(product, size)
+    : product.sizes.some((value) => canBuySize(product, value));
+  const measureFormat = new Intl.NumberFormat(locale === 'uk' ? 'uk-UA' : 'en-GB');
+  const measurements = initialColor.measurements ?? product.measurements ?? [];
 
   return (
-    <Modal title={t(product.name)} onClose={onClose} className="product-modal">
+    <Modal title={title} onClose={onClose} className="product-modal">
       <div className="detail-image">
         <img
           draggable={false}
           src={images[view]}
-          alt={`${t(product.name)} — ${t(product.color)}, ${viewLabel}`}
+          alt={`${title} — ${t(product.color)}, ${viewLabel}`}
         />
         {images.length > 1 ? (
           <div className="gallery-controls" role="group" aria-label={t('Ракурсы изделия')}>
             {images.map((image, index) => (
               <button
                 key={image}
-                onClick={() => setView(index)}
+                onClick={() => setImageIndex(index)}
                 className={view === index ? 'selected' : ''}
                 aria-label={index === 0 ? t('Вид спереди') : t('Вид сзади')}
                 aria-pressed={view === index}
@@ -57,13 +69,44 @@ export function ProductDetail({
         <p className="eyebrow">
           {t('Vieux Fou · Артикул')} {product.id}
         </p>
-        <h2>{t(product.name)}</h2>
+        <h2>{title}</h2>
         <p className="detail-price">{money(product.price)}</p>
         <p className="detail-description">{t(product.description)}</p>
-        <p className="detail-color">
-          <span className="color-swatch" style={{ backgroundColor: product.colorHex }} />
-          {t(product.color)}
-        </p>
+        {colors.length > 1 ? (
+          <div className="detail-color color-options" role="group" aria-label={t('catalog.colors')}>
+            {colors.map((color) => (
+              <button
+                key={color.id}
+                type="button"
+                aria-pressed={color.id === product.id}
+                onClick={() => {
+                  if (color.id === product.id) return;
+                  setColorId(color.id);
+                  setImageIndex(0);
+                  setSize(null);
+                  setError(false);
+                  setAdded(false);
+                }}
+              >
+                <span
+                  className="color-swatch"
+                  aria-hidden="true"
+                  style={{ backgroundColor: color.colorHex }}
+                />
+                {t(color.color)}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="detail-color">
+            <span
+              className="color-swatch"
+              aria-hidden="true"
+              style={{ backgroundColor: product.colorHex }}
+            />
+            {t(product.color)}
+          </p>
+        )}
         <div className="size-label">
           <span>
             {t('Размер')} {size ? `/ ${size}` : ''}
@@ -74,26 +117,29 @@ export function ProductDetail({
         </div>
         {guide ? (
           <div className="size-guide">
-            <p>{t('Ориентир по обхвату груди, см')}</p>
-            <div className="size-guide-grid">
-              {[
-                ['XS', '82–88'],
-                ['S', '88–94'],
-                ['M', '94–100'],
-                ['L', '100–108'],
-                ['XL', '108–116'],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <strong>{label}</strong>
-                  <span>{value}</span>
-                </div>
-              ))}
-            </div>
-            <small>
-              {t(
-                'Демонстрационные размеры. Финальные мерки будут уточнены после утверждения образца.',
-              )}
-            </small>
+            {measurements.length ? (
+              <table>
+                <caption>{t('catalog.measurements')}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('Размер')}</th>
+                    <th scope="col">{t('catalog.widthCm')}</th>
+                    <th scope="col">{t('catalog.lengthCm')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {measurements.map(({ size, widthCm, lengthCm }) => (
+                    <tr key={size}>
+                      <th scope="row">{size}</th>
+                      <td>{measureFormat.format(widthCm)}</td>
+                      <td>{measureFormat.format(lengthCm)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p>{t('catalog.measurementsUnavailable')}</p>
+            )}
           </div>
         ) : null}
         <div className="size-options" role="group" aria-label={t('Выберите размер')}>
@@ -101,7 +147,10 @@ export function ProductDetail({
             <button
               key={value}
               className={size === value ? 'selected' : ''}
-              disabled={!product.sizes.includes(value)}
+              disabled={!canBuySize(product, value)}
+              aria-label={
+                canBuySize(product, value) ? undefined : t('catalog.unavailableSize', { 0: value })
+              }
               aria-pressed={size === value}
               onClick={() => {
                 setSize(value);
@@ -118,18 +167,24 @@ export function ProductDetail({
             {t('Сначала выберите размер.')}
           </p>
         ) : null}
+        {!sizeAvailable ? (
+          <p className="form-error" role="status">
+            {t(size ? 'catalog.sizeUnavailable' : 'catalog.colorUnavailable')}
+          </p>
+        ) : null}
         <button
           className="button dark full"
+          disabled={!sizeAvailable}
           onClick={() => {
             if (!size) {
               setError(true);
               return;
             }
-            onAdd(size);
+            onAdd(size, product);
             setAdded(true);
           }}
         >
-          {added ? (
+          {added && sizeAvailable ? (
             <>
               <span>{t('Добавлено в корзину')}</span>
               <BrandIcon name="check" size={19} />
