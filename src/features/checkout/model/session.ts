@@ -5,6 +5,7 @@ const key = 'vf-checkout-session-v1';
 export interface SavedCheckout {
   requestId: string;
   receipt: CheckoutReceipt;
+  awaitingReservation?: true;
 }
 export function readCheckout(): SavedCheckout | null {
   try {
@@ -18,12 +19,20 @@ export function readCheckout(): SavedCheckout | null {
       return null;
     const receipt = value.receipt;
     if (!isPlacedReceipt(receipt)) return null;
-    return { requestId: value.requestId, receipt };
+    return {
+      requestId: value.requestId,
+      receipt,
+      ...(value.awaitingReservation === true ? { awaitingReservation: true as const } : {}),
+    };
   } catch {
     return null;
   }
 }
-export function saveCheckout(requestId: string, receipt: CheckoutReceipt) {
+export function saveCheckout(
+  requestId: string,
+  receipt: CheckoutReceipt,
+  awaitingReservation = false,
+) {
   rememberOrder(receipt);
   // Only public receipt fields: never persist customer/contact input or bank form credentials.
   const {
@@ -51,6 +60,7 @@ export function saveCheckout(requestId: string, receipt: CheckoutReceipt) {
       key,
       JSON.stringify({
         requestId,
+        ...(awaitingReservation ? { awaitingReservation: true } : {}),
         receipt: {
           id,
           number,

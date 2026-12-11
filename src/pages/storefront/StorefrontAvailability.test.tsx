@@ -225,3 +225,35 @@ it('uses the HTTP fallback when no WebSocket is available', async () => {
   await act(() => vi.advanceTimersByTimeAsync(15_000));
   expect(detail.getByRole('button', { name: 'M' }).hasAttribute('disabled')).toBe(false);
 });
+
+it('keeps the selected published color open and closes a model that is fully unpublished', async () => {
+  let products = [black, white];
+  vi.stubGlobal('fetch', async (url: string) =>
+    Response.json(
+      url.endsWith('/products')
+        ? products
+        : { currency: 'UAH', shippingPrice: 150, freeShippingFrom: 5000 },
+    ),
+  );
+  render(<StorefrontPage />);
+  const heading = await screen.findByRole('heading', { name: 'Футболка Le Fou' });
+  fireEvent.click(within(heading).getByRole('button'));
+  const dialog = screen.getByRole('dialog');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Білий' }));
+  const socket = CatalogSocket.connections[0];
+  await act(async () => socket.open());
+
+  products = [white];
+  await act(async () => socket.message('catalog.changed'));
+  expect(screen.getByRole('dialog')).toBe(dialog);
+  expect(within(dialog).getByRole('img').getAttribute('src')).toBe('/white-front.webp');
+
+  products = [];
+  await act(async () => socket.message('catalog.changed'));
+  expect(screen.queryByRole('dialog')).toBeNull();
+
+  products = [black, white];
+  await act(async () => socket.message('catalog.changed'));
+  expect(screen.getByRole('heading', { name: 'Футболка Le Fou' })).toBeTruthy();
+  expect(screen.queryByRole('dialog')).toBeNull();
+});

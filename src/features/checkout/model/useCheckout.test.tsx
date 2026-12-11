@@ -68,7 +68,7 @@ it('never interprets a return URL or stored receipt as paid without a server sta
   expect(view.result.current.paymentError).toBe('checkout.statusError');
 });
 
-it('preserves the failed same-invoice handoff across status polling but drops it when expired', async () => {
+it('drops the failed same-invoice handoff when the server removes it', async () => {
   saveCheckout('bd21ce65-519f-40a9-b377-af7cd43f03e8', receipt);
   let calls = 0;
   vi.stubGlobal('fetch', async () => {
@@ -85,10 +85,11 @@ it('preserves the failed same-invoice handoff across status polling but drops it
   });
   const view = renderHook(() => useCheckout([], true, () => {}));
   await act(async () => {});
+  expect(view.result.current.payment?.status).toBe('failed');
   expect(view.result.current.payment?.checkout?.url).toBe('https://pay.mbnk.biz/same-invoice');
   act(() => view.result.current.refreshPayment());
   await act(async () => {});
-  expect(view.result.current.payment?.checkout?.url).toBe('https://pay.mbnk.biz/same-invoice');
+  expect(view.result.current.payment?.checkout).toBeUndefined();
   act(() => view.result.current.refreshPayment());
   await act(async () => {});
   expect(view.result.current.payment?.status).toBe('expired');
@@ -98,3 +99,19 @@ it('preserves the failed same-invoice handoff across status polling but drops it
   });
   expect(calls).toBe(3);
 });
+
+it.each([false, true])(
+  'clears a matching bag on status recovery only if the receipt was waiting for a reservation (%s)',
+  async (awaitingReservation) => {
+    const id = 'bd21ce65-519f-40a9-b377-af7cd43f03e8';
+    saveCheckout(id, receipt, awaitingReservation);
+    vi.stubGlobal('fetch', async () => Response.json({ provider: 'monobank', status: 'paid' }));
+    const complete = vi.fn();
+    renderHook(() => useCheckout([{ productId: 'tee', size: 'M', quantity: 1 }], true, complete));
+    await act(async () => {});
+    expect(complete).toHaveBeenCalledTimes(awaitingReservation ? 1 : 0);
+    expect(
+      JSON.parse(sessionStorage.getItem('vf-checkout-session-v1')!).awaitingReservation,
+    ).toBeUndefined();
+  },
+);

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { OrderSuccess } from './OrderSuccess';
 import type { CheckoutReceipt } from '../api/commerce';
@@ -15,7 +15,10 @@ const receipt: CheckoutReceipt = {
   items: [{ productId: 'tee', name: 'Tee', size: 'M', quantity: 1, unitPrice: 1800 }],
   createdAt: '2026-11-02T00:00:00.000Z',
 };
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 it('hands LiqPay off through a hosted POST form using signed bank fields only', () => {
   const { container } = render(
     <OrderSuccess
@@ -47,6 +50,39 @@ it('hands LiqPay off through a hosted POST form using signed bank fields only', 
   ]);
   expect(container.querySelector('[autocomplete="cc-number"]')).toBeNull();
   expect(screen.queryByText('Оплату підтверджено банком')).toBeNull();
+  expect(screen.queryByRole('timer')).toBeNull();
+});
+
+it('shows the confirmed bank deadline, then requests status and hides the expired handoff', () => {
+  vi.useFakeTimers();
+  const now = new Date('2026-01-16T12:00:00.000Z');
+  vi.setSystemTime(now);
+  const refresh = vi.fn();
+  render(
+    <OrderSuccess
+      receipt={{ ...receipt, paymentMethod: 'monobank' }}
+      payment={{
+        provider: 'monobank',
+        status: 'pending',
+        expiresAt: '2026-01-16T12:00:02.000Z',
+        checkout: { kind: 'redirect', url: 'https://pay.mbnk.biz/invoice' },
+      }}
+      paymentPending={false}
+      paymentError=""
+      onRetryPayment={() => {}}
+      onRefreshPayment={refresh}
+      onClose={() => {}}
+    />,
+  );
+  expect(screen.getByRole('timer').textContent).toContain('00:02');
+  act(() => vi.advanceTimersByTime(1000));
+  expect(screen.getByRole('timer').textContent).toContain('00:01');
+  act(() => vi.advanceTimersByTime(1000));
+  expect(screen.queryByRole('timer')).toBeNull();
+  expect(screen.getByText('Перевіряємо оплату')).toBeTruthy();
+  expect(screen.queryByRole('link', { name: 'ПЕРЕЙТИ ДО БАНКУ' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Оновити стан оплати' })).toBeTruthy();
+  expect(refresh).toHaveBeenCalledOnce();
 });
 
 it('shows the supplied failed invoice handoff without a retry-session loop', () => {

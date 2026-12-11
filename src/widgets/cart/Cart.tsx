@@ -10,6 +10,7 @@ import { CartSummary } from '../../features/cart/ui/CartSummary';
 import { ShippingProgress } from '../../features/cart/ui/ShippingProgress';
 import { OrderSuccess } from '../../features/checkout/ui/OrderSuccess';
 import { useCheckout } from '../../features/checkout/model/useCheckout';
+import type { CheckoutReceipt } from '../../features/checkout/api/commerce';
 import { OrderRecovery } from '../../features/checkout/ui/OrderRecovery';
 import { CheckoutForm } from '../../features/checkout/ui/CheckoutForm';
 
@@ -19,21 +20,43 @@ interface Props {
   config: StoreConfig | null;
   onQuantity: (id: string, size: string, quantity: number) => void;
   onClose: () => void;
-  onComplete: () => void;
+  onComplete: (receipt: CheckoutReceipt) => void;
+  onStockConflict?: () => void;
+  onRestore?: (items: CartItem[]) => void;
 }
 
-export function Cart({ items, products, config, onQuantity, onClose, onComplete }: Props) {
+export function Cart({
+  items,
+  products,
+  config,
+  onQuantity,
+  onClose,
+  onComplete,
+  onStockConflict,
+  onRestore,
+}: Props) {
   const { t } = useI18n();
   const [step, setStep] = useState<'bag' | 'checkout'>('bag');
+  const [stockIssue, setStockIssue] = useState<{ item: CartItem; snapshot: Product[] }>();
   const productsById = new Map(products.map((product) => [product.id, product]));
   const lines = items.map<CartLine>((item) => {
     const product = productsById.get(item.productId);
-    return { ...item, product, available: canBuySize(product, item.size) };
+    return {
+      ...item,
+      product,
+      available: canBuySize(product, item.size),
+      short:
+        stockIssue?.item.productId === item.productId &&
+        stockIssue.item.size === item.size &&
+        stockIssue.item.quantity === item.quantity &&
+        (item.quantity > 1 || stockIssue.snapshot === products),
+    };
   });
   const soldOut = lines.some((line) => !line.available);
-  const ready = config !== null && !soldOut;
+  const ready = config !== null && !lines.some((line) => !line.available || line.short);
   const {
     receipt,
+    bagMatchesReceipt,
     pending,
     error,
     customer,
@@ -56,7 +79,12 @@ export function Cart({ items, products, config, onQuantity, onClose, onComplete 
     recoveryError,
     retryRecovery,
     abandonRecovery,
-  } = useCheckout(items, ready, onComplete, step === 'checkout');
+  } = useCheckout(items, ready, onComplete, step === 'checkout', (conflict, orderedItems) => {
+    setStockIssue(conflict ? { item: conflict, snapshot: products } : undefined);
+    setStep('bag');
+    if (!items.length) onRestore?.(orderedItems);
+    onStockConflict?.();
+  });
   const subtotal = lines.reduce((sum, item) => sum + (item.product?.price ?? 0) * item.quantity, 0);
   const hasPrices = lines.every((line) => line.product);
   const shipping =
@@ -69,7 +97,7 @@ export function Cart({ items, products, config, onQuantity, onClose, onComplete 
       }
       className="drawer cart-drawer"
       onClose={onClose}
-      dismissible={!pending}
+      dismissible={!pending && !paymentPending}
     >
       <CartHeader
         saved={receipt !== null}
@@ -89,7 +117,7 @@ export function Cart({ items, products, config, onQuantity, onClose, onComplete 
             onClose();
           }}
           onNewOrder={
-            items.length
+            items.length && !bagMatchesReceipt
               ? () => {
                   startNewOrder();
                   setStep('bag');
@@ -111,7 +139,15 @@ export function Cart({ items, products, config, onQuantity, onClose, onComplete 
           {step === 'bag' ? (
             <>
               <ShippingProgress subtotal={subtotal} config={hasPrices ? config : null} />
-              <CartLines lines={lines} onQuantity={onQuantity} />
+              <CartLines
+                lines={lines}
+                onQuantity={(id, size, quantity) => {
+                  if (stockIssue?.item.productId === id && stockIssue.item.size === size)
+                    setStockIssue(undefined);
+                  onQuantity(id, size, quantity);
+                  resetRequest();
+                }}
+              />
             </>
           ) : (
             <CheckoutForm
@@ -120,7 +156,6 @@ export function Cart({ items, products, config, onQuantity, onClose, onComplete 
               onChange={changeCustomer}
               onBack={() => {
                 setStep('bag');
-                resetRequest();
               }}
               selection={selection}
               onSelection={changeSelection}

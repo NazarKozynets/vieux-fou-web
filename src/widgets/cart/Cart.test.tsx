@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { Product } from '../../shared/api/types';
+import type { CartItem, Product } from '../../shared/api/types';
+import { setQuantity } from '../../features/cart/model/cart';
 import { Cart } from './Cart';
 
 const product: Product = {
@@ -322,6 +323,7 @@ it('resets branch on city or carrier change and blocks unresolved directory choi
 it('keeps saved order on payment creation failure, retries only payment and restores after reload', async () => {
   let orders = 0;
   let sessions = 0;
+  let finishRetry!: (result: Response) => void;
   const requests: string[] = [];
   const monoReceipt = { ...receipt, paymentMethod: 'monobank' };
   vi.stubGlobal('crypto', { randomUUID });
@@ -335,14 +337,18 @@ it('keeps saved order on payment creation failure, retries only payment and rest
       sessions += 1;
       requests.push(JSON.parse(String(options.body)).requestId);
       if (sessions === 1) throw new Error('Bank unavailable');
-      return Response.json({
-        provider: 'monobank',
-        status: 'pending',
-        checkout: { kind: 'redirect', url: 'https://pay.mbnk.biz/invoice' },
+      return new Promise<Response>((resolve) => {
+        finishRetry = resolve;
       });
     }
     if (url.endsWith('/payments/status'))
-      return Response.json({ provider: 'monobank', status: 'pending' });
+      return sessions === 1
+        ? Response.json({ message: 'Payment session has not been created' }, { status: 404 })
+        : Response.json({
+            provider: 'monobank',
+            status: 'pending',
+            checkout: { kind: 'redirect', url: 'https://pay.mbnk.biz/invoice' },
+          });
     return fixtures(url)!;
   });
   const completed = vi.fn();
@@ -350,9 +356,24 @@ it('keeps saved order on payment creation failure, retries only payment and rest
   await fillCheckout('monobank');
   fireEvent.submit(document.getElementById('checkout-form')!);
   await screen.findByRole('alert');
-  expect(completed).toHaveBeenCalledTimes(1);
+  expect(completed).not.toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: 'Почати нове замовлення' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'ПОВТОРИТИ ОПЛАТУ' }));
+  expect(screen.getByRole('button', { name: 'Закрити вікно' }).hasAttribute('disabled')).toBe(true);
+  expect(
+    screen.getByRole('button', { name: 'Повернутися до товарів' }).hasAttribute('disabled'),
+  ).toBe(true);
+  fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+  expect(screen.getByText('VF-TEST')).toBeTruthy();
+  finishRetry(
+    Response.json({
+      provider: 'monobank',
+      status: 'pending',
+      checkout: { kind: 'redirect', url: 'https://pay.mbnk.biz/invoice' },
+    }),
+  );
   const bank = await screen.findByRole('link', { name: 'ПЕРЕЙТИ ДО БАНКУ' });
+  expect(completed).toHaveBeenCalledTimes(1);
   expect(bank.getAttribute('href')).toBe('https://pay.mbnk.biz/invoice');
   expect(orders).toBe(1);
   expect(sessions).toBe(2);
@@ -368,6 +389,97 @@ it('keeps saved order on payment creation failure, retries only payment and rest
   expect(screen.queryByText('Оплату підтверджено банком')).toBeNull();
   expect(orders).toBe(1);
 });
+it.each(['cod', 'monobank'] as const)(
+  'preserves the checkout and lets the buyer reduce quantity after a %s stock conflict',
+  async (method) => {
+    const attempts: { requestId: string; items: CartItem[]; paymentMethod: string }[] = [];
+    const sessions: string[] = [];
+    const onStockConflict = vi.fn();
+    const unavailable = () =>
+      Response.json({ message: 'Недостатньо товару: tee, M', error: 'conflict' }, { status: 409 });
+    vi.stubGlobal('crypto', { randomUUID });
+    vi.stubGlobal('fetch', async (url: string, options: RequestInit) => {
+      if (url.endsWith('/orders')) {
+        const body = JSON.parse(String(options.body));
+        attempts.push(body);
+        if (method === 'cod' && attempts.length === 1) return unavailable();
+        const quantity = body.items[0].quantity;
+        return Response.json({
+          ...receipt,
+          id: body.requestId,
+          paymentMethod: method,
+          subtotal: 1800 * quantity,
+          total: 1800 * quantity + 150,
+          items: [{ ...receipt.items[0], quantity }],
+        });
+      }
+      if (url.endsWith('/payments/session') && method === 'monobank') {
+        sessions.push(JSON.parse(String(options.body)).requestId);
+        if (sessions.length === 1) return unavailable();
+        return Response.json({
+          provider: method,
+          status: 'pending',
+          checkout: { kind: 'redirect', url: 'https://pay.mbnk.biz/invoice' },
+        });
+      }
+      if (url.endsWith('/payments/status') && method === 'monobank')
+        return Response.json({ provider: method, status: 'pending' });
+      return fixtures(url)!;
+    });
+    const completed = vi.fn();
+    function Harness() {
+      const [items, setItems] = useState<CartItem[]>([
+        { productId: product.id, size: 'M', quantity: 2 },
+      ]);
+      return (
+        <Cart
+          {...props}
+          items={items}
+          onComplete={completed}
+          onStockConflict={onStockConflict}
+          onQuantity={(id, size, quantity) =>
+            setItems((items) => setQuantity(items, id, size, quantity))
+          }
+        />
+      );
+    }
+    render(<Harness />);
+    const paymentLabel = method === 'cod' ? 'Оплата при отриманні' : 'monobank';
+    await fillCheckout(paymentLabel);
+    fireEvent.submit(document.getElementById('checkout-form')!);
+    await screen.findByText('Такої кількості вже немає. Зменште кількість або видаліть позицію.');
+    expect(onStockConflict).toHaveBeenCalledOnce();
+    expect(completed).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem('vf-checkout-pending-v1')).toBeNull();
+    expect(sessionStorage.getItem('vf-checkout-session-v1')).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }).hasAttribute('disabled'),
+    ).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Зменшити кількість: Tee, Black / M' }));
+    fireEvent.click(screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }));
+    expect((screen.getByLabelText('Ім’я та прізвище') as HTMLInputElement).value).toBe(
+      'Test Customer',
+    );
+    expect((screen.getByLabelText('Електронна пошта') as HTMLInputElement).value).toBe(
+      'test@example.com',
+    );
+    expect((screen.getByRole('radio', { name: paymentLabel }) as HTMLInputElement).checked).toBe(
+      true,
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }).hasAttribute('disabled'),
+      ).toBe(false),
+    );
+    fireEvent.submit(document.getElementById('checkout-form')!);
+    await screen.findByText('VF-TEST');
+    expect(completed).toHaveBeenCalledOnce();
+    expect(attempts.map(({ items }) => items[0].quantity)).toEqual([2, 1]);
+    expect(attempts.map(({ paymentMethod }) => paymentMethod)).toEqual([method, method]);
+    expect(new Set(attempts.map(({ requestId }) => requestId)).size).toBe(2);
+    if (method === 'monobank') expect(sessions).toEqual(attempts.map(({ requestId }) => requestId));
+  },
+);
 it('shows unavailable carriers and banks honestly when configuration keys are absent', async () => {
   vi.stubGlobal('fetch', async (url: string) =>
     Response.json(

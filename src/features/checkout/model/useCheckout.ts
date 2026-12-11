@@ -6,8 +6,8 @@ import {
   emptySelection,
   paymentRequest,
   type CheckoutOrder,
+  type CheckoutReceipt,
   type Payment,
-  type PaymentMethod,
   type Selection,
 } from '../api/commerce';
 import {
@@ -23,8 +23,9 @@ import { useCommerceOptions } from './useCommerceOptions';
 export function useCheckout(
   items: CartItem[],
   ready: boolean,
-  onComplete: () => void,
+  onComplete: (receipt: CheckoutReceipt) => void,
   active = false,
+  onStockConflict?: (affected: CartItem | undefined, orderedItems: CartItem[]) => void,
 ) {
   const [saved] = useState(readCheckout);
   const [initialPending] = useState(() => (saved ? null : readPendingRequest()));
@@ -34,6 +35,9 @@ export function useCheckout(
   const [recoveryVersion, setRecoveryVersion] = useState(0);
   const unresolved = useRef(Boolean(initialPending));
   const [receipt, setReceipt] = useState(saved?.receipt ?? null);
+  const [awaitingReservation, setAwaitingReservation] = useState(
+    saved?.awaitingReservation === true,
+  );
   const [payment, setPayment] = useState<Payment | null>(null);
   const [pending, setPending] = useState(false);
   const [paymentPending, setPaymentPending] = useState(false);
@@ -56,6 +60,7 @@ export function useCheckout(
   const inFlight = useRef(false);
   const paymentFlight = useRef(false);
   const submittedOrder = useRef<CheckoutOrder | null>(null);
+  const completed = useRef<string | null>(null);
   const [customer, setCustomer] = useState<Customer>({
     name: '',
     email: '',
@@ -64,7 +69,10 @@ export function useCheckout(
     address: '',
   });
   function resetRequest() {
-    if (!receipt && !unresolved.current) requestId.current = '';
+    if (!receipt && !unresolved.current) {
+      requestId.current = '';
+      setError('');
+    }
   }
   function changeCustomer(key: keyof Customer, value: string) {
     if (inFlight.current || receipt || unresolved.current) return;
@@ -76,57 +84,92 @@ export function useCheckout(
     setSelection(value);
     resetRequest();
   }
-  async function startPayment(id: string, method: PaymentMethod) {
-    if (paymentFlight.current) return;
+  function completeMatchingBag(result: CheckoutReceipt) {
+    if (completed.current === result.id || !confirmsSelection(result, items)) return;
+    completed.current = result.id;
+    onComplete(result);
+  }
+  function saveReceipt(id: string, result: CheckoutReceipt, waitForStock: boolean) {
+    if (saveCheckout(id, result, waitForStock)) clearPendingRequest();
+    setAwaitingReservation(waitForStock);
+  }
+  function confirmReservation(result: CheckoutReceipt) {
+    if (!awaitingReservation) return;
+    saveReceipt(requestId.current, result, false);
+    completeMatchingBag(result);
+  }
+  function releasePendingRequest() {
+    clearPendingRequest();
+    unresolved.current = false;
+    requestId.current = '';
+    submittedOrder.current = null;
+  }
+  function handleStockConflict(caught: ApiError, orderedItems: CartItem[]) {
+    const conflict = orderedItems.find(
+      (item) =>
+        item.productId === caught.stockConflict?.productId &&
+        item.size === caught.stockConflict?.size,
+    );
+    onStockConflict?.(conflict, orderedItems);
+    setError('checkout.stockChanged');
+  }
+  async function startPayment(id: string, orderReceipt: CheckoutReceipt) {
+    if (paymentFlight.current || !orderReceipt.paymentMethod) return 'unknown';
     paymentFlight.current = true;
     setPaymentPending(true);
     setPaymentError('');
     try {
-      const result = await paymentRequest('session', id, method);
+      const result = await paymentRequest('session', id, orderReceipt.paymentMethod);
       setPayment({
         ...result,
         checkout: ['pending', 'failed'].includes(result.status) ? result.checkout : undefined,
       });
-    } catch {
+      return 'confirmed';
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.stockConflict) {
+        clearCheckout();
+        releasePendingRequest();
+        setReceipt(null);
+        setPayment(null);
+        setAwaitingReservation(false);
+        handleStockConflict(caught, orderReceipt.items);
+        return 'stock-conflict';
+      }
       setPaymentError('checkout.paymentError');
+      return 'unknown';
     } finally {
       paymentFlight.current = false;
       setPaymentPending(false);
     }
   }
   async function retryPayment() {
-    if (
-      receipt?.paymentMethod &&
-      (!payment || ['creating', 'pending', 'failed'].includes(payment.status))
-    ) {
-      await startPayment(requestId.current, receipt.paymentMethod);
+    if (receipt?.paymentMethod && (!payment || ['creating', 'pending'].includes(payment.status))) {
+      if ((await startPayment(requestId.current, receipt)) === 'confirmed')
+        confirmReservation(receipt);
       setPollVersion((version) => version + 1);
     }
   }
+  const acceptStatus = useEffectEvent((result: Payment, orderReceipt: CheckoutReceipt) => {
+    setPayment({
+      ...result,
+      checkout: ['pending', 'failed'].includes(result.status) ? result.checkout : undefined,
+    });
+    if (result.checkout || !['pending', 'creating'].includes(result.status)) setPaymentError('');
+    confirmReservation(orderReceipt);
+  });
   useEffect(() => {
     if (!receipt?.paymentMethod || pending || paymentPending) return;
+    const orderReceipt = receipt;
+    const method = receipt.paymentMethod;
     const controller = new AbortController();
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let attempts = 0;
     async function poll() {
       try {
-        const result = await paymentRequest(
-          'status',
-          requestId.current,
-          receipt!.paymentMethod!,
-          controller.signal,
-        );
-        if (cancelled) return;
-        setPayment((current) => ({
-          ...result,
-          checkout: ['pending', 'failed'].includes(result.status)
-            ? (result.checkout ??
-              (current && ['pending', 'failed'].includes(current.status)
-                ? current.checkout
-                : undefined))
-            : undefined,
-        }));
+        const result = await paymentRequest('status', requestId.current, method, controller.signal);
+        if (cancelled || paymentFlight.current) return;
+        acceptStatus(result, orderReceipt);
         if (['creating', 'pending'].includes(result.status) && ++attempts < 8)
           timer = setTimeout(() => void poll(), 3000);
       } catch {
@@ -148,13 +191,13 @@ export function useCheckout(
       setRecoveryError('checkout.recoveryError');
       return;
     }
-    if (saveCheckout(requestId.current, result)) clearPendingRequest();
+    saveReceipt(requestId.current, result, result.paymentMethod !== 'cod');
     unresolved.current = false;
     setReceipt(result);
     setRecoveryId(null);
     setRecoveryPending(false);
     setRecoveryError('');
-    if (confirmsSelection(result, items)) onComplete();
+    if (result.paymentMethod === 'cod') completeMatchingBag(result);
   });
   useEffect(() => {
     if (!recoveryId) return;
@@ -210,17 +253,30 @@ export function useCheckout(
       };
       submittedOrder.current = order;
       const result = await createOrder(order);
-      if (saveCheckout(requestId.current, result)) clearPendingRequest();
-      unresolved.current = false;
-      setReceipt(result);
-      onComplete();
-      await startPayment(requestId.current, selection.paymentMethod);
+      const id = requestId.current;
+      const atDoor = result.paymentMethod === 'cod';
+      const outcome = atDoor ? 'confirmed' : await startPayment(id, result);
+      if (outcome !== 'stock-conflict') {
+        saveReceipt(id, result, outcome === 'unknown');
+        unresolved.current = false;
+        setReceipt(result);
+        if (outcome === 'confirmed') completeMatchingBag(result);
+        if (atDoor) {
+          await startPayment(id, result);
+        }
+      }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Не удалось сохранить заказ.');
-      if (caught instanceof ApiError && caught.status === 400) {
-        clearPendingRequest();
-        unresolved.current = false;
-        resetRequest();
+      if (
+        caught instanceof ApiError &&
+        (caught.stockConflict ||
+          caught.message === 'Этот размер недоступен' ||
+          caught.message === 'Вещь не найдена')
+      ) {
+        releasePendingRequest();
+        handleStockConflict(caught, items);
+      } else if (caught instanceof ApiError && caught.status === 400) {
+        releasePendingRequest();
       } else {
         setRecoveryPending(true);
         setRecoveryError('');
@@ -257,6 +313,7 @@ export function useCheckout(
       requestId.current = '';
       submittedOrder.current = null;
       setReceipt(null);
+      setAwaitingReservation(false);
       setPayment(null);
       setPaymentError('');
       setError('');
@@ -266,6 +323,7 @@ export function useCheckout(
       if (receipt?.paymentMethod === 'cod' || payment?.status === 'paid') clearCheckout();
     },
     receipt,
+    bagMatchesReceipt: awaitingReservation && receipt !== null && confirmsSelection(receipt, items),
     payment,
     paymentPending,
     paymentError,

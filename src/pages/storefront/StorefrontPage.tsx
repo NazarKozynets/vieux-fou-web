@@ -17,6 +17,7 @@ import {
   type StorefrontView,
 } from '../../shared/lib/storefront-view';
 import { readCheckout } from '../../features/checkout/model/session';
+import { confirmsSelection } from '../../features/checkout/api/orders';
 import { rememberOrder } from '../../entities/order/model/order-history';
 import { Newsletter } from '../../features/newsletter/ui/Newsletter';
 import { useMotionPreference } from '../../widgets/brand-motion/useMotionPreference';
@@ -27,20 +28,39 @@ import { useCatalog } from './useCatalog';
 export function StorefrontPage() {
   const { t } = useI18n();
   const { enabled: motionEnabled, setEnabled: setMotionEnabled } = useMotionPreference();
-  const { products, config, loading, error: loadError, retryLoad } = useCatalog();
+  const [selection, setSelection] = useState<{ productId: string; model: string } | null>(null);
+  const {
+    products,
+    config,
+    loading,
+    error: loadError,
+    retryLoad,
+    refreshCatalog,
+  } = useCatalog((snapshot) => {
+    setSelection((current) => {
+      if (!current) return null;
+      const product =
+        snapshot.find(({ id }) => id === current.productId) ??
+        snapshot.find((product) => modelKey(product) === current.model);
+      if (!product) return null;
+      const model = modelKey(product);
+      return product.id === current.productId && model === current.model
+        ? current
+        : { productId: product.id, model };
+    });
+  });
   const [category, setCategory] = useState<'all' | Category>('all');
   const [query, setQuery] = useState('');
   const { favorites, toggleFavorite } = useFavorites();
   const [view, setView] = useState<StorefrontView>(readStorefrontView);
   const { cart, setCart } = useCart();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(
     () => new URLSearchParams(window.location.search).get('payment') === 'return',
   );
   const [info, setInfo] = useState<Info>(null);
   const [toast, setToast] = useState<{ name: string; size: Size } | null>(null);
   const models = groupByModel(products);
-  const selected = products.find((product) => product.id === selectedId);
+  const selected = products.find((product) => product.id === selection?.productId);
   const favoriteIds = new Set(favorites);
   const favoriteCount = [...models.values()].filter((colors) =>
     colors.some(({ id }) => favoriteIds.has(id)),
@@ -83,9 +103,12 @@ export function StorefrontPage() {
     setToast({ name: product.name, size });
   }
   function openCart() {
-    setSelectedId(null);
+    setSelection(null);
     setCartOpen(true);
     setToast(null);
+  }
+  function chooseColor(product: Product) {
+    setSelection({ productId: product.id, model: modelKey(product) });
   }
 
   return (
@@ -128,7 +151,7 @@ export function StorefrontPage() {
                 product.id,
                 models.get(modelKey(product))?.map(({ id }) => id),
               ),
-            onSelect: (product) => setSelectedId(product.id),
+            onSelect: chooseColor,
           }}
         />
         <Newsletter onPrivacy={() => setInfo('privacy')} />
@@ -147,11 +170,12 @@ export function StorefrontPage() {
       ) : null}
       {selected ? (
         <ProductDetail
-          key={selected.id}
+          key={modelKey(selected)}
           product={selected}
           colors={models.get(modelKey(selected))}
           config={config}
-          onClose={() => setSelectedId(null)}
+          onClose={() => setSelection(null)}
+          onColorChange={chooseColor}
           onAdd={(size, product) => addProduct(product, size)}
           onCart={openCart}
         />
@@ -161,8 +185,18 @@ export function StorefrontPage() {
           items={cart}
           config={config}
           products={products}
+          onStockConflict={refreshCatalog}
+          onRestore={(restored) =>
+            setCart((current) =>
+              current.length
+                ? current
+                : restored.map(({ productId, size, quantity }) => ({ productId, size, quantity })),
+            )
+          }
           onClose={() => setCartOpen(false)}
-          onComplete={() => setCart([])}
+          onComplete={(receipt) =>
+            setCart((items) => (confirmsSelection(receipt, items) ? [] : items))
+          }
           onQuantity={(id, size, quantity) =>
             setCart((items) => setQuantity(items, id, size, quantity))
           }

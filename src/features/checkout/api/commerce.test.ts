@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { loadOptions, loadPlaces, validatePayment } from './commerce';
+import { loadOptions, loadPlaces, paymentRequest, validatePayment } from './commerce';
 
 afterEach(() => vi.unstubAllGlobals());
 it.each([
@@ -47,6 +47,27 @@ it('validates bank form shape, exact bank hosts and COD due semantics', () => {
   expect(validatePayment({ provider: 'cod', status: 'paid' })).toBe(false);
   expect(validatePayment({ provider: 'cod', status: 'cod_due' })).toBe(true);
   expect(validatePayment({ provider: 'monobank', status: 'unknown' })).toBe(false);
+  expect(validatePayment({ provider: 'monobank', status: ['pending'] })).toBe(false);
+});
+it('keeps the bank status and only accepts a timestamp with a time zone as the deadline', async () => {
+  const deadline = '2026-01-16T12:00:00.000Z';
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValueOnce(
+      Response.json({ provider: 'monobank', status: 'pending', expiresAt: deadline }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({ provider: 'monobank', status: 'paid', expiresAt: '2026-01-16T12:00:00' }),
+    );
+  vi.stubGlobal('fetch', fetchMock);
+  expect(await paymentRequest('status', 'test', 'monobank')).toMatchObject({
+    status: 'pending',
+    expiresAt: deadline,
+  });
+  expect(await paymentRequest('status', 'test', 'monobank')).toMatchObject({
+    status: 'paid',
+    expiresAt: undefined,
+  });
 });
 it('rejects malformed directories rather than inventing places', async () => {
   vi.stubGlobal('fetch', async () =>

@@ -627,9 +627,15 @@ export const messages: Record<string, readonly [uk: string, en: string]> = {
   'checkout.status.failed': ['Оплата не вдалася', 'Payment failed'],
   'checkout.status.expired': ['Строк оплати минув', 'Payment session expired'],
   'checkout.status.reversed': ['Платіж повернено', 'Payment reversed'],
-  'checkout.status.reconciliation_required': [
-    'Оплата потребує перевірки магазином',
-    'Payment requires review by the store',
+  'checkout.status.reconciliation_required': ['Перевіряємо оплату', 'Checking payment'],
+  'checkout.checkingHelp': [
+    'Оновіть стан, щоб отримати підтвердження від банку.',
+    'Refresh the status for confirmation from the bank.',
+  ],
+  'checkout.timeRemaining': ['Час до завершення оплати — {0}', 'Time left to pay — {0}'],
+  'checkout.stockChanged': [
+    'Наявність змінилася. Перевірте позначену позицію та оберіть кількість у кошику.',
+    'Availability changed. Review the affected item and choose the quantity in your bag.',
   ],
   'checkout.status.cod_due': ['До сплати при отриманні', 'Payment due on receipt'],
   'checkout.newOrder': ['Почати нове замовлення', 'Start a new order'],

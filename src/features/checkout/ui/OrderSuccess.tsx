@@ -1,7 +1,8 @@
+import { useEffect, useEffectEvent, useSyncExternalStore } from 'react';
 import { BrandIcon } from '../../../shared/ui/BrandIcon';
 import { useI18n } from '../../../shared/i18n/useI18n';
 import { money } from '../../../shared/lib/money';
-import type { CheckoutReceipt, Payment } from '../api/commerce';
+import { paymentDeadline, type CheckoutReceipt, type Payment } from '../api/commerce';
 import './checkout.css';
 interface Props {
   receipt: CheckoutReceipt;
@@ -60,7 +61,7 @@ export function OrderSuccess({
           {t('checkout.newOrder')}
         </button>
       ) : null}
-      <button className="button dark full" onClick={onClose}>
+      <button className="button dark full" disabled={paymentPending} onClick={onClose}>
         {t('Вернуться к товарам')} <BrandIcon name="arrow-right" size={18} />
       </button>
     </div>
@@ -70,9 +71,21 @@ export function OrderSuccess({
 type PaymentDetailsProps = Omit<Props, 'onClose' | 'onNewOrder'>;
 function canRetryPayment(payment: Payment | null, hasError: boolean) {
   if (!payment) return true;
-  if (!['creating', 'pending', 'failed'].includes(payment.status)) return false;
+  if (!['creating', 'pending'].includes(payment.status)) return false;
   if (payment.checkout) return false;
   return hasError || payment.status !== 'creating';
+}
+function subscribeClock(tick: () => void) {
+  const interval = setInterval(tick, 1000);
+  return () => clearInterval(interval);
+}
+function withoutClock() {
+  return () => {};
+}
+function formatTime(seconds: number): string {
+  const parts = [Math.floor(seconds / 60) % 60, seconds % 60];
+  if (seconds >= 3600) parts.unshift(Math.floor(seconds / 3600));
+  return parts.map((part) => String(part).padStart(2, '0')).join(':');
 }
 function PaymentDetails({
   receipt,
@@ -83,16 +96,40 @@ function PaymentDetails({
   onRefreshPayment,
 }: PaymentDetailsProps) {
   const { t } = useI18n();
-  const checkout =
-    payment && ['pending', 'failed'].includes(payment.status) ? payment.checkout : undefined;
+  const canPay = payment?.status === 'pending' || payment?.status === 'failed';
+  const deadline = canPay ? paymentDeadline(payment.expiresAt) : null;
+  const remaining = useSyncExternalStore(deadline === null ? withoutClock : subscribeClock, () =>
+    deadline === null ? null : Math.max(0, Math.ceil((deadline - Date.now()) / 1000)),
+  );
+  const deadlinePassed = remaining === 0;
+  const checking =
+    payment?.status === 'reconciliation_required' ||
+    (deadlinePassed && payment?.status === 'pending');
+  const refreshAtDeadline = useEffectEvent(onRefreshPayment);
+  useEffect(() => {
+    if (deadlinePassed && payment?.status === 'pending') refreshAtDeadline();
+  }, [deadline, deadlinePassed, payment?.status]);
+  const checkout = canPay && !deadlinePassed ? payment.checkout : undefined;
   return (
-    <div className="checkout-payment" aria-live="polite">
-      <p className="checkout-payment-status">
-        {t(payment ? `checkout.status.${payment.status}` : 'checkout.statusUnknown')}
+    <div className="checkout-payment">
+      <p className="checkout-payment-status" role="status">
+        {t(
+          checking
+            ? 'checkout.status.reconciliation_required'
+            : payment
+              ? `checkout.status.${payment.status}`
+              : 'checkout.statusUnknown',
+        )}
       </p>
       <p className="checkout-help">
         {t(receipt.paymentMethod === 'cod' ? 'checkout.codHelp' : 'checkout.savedHelp')}
       </p>
+      {payment?.status === 'pending' && remaining !== null && remaining > 0 ? (
+        <p className="checkout-help" role="timer">
+          {t('checkout.timeRemaining', { 0: formatTime(remaining) })}
+        </p>
+      ) : null}
+      {checking ? <p className="checkout-help">{t('checkout.checkingHelp')}</p> : null}
       {paymentError ? (
         <p className="form-error" role="alert">
           {t(paymentError)}
@@ -102,7 +139,7 @@ function PaymentDetails({
         <p className="checkout-help">{t('checkout.expiredHelp')}</p>
       ) : null}
       <BankHandoff checkout={checkout} />
-      {canRetryPayment(payment, Boolean(paymentError)) ? (
+      {!deadlinePassed && canRetryPayment(payment, Boolean(paymentError)) ? (
         <button className="button dark full" disabled={paymentPending} onClick={onRetryPayment}>
           {t(paymentPending ? 'checkout.paymentStarting' : 'checkout.retryPayment')}
         </button>

@@ -1,15 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Product, StoreConfig } from '../../shared/api/types';
 import { loadProducts, loadStorefront } from '../../features/catalog/api/catalog';
 import { subscribeToCatalog } from '../../features/catalog/api/catalog-realtime';
 
-export function useCatalog() {
+export function useCatalog(onSnapshot: (products: Product[]) => void) {
   const [products, setProducts] = useState<Product[]>([]);
   const [config, setConfig] = useState<StoreConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const refresh = useRef<(() => void) | null>(null);
+  const acceptSnapshot = useEffectEvent((snapshot: Product[]) => {
+    setProducts(snapshot);
+    onSnapshot(snapshot);
+  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -33,7 +37,7 @@ export function useCatalog() {
         dirty = false;
         try {
           const snapshot = await loadProducts(signal);
-          if (!signal.aborted) setProducts(snapshot);
+          if (!signal.aborted) acceptSnapshot(snapshot);
           failed = false;
         } catch {
           failed = true;
@@ -52,7 +56,7 @@ export function useCatalog() {
     void loadStorefront(signal)
       .then(({ products: snapshot, config: settings }) => {
         if (signal.aborted) return;
-        setProducts(snapshot);
+        acceptSnapshot(snapshot);
         setConfig(settings);
         refresh.current = () => void refreshProducts();
         unsubscribe = subscribeToCatalog(refresh.current);

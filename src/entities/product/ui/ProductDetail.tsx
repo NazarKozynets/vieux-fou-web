@@ -8,12 +8,13 @@ import { Modal } from '../../../shared/ui/Modal';
 import { canBuySize } from '../model/variants';
 
 export function ProductDetail({
-  product: initialColor,
-  colors = [initialColor],
+  product,
+  colors = [product],
   config,
   onClose,
   onAdd,
   onCart,
+  onColorChange,
 }: {
   product: Product;
   colors?: Product[];
@@ -21,15 +22,22 @@ export function ProductDetail({
   onClose: () => void;
   onAdd: (size: Size, product: Product) => void;
   onCart: () => void;
+  onColorChange?: (product: Product) => void;
 }) {
   const { t, locale } = useI18n();
-  const [colorId, setColorId] = useState(initialColor.id);
-  const product = colors.find((color) => color.id === colorId) ?? initialColor;
+  const [previousColor, setPreviousColor] = useState(product.id);
   const [size, setSize] = useState<Size | null>(null);
   const [error, setError] = useState(false);
   const [guide, setGuide] = useState(false);
   const [added, setAdded] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
+  if (product.id !== previousColor) {
+    setPreviousColor(product.id);
+    setImageIndex(0);
+    setSize(null);
+    setError(false);
+    setAdded(false);
+  }
   const images = product.images?.length ? product.images : [product.image];
   const view = imageIndex < images.length ? imageIndex : 0;
   const viewLabel = view === 0 ? t('вид спереди') : t('вид сзади');
@@ -38,7 +46,7 @@ export function ProductDetail({
     ? canBuySize(product, size)
     : product.sizes.some((value) => canBuySize(product, value));
   const measureFormat = new Intl.NumberFormat(locale === 'uk' ? 'uk-UA' : 'en-GB');
-  const measurements = initialColor.measurements ?? product.measurements ?? [];
+  const measurements = product.measurements ?? [];
 
   return (
     <Modal title={title} onClose={onClose} className="product-modal">
@@ -72,21 +80,14 @@ export function ProductDetail({
         <h2>{title}</h2>
         <p className="detail-price">{money(product.price)}</p>
         <p className="detail-description">{t(product.description)}</p>
-        {colors.length > 1 ? (
+        {colors.length > 1 && onColorChange ? (
           <div className="detail-color color-options" role="group" aria-label={t('catalog.colors')}>
             {colors.map((color) => (
               <button
                 key={color.id}
                 type="button"
                 aria-pressed={color.id === product.id}
-                onClick={() => {
-                  if (color.id === product.id) return;
-                  setColorId(color.id);
-                  setImageIndex(0);
-                  setSize(null);
-                  setError(false);
-                  setAdded(false);
-                }}
+                onClick={() => onColorChange(color)}
               >
                 <span
                   className="color-swatch"

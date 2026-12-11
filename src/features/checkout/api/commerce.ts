@@ -48,6 +48,7 @@ export type PaymentStatus =
 export interface Payment {
   provider: PaymentMethod;
   status: PaymentStatus;
+  expiresAt?: string;
   checkout?: {
     kind: 'redirect' | 'form';
     url: string;
@@ -167,10 +168,23 @@ export async function loadPlaces<T extends City | Branch>(
     return invalid();
   return { items: value.items as T[], hasMore: value.hasMore };
 }
-export function validatePayment(value: unknown): value is Payment {
+export function paymentDeadline(expiresAt: unknown): number | null {
+  if (
+    typeof expiresAt !== 'string' ||
+    !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(expiresAt)
+  )
+    return null;
+  const deadline = Date.parse(expiresAt);
+  return Number.isFinite(deadline) ? deadline : null;
+}
+
+export function validatePayment(
+  value: unknown,
+): value is Omit<Payment, 'expiresAt'> & { expiresAt?: unknown } {
   if (
     !record(value) ||
     !isMethod(value.provider) ||
+    typeof value.status !== 'string' ||
     ![
       'creating',
       'pending',
@@ -180,7 +194,7 @@ export function validatePayment(value: unknown): value is Payment {
       'reversed',
       'reconciliation_required',
       'cod_due',
-    ].includes(String(value.status))
+    ].includes(value.status)
   )
     return false;
   if ((value.provider === 'cod') !== (value.status === 'cod_due')) return false;
@@ -221,5 +235,9 @@ export async function paymentRequest(
     signal,
   });
   if (!validatePayment(value) || value.provider !== method) return invalid();
-  return value;
+  const { expiresAt, ...payment } = value;
+  return {
+    ...payment,
+    expiresAt: paymentDeadline(expiresAt) !== null ? (expiresAt as string) : undefined,
+  };
 }
