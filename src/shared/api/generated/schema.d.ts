@@ -243,6 +243,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        SizeMeasurementResponseDto: {
+            /** @enum {string} */
+            size: "XS" | "S" | "M" | "L" | "XL";
+            widthCm: number;
+            lengthCm: number;
+        };
+        SizeAvailabilityResponseDto: {
+            /** @enum {string} */
+            size: "XS" | "S" | "M" | "L" | "XL";
+            /** @description The size has configured stock and at least one available unit */
+            available: boolean;
+        };
         ProductResponseDto: {
             id: string;
             slug: string;
@@ -259,6 +271,10 @@ export interface components {
             fit: string;
             sizes: ("XS" | "S" | "M" | "L" | "XL")[];
             tag?: string;
+            modelId?: string;
+            modelName?: string;
+            measurements?: components["schemas"]["SizeMeasurementResponseDto"][];
+            availability?: components["schemas"]["SizeAvailabilityResponseDto"][];
         };
         HttpErrorResponseDto: {
             statusCode: number;
@@ -434,6 +450,11 @@ export interface components {
             /** @enum {string} */
             provider: "monobank" | "liqpay" | "cod";
             checkout?: components["schemas"]["CheckoutDto"];
+            /**
+             * Format: date-time
+             * @description Payment deadline confirmed by the provider.
+             */
+            expiresAt?: string;
         };
         PaymentWebhookAckDto: {
             /** @enum {boolean} */
