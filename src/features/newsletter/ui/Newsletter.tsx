@@ -3,6 +3,7 @@ import { useI18n } from '../../../shared/i18n/useI18n';
 import { useState, type FormEvent } from 'react';
 
 import { subscribeNewsletter } from '../api/newsletter';
+import './newsletter.css';
 
 export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
   const { t } = useI18n();
@@ -10,7 +11,7 @@ export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
   const [error, setError] = useState('');
   async function subscribe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (state === 'pending') return;
+    if (state === 'pending' || !event.currentTarget.reportValidity()) return;
     const email = String(new FormData(event.currentTarget).get('email') ?? '');
     setState('pending');
     setError('');
@@ -24,9 +25,11 @@ export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
   }
   return (
     <section className="newsletter" aria-labelledby="newsletter-title">
-      <div>
+      <div className="newsletter-copy">
         <h2 id="newsletter-title">{t('Подписка на обновления')}</h2>
-        <p>{t('Оставьте email для новостей о товарах. Отправка писем пока не подключена.')}</p>
+        <p id="newsletter-description">
+          {t('Оставьте email для новостей о товарах. Отправка писем пока не подключена.')}
+        </p>
       </div>
       <div className="newsletter-right">
         {state === 'done' ? (
@@ -38,7 +41,7 @@ export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
             </div>
           </div>
         ) : (
-          <form onSubmit={subscribe}>
+          <form onSubmit={subscribe} aria-busy={state === 'pending'}>
             <label className="sr-only" htmlFor="newsletter-email">
               {t('Ваш email')}
             </label>
@@ -49,32 +52,38 @@ export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
                 type="email"
                 placeholder={t('Ваш email')}
                 autoComplete="email"
+                aria-describedby={
+                  error ? 'newsletter-description newsletter-error' : 'newsletter-description'
+                }
                 maxLength={254}
                 disabled={state === 'pending'}
                 required
               />
-              <button type="submit" aria-label={t('Подписаться')} disabled={state === 'pending'}>
-                {state === 'pending' ? t('Сохраняем…') : t('Подписаться')}
+              <button type="submit" disabled={state === 'pending'}>
+                <span>{state === 'pending' ? t('Сохраняем…') : t('Подписаться')}</span>
+                <BrandIcon name="arrow-right" size={20} />
               </button>
             </div>
-            <div className="consent">
-              <input
-                id="newsletter-consent"
-                type="checkbox"
-                disabled={state === 'pending'}
-                required
-              />
-              <span>
-                <label htmlFor="newsletter-consent">
-                  {t('Согласен на сохранение email в списке Vieux Fou.')}
-                </label>{' '}
-                <button type="button" onClick={onPrivacy}>
-                  {t('Подробнее')}
-                </button>
-              </span>
+            <div className="newsletter-consent">
+              <label className="newsletter-consent-label">
+                <span className="newsletter-checkbox">
+                  <input
+                    id="newsletter-consent"
+                    name="consent"
+                    type="checkbox"
+                    disabled={state === 'pending'}
+                    required
+                  />
+                  <BrandIcon name="check" size={14} />
+                </span>
+                <span>{t('Согласен на сохранение email в списке Vieux Fou.')}</span>
+              </label>
+              <button type="button" onClick={onPrivacy}>
+                {t('Подробнее')}
+              </button>
             </div>
             {error ? (
-              <p className="form-error" role="alert">
+              <p id="newsletter-error" className="form-error" role="alert">
                 {t(error)}
               </p>
             ) : null}

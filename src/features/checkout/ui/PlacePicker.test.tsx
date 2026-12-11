@@ -40,12 +40,20 @@ it('debounces search, cancels the old request and ignores a late stale result', 
   requests[1]!.resolve(
     Response.json({ items: [{ id: 'new', name: 'Львів', region: 'Львівська' }], hasMore: false }),
   );
-  await screen.findByRole('option', { name: 'Львів · Львівська' });
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: /Виберіть зі списку Місто/ }).hasAttribute('disabled'),
+    ).toBe(false),
+  );
+  fireEvent.click(screen.getByRole('button', { name: /Виберіть зі списку Місто/ }));
+  await screen.findByRole('menuitemradio', { name: 'Львів · Львівська' });
   requests[0]!.resolve(
     Response.json({ items: [{ id: 'stale', name: 'Київ', region: 'Київська' }], hasMore: false }),
   );
-  await waitFor(() => expect(screen.queryByRole('option', { name: 'Київ · Київська' })).toBeNull());
-  expect(screen.getByRole('option', { name: 'Львів · Львівська' })).toBeTruthy();
+  await waitFor(() =>
+    expect(screen.queryByRole('menuitemradio', { name: 'Київ · Київська' })).toBeNull(),
+  );
+  expect(screen.getByRole('menuitemradio', { name: 'Львів · Львівська' })).toBeTruthy();
 });
 it('shows localized failure and retries without inserting sample branches', async () => {
   let calls = 0;
@@ -67,7 +75,7 @@ it('shows localized failure and retries without inserting sample branches', asyn
   await screen.findByText(
     'Довідник перевізника недоступний. Повторіть пошук або спробуйте пізніше.',
   );
-  expect(screen.getAllByRole('option')).toHaveLength(1);
+  expect(screen.queryByRole('menuitemradio')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Спробувати ще раз' }));
   await screen.findByText('Нічого не знайдено. Уточніть пошук.');
   expect(calls).toBe(2);

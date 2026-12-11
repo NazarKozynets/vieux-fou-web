@@ -18,7 +18,7 @@ it('supports keyboard selection, focus restoration and outside dismissal', async
       <button>Outside</button>
     </>,
   );
-  const trigger = screen.getByRole('button', { name: 'Мова сайту' });
+  const trigger = screen.getByRole('button', { name: /^Мова сайту(?: |$)/ });
   trigger.focus();
   await user.keyboard('{ArrowDown}');
   expect(screen.getByRole('menuitemradio', { name: 'UK' })).toBe(document.activeElement);

@@ -1,5 +1,7 @@
 # Walking rollback v7 — 2026-11-02
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 > Walking remains approved. Wall/throw gestures are updated in [v8](mascot-motion-v8.md).
 
 The v6 torso/leg composite was rejected by the user: the fixed torso disconnected from the moving hips and interpolated legs flickered/ghosted. The pixel-identical face check did not validate anatomical continuity. Do not use that approach again.

@@ -1,5 +1,7 @@
 # Connected batch tool — 2026-11-02
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](../../README.md); verify behavior against source. Original dated content follows.
+
 Cleanup update: the owner requested removal of temporary runs and duplicates.
 The smoke data directory and public batch-smoke demo namespace below were deleted.
 Screenshots record the earlier verification; the regular three-profile pilot remains.

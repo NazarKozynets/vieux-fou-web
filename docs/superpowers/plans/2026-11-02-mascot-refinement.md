@@ -1,5 +1,7 @@
 # Vieux Fou motion refinement plan — 2026-11-02
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](../../README.md); verify behavior against source. Original dated content follows.
+
 User correction: sweater in EVERY cycle, more genuine in-between frames for looking/gestures, slower walking.
 
 - [x] Test deterministic schedule: sweater every cycle, 24 consecutive frames per action sheet, measured speed on360/390/768/1280/1920.

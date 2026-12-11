@@ -1,5 +1,7 @@
 # Wall contact and throw in-betweens — v8
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 > The wall action remains current. The shh-to-sweater transition is extended in [v9](mascot-motion-v9.md); use v9 for current sweater counts/timing.
 
 User-approved v7 walking, route speed and480ms sweater flight are preserved. Only wall and sweater gesture atlases/timings are updated.

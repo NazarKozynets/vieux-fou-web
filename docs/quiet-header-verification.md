@@ -1,5 +1,7 @@
 # Quiet header / gothic icons — 2026-11-01
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 Implemented the approved [plan](superpowers/plans/2026-11-01-quiet-header-gothic-icons.md) in the current feature checkout, preserving earlier uncommitted work. No server, public contract, cart format or mascot animation changes were required.
 
 ## Result

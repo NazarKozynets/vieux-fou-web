@@ -1,0 +1,206 @@
+/* A quiet sign-up line, using the existing mist palette and Manrope UI face. */
+.store-site .newsletter {
+  border-top: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 64px;
+  padding-block: 32px;
+  background: transparent;
+  font-family: var(--sans);
+}
+
+.store-site .newsletter .newsletter-copy {
+  max-width: 400px;
+}
+
+.store-site .newsletter h2 {
+  margin: 0 0 10px;
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.store-site .newsletter p {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.store-site .newsletter-right {
+  min-width: 0;
+}
+
+.store-site .newsletter-input {
+  gap: 12px;
+  align-items: stretch;
+  border-bottom: 1px solid var(--muted);
+}
+
+.store-site .newsletter-input:focus-within {
+  border-bottom-color: var(--ink);
+}
+
+.store-site .newsletter-input input {
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.store-site .newsletter-input button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 0 8px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.store-site .newsletter-input button:hover {
+  background: transparent;
+  color: var(--wine);
+}
+
+.store-site .newsletter-input button:disabled,
+.store-site .newsletter-input input:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.store-site .newsletter-consent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.store-site .newsletter-consent-label {
+  display: inline-flex;
+  flex: 1 1 280px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.store-site .newsletter-checkbox {
+  position: relative;
+  display: grid;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+}
+
+.store-site .newsletter-checkbox input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.store-site .newsletter-consent-label:hover .newsletter-checkbox input:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.store-site .newsletter-checkbox .brand-icon {
+  position: relative;
+  visibility: hidden;
+  pointer-events: none;
+  color: var(--page);
+}
+
+.store-site .newsletter-checkbox input:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.store-site .newsletter-checkbox input:checked + .brand-icon {
+  visibility: visible;
+}
+
+.store-site .newsletter-checkbox input:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.store-site .newsletter-consent > button {
+  min-height: 44px;
+  padding: 8px 0;
+  color: var(--muted);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.store-site .newsletter-consent > button:hover {
+  color: var(--ink);
+}
+
+.store-site .newsletter :is(input, button):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.store-site .newsletter .form-error {
+  margin-top: 8px;
+  color: #f5b5a8;
+}
+
+.store-site .newsletter-done {
+  min-height: 96px;
+  color: var(--ink);
+}
+
+@media (max-width: 767px) {
+  .store-site .newsletter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 28px;
+  }
+
+  .store-site .newsletter-consent-label {
+    flex-basis: 100%;
+  }
+
+  .store-site .newsletter-consent > button {
+    margin-left: 28px;
+  }
+}
+
+@media (forced-colors: active) {
+  .store-site .newsletter-checkbox input {
+    appearance: auto;
+  }
+
+  .store-site .newsletter-consent-label:hover .newsletter-checkbox input:not(:disabled) {
+    border-color: var(--ink);
+  }
+
+  .store-site .newsletter-checkbox .brand-icon {
+    display: none;
+  }
+}

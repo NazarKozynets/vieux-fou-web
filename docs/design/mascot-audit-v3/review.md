@@ -1,5 +1,7 @@
 # Покадровая проверка v3
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](../../README.md); verify behavior against source. Original dated content follows.
+
 Проверены все30слотов новых действий и10исходных кадров ходьбы. Листы с номерами: look-contact.jpg, edge-contact.jpg, sweater-contact.jpg. Размеры силуэтов: geometry.json.
 
 Отбракованы: исходный look4 — чрезмерный поворот/удлинение шеи; исходный edge0 — пальцы у границы исходника обрезаны. Вместо них удерживается соседняя принятая поза. V1/v2 больше не участвуют в сцене.

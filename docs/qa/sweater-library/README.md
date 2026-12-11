@@ -1,5 +1,7 @@
 # Sweater pilot review — 2026-11-02
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](../../README.md); verify behavior against source. Original dated content follows.
+
 - `desktop.jpg`: Ukrainian matching form, 178/98/83 input, real slimmer sweater.
 - `camera-preserved.jpg`: back/rotated/zoomed camera survives switching fuller → slimmer; no preset incorrectly highlighted.
 - `mobile.jpg`: 390 × 844 viewport emulation, full page; 184/102/87 selects the closest 178/102/87 figure and displays the outside-library notice.

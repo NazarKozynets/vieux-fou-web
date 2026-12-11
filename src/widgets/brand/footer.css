@@ -1,0 +1,75 @@
+.store-site .store-footer {
+  border-top: 0;
+}
+/* Footer identity uses the original outlined assets at their own display size. */
+.store-footer .footer-main {
+  flex-wrap: wrap;
+  gap: 20px 48px;
+  padding-block: 28px;
+}
+
+.store-footer .footer-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink);
+  white-space: normal;
+}
+
+.store-footer .footer-brand .brand-monogram {
+  width: 32px;
+  color: var(--ink);
+}
+
+.store-footer .footer-copyright {
+  flex: none;
+  font-family: var(--display);
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.store-footer .footer-wordmark {
+  flex: 0 0 220px;
+  width: 220px;
+}
+
+.store-footer .footer-details {
+  flex: 1 1 420px;
+  gap: 4px 28px;
+}
+
+.store-footer nav {
+  gap: 0 24px;
+}
+
+.store-footer :is(button, a):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+@media (max-width: 1023px) {
+  .store-footer .footer-main {
+    gap: 16px;
+  }
+
+  .store-footer .footer-details {
+    flex: none;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 479px) {
+  .store-footer .footer-brand {
+    column-gap: 16px;
+  }
+
+  .store-footer .footer-wordmark {
+    margin-right: 32px;
+  }
+}

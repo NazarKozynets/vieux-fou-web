@@ -1,57 +1,27 @@
-# Frontend rules
+# Frontend agent entry
 
-Current branch scope: `codex/main-site` is the shop without 3D fitting. Keep fitting work on `feat/prepared-try-on`; see [branch recovery guide](docs/main-site-branches.md). Historical fitting docs apply to that deferred branch.
+Scope: `codex/main-site`, the shop without 3D fitting. Preserve existing uncommitted work. Fitting belongs to `feat/prepared-try-on`; do not traverse the sibling preparation service for shop tasks.
 
-Start with [development rules](docs/development.md), the [existing component catalog](docs/components.md) and the [module map](docs/modules.md). Reuse current components when their semantics match; do not invent a generic component that the catalog does not provide.
+## Always preserve
 
-## Brand shell and icons
+- Dependency direction: app → pages → widgets → features → entities → shared. Compose sibling features through their owner.
+- Use `src/shared/api/http.ts` for every server request. Preserve shared request activity, cancellation and error cleanup.
+- Ukrainian (default) and English only; visible copy and accessible labels use `shared/i18n/messages.ts`. Language changes preserve entered fields, selections and storage.
+- Server prices, shipping policy and validated receipts are authoritative. Preserve checkout idempotency/recovery; never infer payment from a browser return.
+- Reuse existing controls and original brand art. Keep keyboard access, visible focus, reduced motion and the approved single actor.
+- Never use working shop data for tests, expose secrets, deploy, push or clean up unrelated artifacts automatically.
 
-- The header has no search field, search trigger or shipping announcement strip. Keep the compact language control, original centered logo, wishlist and bag. Search belongs inside expandable catalogue filters, with the existing shared query/reset behavior.
-- On desktop viewports at least 1024px wide and 700px high, pin the storefront masthead (header, title, scenery and the single actor) for catalog, wishlist and order history alike. Reserve its space and offset content anchors so controls remain below it. Keep ordinary hero scrolling on mobile and short windows; do not add scroll listeners or duplicate the actor. Wishlist uses the same full intro as the catalog.
-- Common intro, about copy and metadata must not promise specific product types before release. Product-specific names/details remain factual. Derive category choices from the full API product list, never the filtered result or a fixed visible list; absent categories stay hidden, and an unavailable selected category falls back to all.
-- Show actual StoreConfig delivery costs/thresholds only in product/purchase/delivery-information contexts. Never invent a fallback price or show free-shipping promises in the general header.
-- Use `shared/ui/BrandIcon.tsx` for interface glyphs. Geometry is handwritten SVG informed by `docs/design/gothic-icons-study-01.png`; the generated PNG is a design reference, not a sprite. Keep currentColor, decorative aria-hidden SVGs, labeled 44px controls and visible focus. Do not reintroduce a mixed Lucide set.
+## Read by task
 
-## Languages and typography
+Start with the matching row in [documentation map](docs/README.md), then the owning source/README. Do not read the entire docs tree.
 
-- Exactly two storefront locales: `uk` and `en`. Ukrainian is the default; `vf-locale-v1` persists the selection. Keep a custom UK / EN dropdown only in the storefront header; native dialogs have no language controls.
-- All visible copy, accessible labels, product names/descriptions/colors/fit/care, errors and notices must have Ukrainian and English versions in `src/shared/i18n/messages.ts`. Use `useI18n()` in UI, never a DOM text-replacement pass. Existing Russian strings are legacy lookup keys/API source data, not a supported UI locale. Add both translations when introducing copy or products; do not publish untranslated catalog records.
-- Switching language must preserve product/size selection, filters, bag, favorites and entered customer fields. Do not remount the application or refetch the catalog just to switch language. Localize search text, document language/description and price formatting; keep document.title exactly VIEUX FOU in every locale; keep UAH as the currency.
-- Keep API/storage data unchanged. Map known server error messages through the dictionary; use a translated generic error for unknown responses rather than displaying an arbitrary server-language string.
-- The original outlined SVG wordmark is authoritative. Its exact typeface is unconfirmed. The current companion is locally hosted **Cormorant Garamond 300/400**, replacing EB Garamond at the user's request. Use light, spaced uppercase for the collection heading and regular display type for product names; Manrope remains the readable UI font. Do not claim the companion is the original logo font.
+| Task                                                  | Required detail                                                                       |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Header, catalog, controls, footer, locale, typography | [Storefront rules](docs/agent-guides/storefront.md), [components](docs/components.md) |
+| Actor, loader, scene timing or sprites                | [Motion rules](docs/agent-guides/motion.md), `src/widgets/brand-motion/scene.ts`      |
+| Checkout, receipt, bank return or recovery            | [Checkout](src/features/checkout/README.md)                                           |
+| Boundaries or feature placement                       | [Module map](docs/modules.md), [architecture](docs/architecture.md)                   |
+| Commands, tests, API contract                         | [Development](docs/development.md)                                                    |
+| Future features                                       | [Roadmap](docs/roadmap.md), [decisions](docs/decisions.md)                            |
 
-Details: [languages-and-type.md](docs/languages-and-type.md).
-
-## Vieux Fou request and background motion
-
-- All server requests must use `src/shared/api/http.ts` (`api<T>`). Do not introduce direct `fetch`, a second HTTP client, or per-feature activity counters. The shared request counter drives the default old-man loader automatically.
-- The loader is the approved oil-painted old man walking in place: `RequestLoader` + `/images/brand/walk-v7.webp` (10 complete original frames,126ms each;10x1 lossless atlas). Keep it active until **all** pending requests finish, including JSON parsing. Always release activity on success, HTTP/network/parse errors, timeout and cancellation; use `finally`. Do not add artificial request delays to showcase the animation.
-- Keep form validation, submission locks, errors and product skeleton geometry in their owning components. The global mascot communicates network activity; it does not replace these behaviors or block interaction. Do not introduce unrelated spinners as the default server-request indicator.
-- The page and native dialogs use the same `RequestLoader`; CSS hides the page instance while a dialog is open so the active indicator remains in the native top layer.
-- `BrandMotion` owns decorative passes. At the user's request, the first scene is after 15 seconds in a visible tab; subsequent scenes wait 15 seconds after completion. Walking duration depends on viewport distance. Do not catch up missed passes. Preserve the non-blocking background layer. The labeled autoplay switch lives inside the footer, without a separate settings strip.
-- Keep the decorative character **behind all content**, faint, clipped to the viewport, `aria-hidden`, with `pointer-events: none` on the art; its separate transparent native button is focusable and clickable only while idle. Never raise it above products, text, forms, controls, dialogs or notifications. It must not create horizontal scrolling.
-- Autoplay defaults on unless prefers-reduced-motion is reduce; saved vf-background-motion-v1 on/off overrides the system preference. Follow system changes until the first manual selection. Launch a one-shot scene by clicking the old man, never by a separate footer preview button; manual playback remains available with autoplay off or reduced motion enabled. Keep the override scoped to the background character; the loader retains its reduced-motion behavior. Preserve the footer autoplay switch and hidden-tab cleanup.
-- Use the existing approved transparent sprite, not the MP4 or preview page, in production UI. Preserve original source art and provenance. Review phone/desktop presentation and concurrency/error/abort/timer tests when changing this system.
-
-Details: [mascot-motion-v9.md](docs/mascot-motion-v9.md).
-
-## Single actor scene (supersedes earlier decorative pass geometry)
-
-- BrandMotion renders one persistent decorative actor, including idle. Never restore a separate intro portrait or a second passing clone.
-- The approved scene is C + left screen-edge palm: glance back/forward/viewer, walk left, palm at edge, pivot, return. First wait and idle gap15000ms; every cycle includes sweater inspection, shh and toss beyond right edge. Never interrupt an unfinished scene.
-- Use scene.ts timing, look-v3.webp (10 slots), edge-v8.webp (15 slots,5x3 grid), sweater-v9.webp (19 slots,4x5 grid), recover-v4.webp (4 slots), walk-v7.webp (10 complete original frames), and look-v3 frame0 for idle. Load all five atlases before starting. Route speed is0.62 actor-width/second; look/recovery use140ms, wall uses100ms with an extra600ms hold on slot4 (2100ms total), sweater uses140ms for slots0-6, then100ms for the three shh-to-waist poses and existing throw intermediates; release at2080ms, hand sequence ends2220ms; walk uses126ms (1.26s loop), selected by the same monotonic scene clock; no separate CSS sprite timer for the background actor. Recovery returns to the exact idle; sweater-prop.webp flies for900ms, then disappears while recovery completes. JS and CSS share throwDurationMs. Walking cells are240x240, rendered150% width with-25% margin, preserving body scale. Preserve raw, rejected, corrected and numbered sheets in docs/design/mascot-source and mascot-audit-v7. Never use rejected v5 generated poses or any v6 torso/leg composite, optical-flow interpolation or puppet rig. Keep complete coherent figures in each frame; pack_fullbody_walk_v7.py verifies whole-body source pixels. A static face alone does not establish animation quality. Preserve the accepted v7 walk and current900ms flight. V8 wall/V9 sweater cells are640x384, rendered250% width/-75% margin with extra room for hands/cloth, retaining full-body source pixels and baseline371. Use pack_gestures_v8.py; preserve raw sheets and numbered audits. Wall contact must read as lean/hold/push/pivot, not a brief wave. Never leave the wall before the pivot completes.
-- Idle fallback persists until atlases load. Hidden tabs pause the existing JS/CSS timeline and resume the same pose/travel/flight; never reset or catch up hidden time. Explicit stop and resize reset to idle. Catalog, wishlist and local order history share the full masthead and its single persistent actor.
-- Current art is absolute in hero scenery, aria-hidden and non-interactive, with no duplicate actor or horizontal overflow. A separate transparent body-sized native button triggers it from idle; storefront controls/text remain above that hit area. Disable pointer hits during an active scene.
-
-## Collection-bounded route
-
-- Both walking endpoints align with the content edges of .store-container (max1440px including64/32/16px gutters). Never use the monitor edge as the left endpoint on wide screens.
-- sceneTiming supplies left/home coordinates and distance to both CSS and timing; viewportSnapshot uses documentElement.clientWidth to exclude scrollbars. Keep one shared calculation so phase timing and compositor endpoints agree. Above1440px, extra screen width only shifts the route, never lengthens it.
-
-- Never reintroduce v1/v2 action art. Review every new pose for coherent shoulders/pelvis/knees/feet and reject impossible neck/spinal twists. Keep audit contact sheets and rejection manifest. Pack complete connected silhouettes rather than blindly slicing irregular generated grids. Normalize body height354px and baseline371px on320x384 canvases, including upscaling. Do not use thumbnail() or shrink a person to fit extended arms; allow horizontal canvas room. See scripts/pack_mascot_v3.py and its regression tests.
-
-- Clicking the old man launches one complete cycle immediately, preserving vf-background-motion-v1. Use one shared timeline/interval for manual and automatic starts; coalesce rapid clicks and ignore clicks during a running scene (including automatic-start boundary). Never restart or queue another scene. After a manual cycle, enabled auto playback waits a fresh15000ms; disabled auto remains idle. Hidden tabs pause/resume both modes. No separate preview button. Preserve keyboard Enter/Space, localized label, focus and the footer automatic-motion switch. Share one preference controller at storefront level; BrandMotion never stores a second copy. Use one timeout during each 15000ms idle gap, with frequent ticks only during the active scene.
-
-- The sweater throw uses 100ms per intermediate windup frame (frames7–15), releases at1780ms and recovers from1920ms; prop flight lasts900ms. Keep JS and CSS on the shared throwDurationMs; do not change the look/walk cadence to slow the throw.
-
-- The shh finger must lower through the three full-body v9 poses before the hands reach the sweater. Keep the shh hold and current windup/flight cadence. Preserve all16 v8 keys verbatim; no body splitting, frozen torso patches or warping. See pack_shh_v9.py and test_shh_v9.py.
+Historical designs, plans and QA reports are evidence, not current instructions. Read them only to answer a historical question; [history index](docs/history.md).

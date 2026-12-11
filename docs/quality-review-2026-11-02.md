@@ -1,5 +1,7 @@
 # Client quality review — 2026-11-02
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 Cleanup follow-up: at the user's explicit request, temporary snapshots, raw measurements/security artifacts, local QA tools, build outputs, unused `walk-v6-steps.css` and review Docker image tags were deleted. The results below record the checks as performed; raw workspace artifacts are no longer retained. Test scripts and application source remain available for reproduction after rebuilding/reinstalling the required QA runtime.
 
 Scope: this client and its production Nginx configuration. The local preparation service was excluded. Existing and concurrently developed product/publication/preview integration was preserved; it is not cleanup material or part of this review's authored changes.

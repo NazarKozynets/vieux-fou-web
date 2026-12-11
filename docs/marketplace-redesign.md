@@ -1,5 +1,7 @@
 # Plain storefront redesign
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 Historical design pass. Plain naming and shopping behavior remain; current visual styling follows the user's later Apple Store direction in [apple-store-design.md](apple-store-design.md).
 
 User direction: a regular clothing marketplace/catalog, plain product names, no ceremonial French labels, editorial slogans or campaign sections. Single-brand catalog with the existing assets and actual products; no invented sellers, discounts or reviews.

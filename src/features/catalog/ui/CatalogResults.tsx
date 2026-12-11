@@ -1,3 +1,5 @@
+import { CatalogDetail } from './CatalogDetail';
+import { catalogPresentation } from '../../../entities/product/model/catalog-presentation';
 import { BrandIcon } from '../../../shared/ui/BrandIcon';
 import { useI18n } from '../../../shared/i18n/useI18n';
 import type { Product } from '../../../entities/product/model/types';
@@ -9,6 +11,7 @@ interface Props {
   error: string;
   favorites: ReadonlySet<string>;
   favoritesOnly: boolean;
+  showDetails?: boolean;
   onRetry: () => void;
   onReset: () => void;
   onFavorite: (id: string) => void;
@@ -21,6 +24,7 @@ export function CatalogResults({
   error,
   favorites,
   favoritesOnly,
+  showDetails = true,
   onRetry,
   onReset,
   onFavorite,
@@ -39,7 +43,11 @@ export function CatalogResults({
     );
   if (loading)
     return (
-      <div className="product-grid" aria-label={t('Загрузка товаров')} aria-busy="true">
+      <div
+        className="product-grid catalog-gallery"
+        aria-label={t('Загрузка товаров')}
+        aria-busy="true"
+      >
         {[1, 2, 3, 4].map((id) => (
           <div className="product-skeleton" key={id}>
             <div />
@@ -67,16 +75,32 @@ export function CatalogResults({
       </div>
     );
   }
+  const detailProduct =
+    showDetails && !favoritesOnly && products.length >= 3
+      ? products.find((product) => catalogPresentation(product.image)?.detail)
+      : undefined;
+  const detailImage = detailProduct ? catalogPresentation(detailProduct.image)?.detail : undefined;
   return (
-    <div className="product-grid">
+    <div
+      className={
+        'product-grid catalog-gallery' +
+        (detailProduct && detailImage ? ' catalog-gallery--editorial' : '')
+      }
+    >
       {products.map((product, index) => (
         <ProductCard
           key={product.id}
           product={product}
+          position={index + 1}
           priority={index < 2}
           favorite={favorites.has(product.id)}
           onFavorite={() => onFavorite(product.id)}
           onOpen={() => onSelect(product)}
+          detail={
+            product.id === detailProduct?.id && detailImage ? (
+              <CatalogDetail product={product} image={detailImage} onSelect={onSelect} />
+            ) : undefined
+          }
         />
       ))}
     </div>

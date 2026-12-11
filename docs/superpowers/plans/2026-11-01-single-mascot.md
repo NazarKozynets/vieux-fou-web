@@ -1,5 +1,7 @@
 # Single Vieux Fou actor implementation plan
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](../../README.md); verify behavior against source. Original dated content follows.
+
 > **For agentic workers:** Use superpowers:executing-plans to implement task by task.
 
 **Goal:** One persistent old man animates from idle, notices viewer, walks left, touches screen edge, turns back; every fourth cycle performs approved C sweater gag.

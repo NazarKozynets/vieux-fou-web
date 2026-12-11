@@ -1,5 +1,7 @@
 # Vieux Fou: спокойная шапка и готические иконки
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](../../README.md); verify behavior against source. Original dated content follows.
+
 Статус: предложение по текущему запросу пользователя; реализация ожидает рассмотрения плана и эскиза.
 
 ## Требования пользователя

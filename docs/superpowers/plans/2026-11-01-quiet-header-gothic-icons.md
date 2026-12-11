@@ -1,5 +1,7 @@
 # Vieux Fou Quiet Header and Gothic Icons Implementation Plan
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](../../README.md); verify behavior against source. Original dated content follows.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Убрать из общей витрины поиск в шапке, обещания об ассортименте и доставке; внедрить узнаваемый готический набор иконок после выбора эскиза.

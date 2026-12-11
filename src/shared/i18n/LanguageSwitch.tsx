@@ -1,108 +1,23 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { BrandIcon } from '../ui/BrandIcon';
+import { useEffect } from 'react';
+import { Dropdown } from '../ui/Dropdown';
 import { useI18n } from './useI18n';
 import type { Locale } from './locale';
 
 function LanguageMenu() {
   const { locale, setLocale, t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const options = useRef<(HTMLButtonElement | null)[]>([]);
-  const pendingFocus = useRef(0);
-  const id = useId();
-  const locales: Locale[] = ['uk', 'en'];
-  useEffect(() => {
-    if (!open) return;
-    options.current[pendingFocus.current]?.focus();
-    function outside(event: PointerEvent) {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
-    }
-    document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
-  }, [open]);
-  function close(restore = true) {
-    setOpen(false);
-    if (restore) trigger.current?.focus();
-  }
   return (
-    <div
+    <Dropdown<Locale>
+      label={t('Мова сайту')}
+      value={locale}
+      options={[
+        { value: 'uk', label: 'UK', lang: 'uk' },
+        { value: 'en', label: 'EN', lang: 'en' },
+      ]}
+      onChange={setLocale}
       className="language-menu"
-      ref={root}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-    >
-      <button
-        type="button"
-        className="language-trigger"
-        ref={trigger}
-        aria-label={t('Мова сайту')}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? id : undefined}
-        onClick={() => {
-          pendingFocus.current = locale === 'uk' ? 0 : 1;
-          setOpen(!open);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-            event.preventDefault();
-            pendingFocus.current = event.key === 'ArrowDown' ? 0 : 1;
-            setOpen(true);
-          }
-        }}
-      >
-        {locale.toUpperCase()} <BrandIcon name="chevron-down" size={12} />
-      </button>
-      {open ? (
-        <div id={id} role="menu" aria-label={t('Мова сайту')} className="language-options">
-          {locales.map((value, index) => (
-            <button
-              type="button"
-              key={value}
-              role="menuitemradio"
-              aria-checked={locale === value}
-              lang={value}
-              tabIndex={-1}
-              ref={(node) => {
-                options.current[index] = node;
-              }}
-              onClick={() => {
-                setLocale(value);
-                close();
-              }}
-              onKeyDown={(event) => {
-                const target =
-                  event.key === 'Home'
-                    ? 0
-                    : event.key === 'End'
-                      ? 1
-                      : event.key === 'ArrowDown'
-                        ? (index + 1) % 2
-                        : event.key === 'ArrowUp'
-                          ? (index + 1) % 2
-                          : null;
-                if (target !== null) {
-                  event.preventDefault();
-                  options.current[target]?.focus();
-                }
-                if (event.key === 'Escape') {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  close();
-                }
-              }}
-            >
-              {value.toUpperCase()}
-              <span aria-hidden="true">
-                {locale === value ? <BrandIcon name="check" size={12} /> : null}
-              </span>
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
+      triggerClassName="language-trigger"
+      minWidth={140}
+    />
   );
 }
 

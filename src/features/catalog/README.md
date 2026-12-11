@@ -7,3 +7,5 @@
 Categories come from all loaded products, not the filtered result. The four-product MVP returns a complete list; pagination/virtualization requires measured pressure and an explicit behavior/API design. The 100/1000-product browser fixtures measure current client limits without changing production catalog data.
 
 Tests cover localization, combined constraints, numeric boundaries, ordering and nonmutation. The separate benchmark writes ignored local timing artifacts; do not turn hardware-specific timings into brittle unit assertions.
+
+The object gallery uses one shared surface and keeps the authoritative filtered/sorted product order. Only the default unfiltered featured view may include one matching product detail after the first pair, with at least three visible products. The insert is omitted in wishlist and constrained results. Dedicated CSS owns responsive staging; product source-to-cutout metadata and original-image fallback belong to the product entity.

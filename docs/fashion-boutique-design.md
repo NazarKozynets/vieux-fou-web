@@ -1,5 +1,7 @@
 # Vieux Fou — French fashion boutique
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 Implemented from the user's approved plan on 2026-11-01. The goal is a coherent clothing storefront whose typography and restrained presentation follow the original brand artwork.
 
 ## Visual system

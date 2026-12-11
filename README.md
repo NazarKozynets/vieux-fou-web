@@ -26,8 +26,18 @@ npm run build
 
 # Mascot motion
 
+Start with the [documentation task map](docs/README.md). Historical feature decisions are indexed in [decisions](docs/decisions.md).
+
 Development references: [rules](docs/development.md), [ready components](docs/components.md), [module map](docs/modules.md), [security model](SECURITY.md), [quality review](docs/quality-review-2026-11-02.md) and [roadmap](docs/roadmap.md).
 
-The default API activity indicator is the approved old man walking in place. A separate decorative pass runs behind the storefront every 15 seconds. See [motion behavior](docs/mascot-motion.md) and the mandatory [frontend rules](AGENTS.md).
+The default API activity indicator is the approved old man walking in place. A separate decorative pass runs behind the storefront every 15 seconds. See [current motion rules](docs/agent-guides/motion.md) and the mandatory [frontend rules](AGENTS.md).
 
 The current header has no search or shipping strip. Search is inside catalogue filters; categories reflect actual products. Common copy does not promise specific product types. Gothic SVG icons come from `shared/ui/BrandIcon.tsx`; see [verification](docs/quiet-header-verification.md).
+
+## GitHub applications
+
+- [Storefront](https://github.com/NazarKozynets/vieux-fou-web)
+- [Server API and launch roadmap](https://github.com/NazarKozynets/vieux-fou-server)
+- [Owner CRM/admin UI](https://github.com/NazarKozynets/vieux-fou-crm) — planned; initial scope documentation only.
+
+The current local shop branch is `codex/main-site`; its published initial version is on remote `main`. Historical branch guides describe earlier local snapshots.

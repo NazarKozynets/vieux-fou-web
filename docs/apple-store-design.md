@@ -1,5 +1,7 @@
 # Apple Store inspired storefront
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 Reference inspected on 2026-10-31: https://www.apple.com/store (official live page, browser screenshot and semantic structure). Observed compact global navigation, neutral #f5f5f7 surfaces, large dark/grey type, product-category rail, spacious rounded product cards and blue functional links.
 
 User direction: apply that visual language to the existing Vieux Fou clothing store. Preserve the preceding request for plain Russian product names and normal shopping functions. Use the original logo and CLO garment photographs; no Apple branding, product artwork, slogans or font files are copied.

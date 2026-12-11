@@ -1,22 +1,24 @@
 # Frontend architecture
 
-The client uses frontend feature boundaries rather than backend repository/use-case abstractions. Imports point down this sequence:
+Dependency direction: `app → pages → widgets → features → entities → shared`.
+For each slice's ownership use the [module map](modules.md); for existing controls use [components](components.md). Do not introduce backend repository/use-case layers into frontend slices.
 
-```text
-app → pages → widgets → features → entities → shared
-```
+## Composition and transport
 
-- `app`: the application entry and global design styles.
-- `pages/storefront`: composition, storefront loading lifecycle and navigation/overlay state.
-- `widgets/brand`: header, campaign, atelier, footer and informational/mobile dialogs. `widgets/cart` composes cart and checkout features into the existing drawer.
-- `features/catalog`: parallel catalog/store-config reads, search and collection controls. `cart`: validated local cart state and line/summary/shipping UI. `checkout`: request function, customer form, pending/error/receipt state and idempotent retry. `favorites` and `newsletter`: their respective local state and subscription request/UI. There is no separate search feature slice.
-- `entities/product`: product-specific UI, category labels and product type exports.
-- `shared`: HTTP transport, generated API declarations, public environment configuration, storage/money helpers and native dialog shell.
+The storefront page owns catalog/config loading, overlays, selected product and navigation. Widgets compose sibling features through props/callbacks. BrandMotion owns one actor and its clock; StorefrontContent shares the masthead across catalog, wishlist and local order history.
 
-`npm run check:architecture` parses static imports, re-exports, dynamic imports and require calls using TypeScript. It rejects upwards dependencies, sibling slice imports, source escapes and references to the old shared package or server. It also rejects workspace/file/link dependencies. Features coordinate through their parent widget or page and callbacks, not by importing one another. This is an executable dependency rule, not a test that mirrors implementation text.
+All requests use `shared/api/http.ts`, including timeout/cancellation and the shared request activity counter. Catalog and store config load concurrently. Reconcile stored cart/favorites only after a successful load; failure/cancellation preserves existing selections. Server StoreConfig supplies shipping; unavailable config never authorizes invented prices or checkout totals.
 
-Catalog and shipping configuration start together with `Promise.all`. The page reconciles stored selections only after both succeed. Network, invalid configuration and cancellation paths leave stored cart/favorites intact. Cart and favorites keep the existing `vf-cart-v1` and `vf-favorites-v1` browser storage formats. Restricted browser storage is tolerated. Configuration comes only from `/store-config`; production client code does not duplicate server shipping constants. Product detail, cart and delivery information receive that same configuration. Without loaded configuration, checkout is disabled and totals are marked as pending rather than inventing shipping terms.
+## Order and payment boundaries
 
-Checkout state is separate from cart rendering. A synchronous in-flight guard plus disabled fields/back/dismiss controls lock the submitted selection until the response. A validated saved receipt is required before the page clears the cart. A network error leaves the selection and request UUID available for an unchanged retry; editing customer details, returning to the bag, or a server conflict starts a new request key. Public receipts contain no customer contact details. Customer form data is not placed in browser storage.
+- The checkout feature owns customer input, submission lock, private request UUID, runtime receipt validation and recovery. The cart widget composes it with bag state.
+- Save the pending request UUID before submitting. Ambiguous responses, conflicts and reloads recover that request through receipt lookup; they do not silently create another order or request key. A lookup 404 may still race the original write. Explicit abandonment is a user action with that uncertainty explained.
+- Clear the bag only after validating the saved purchase receipt. Recovery clears it only when exact variants/quantities match; preserve an unrelated new bag.
+- Customer input is never stored in the browser. Session storage keeps only a projected receipt and minimal recovery capability. Local order history is a bounded public receipt projection, not a server-backed account or payment/shipment status.
+- Browser return parameters and stored receipts never establish payment. Bank state comes from the server; payment retries reuse the saved order/invoice.
 
-Tests cover the existing cart validation/quantity cases and original gallery behavior, pending checkout dismissal lock, server-supplied shipping, load-error persistence, unusable configuration, malformed receipts and ambiguous-network retry. HTTP timeout and caller cancellation are combined. All feature requests use the same configured API base and timeout/error handling.
+The complete consequential rules and tests live in the [checkout owner](../src/features/checkout/README.md). Keep these rules with that owner instead of duplicating its implementation in every architecture document.
+
+## Enforcement
+
+`npm run check:architecture` parses static imports, re-exports, dynamic imports and require calls. It rejects upwards/sibling slice imports, source escapes, old shared-package/server imports and workspace/file/link dependencies. Shared HTTP, i18n and controls cannot depend on product/business slices. See [development](development.md) for verification commands and the [API contract workflow](api-contract.md) for independent upgrades.

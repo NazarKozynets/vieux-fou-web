@@ -1,5 +1,7 @@
 # Stable walking v6 — 2026-11-02
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 > Rejected: the frozen torso/animated legs created a visible anatomical seam and lower-body flicker. Superseded by [v7](mascot-motion-v7.md). Pixel-identical facial imagery was not an adequate acceptance criterion.
 
 Replaces the rejected v5 independently generated walking poses. Those changed identity and costume proportions between images; correct timing alone could not remove that flicker.

@@ -1,5 +1,7 @@
 # Boutique redesign — verification
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 Verified locally on 2026-11-01 against the existing API at `127.0.0.1:3000` and client at `127.0.0.1:5173`. No publishing, backend changes or order/subscription writes were performed during the browser pass.
 
 ## Automated checks

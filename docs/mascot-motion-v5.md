@@ -1,5 +1,7 @@
 # Mascot v5 — 2026-11-02
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 > Rejected for visible identity/texture flicker. Production walking is now specified in [v6](mascot-motion-v6.md); this document is historical.
 
 Supersedes v4 walking and toss timing. Interaction, collection route, initial idle gap, manual/auto exclusion and hidden-tab pause/resume remain as specified in mascot-motion-v4.md.

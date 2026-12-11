@@ -1,5 +1,7 @@
 # Vieux Fou: current motion contract (v4, 2026-11-02)
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 > Walking and toss timing are superseded by [v5](mascot-motion-v5.md). This file preserves the interaction/route contract and v4 history.
 
 This supersedes the historical v3 behavior in mascot-motion.md.

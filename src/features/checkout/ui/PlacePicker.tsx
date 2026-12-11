@@ -1,3 +1,4 @@
+import { Dropdown } from '../../../shared/ui/Dropdown';
 import { useEffect, useId, useState } from 'react';
 import { useI18n } from '../../../shared/i18n/useI18n';
 import { loadPlaces, type Branch, type Carrier, type City } from '../api/commerce';
@@ -79,30 +80,19 @@ export function PlacePicker<T extends City | Branch>({
           aria-describedby={`${id}-help`}
         />
       </label>
-      <label className="field" htmlFor={`${id}-selection`}>
-        <span className="sr-only">
-          {t('checkout.select')} {label}
-        </span>
-        <select
-          id={`${id}-selection`}
-          size={5}
-          value={selected?.id ?? ''}
-          disabled={!enabled || state.loading || state.error}
-          onChange={(event) =>
-            onChange(options.find((item) => item.id === event.target.value) ?? null)
-          }
-        >
-          <option value="" disabled>
-            {t('checkout.select')}
-          </option>
-          {options.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-              {'region' in item ? (item.region ? ` · ${item.region}` : '') : ` · ${item.address}`}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Dropdown
+        label={`${t('checkout.select')} ${label}`}
+        value={selected?.id ?? ''}
+        placeholder={t('checkout.select')}
+        disabled={!enabled || state.loading || state.error}
+        options={options.map((item) => ({
+          value: item.id,
+          label:
+            item.name +
+            ('region' in item ? (item.region ? ` · ${item.region}` : '') : ` · ${item.address}`),
+        }))}
+        onChange={(value) => onChange(options.find((item) => item.id === value) ?? null)}
+      />
       <p id={`${id}-help`} className="checkout-help" role="status">
         {!enabled
           ? t(kind === 'cities' ? 'checkout.chooseCarrier' : 'checkout.chooseCity')

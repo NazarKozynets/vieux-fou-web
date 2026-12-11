@@ -1,5 +1,7 @@
 # Vieux Fou: анимация персонажа
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 > Текущие правила: [mascot-motion-v4.md](mascot-motion-v4.md). Ниже сохранён исторический аудит v3; его сброс вкладки и отдельная кнопка просмотра заменены в v4.
 
 ## Текущая версия v3 (2026-11-02)

@@ -1,5 +1,7 @@
 # Mascot v4 audit
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](../../README.md); verify behavior against source. Original dated content follows.
+
 Built-in image_gen sources from the approved v3 character are retained in ../mascot-source/.
 
 Recovery source poses0–2 retained; pose3 replaced by exact v3 idle art. Four slots at140ms: arms lower while the separate sweater flies. Reviewed shoulders/pelvis/knees/feet remain coherent; body scale is normalized without shrinking for arm width.

@@ -1,5 +1,7 @@
 # Prepared sweater GLB preview — 2026-11-02
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 2026-11-03 release preparation supersedes the earlier pilot paths: the real sweater
 is bound to `vf-knit-01`, owner-confirmed M, cream. Product links carry prepared
 size and colour and never substitute an unrelated demo; S/L/XL stay purchasable

@@ -60,7 +60,7 @@ it('keeps the header neutral and exposes the language control without a search o
   expect(localStorage.getItem('vf-background-motion-v1')).toBe('off');
   expect(document.querySelector('.brand-motion-settings')).toBeNull();
 
-  fireEvent.click(header.getByRole('button', { name: 'Мова сайту' }));
+  fireEvent.click(header.getByRole('button', { name: /^Мова сайту(?: |$)/ }));
   fireEvent.click(screen.getByRole('menuitemradio', { name: 'EN' }));
   expect(document.documentElement.lang).toBe('en');
   expect(screen.getByRole('heading', { name: 'Collection' })).toBeTruthy();
@@ -110,7 +110,7 @@ it('preserves a favorite through reload and language changes and removes it on a
       .getByRole('button', { name: 'Прибрати з обраного: Светр із кантом' })
       .getAttribute('aria-pressed'),
   ).toBe('true');
-  fireEvent.click(screen.getByRole('button', { name: 'Мова сайту' }));
+  fireEvent.click(screen.getByRole('button', { name: /^Мова сайту(?: |$)/ }));
   fireEvent.click(screen.getByRole('menuitemradio', { name: 'EN' }));
   fireEvent.click(
     screen.getByRole('button', { name: 'Remove from wishlist: Contrast-trim sweater' }),

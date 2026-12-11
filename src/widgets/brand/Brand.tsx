@@ -2,6 +2,7 @@ import { BrandIcon } from '../../shared/ui/BrandIcon';
 import { useI18n } from '../../shared/i18n/useI18n';
 import { LanguageSwitch } from '../../shared/i18n/LanguageSwitch';
 import { storefrontHref } from '../../shared/lib/storefront-view';
+import './footer.css';
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return <span className={'brand-wordmark ' + className} role="img" aria-label="VIEUX FOU" />;
@@ -87,7 +88,8 @@ export function Footer({
       <div className="store-container footer-main">
         <div className="footer-brand">
           <Monogram />
-          <span>© {new Date().getFullYear()} Vieux Fou</span>
+          <span className="footer-copyright">© {new Date().getFullYear()}</span>
+          <Wordmark className="footer-wordmark" />
         </div>
         <div className="footer-details">
           <nav aria-label={t('Информация о магазине')}>

@@ -1,5 +1,7 @@
 # Mascot browser verification — 2026-11-02
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](../../README.md); verify behavior against source. Original dated content follows.
+
 Run `node docs/qa/mascot-motion-check.mjs <local-playwright-index.mjs> <headless-chromium.exe>` against the running client on port3001. The QA script follows the existing measurements-check.mjs runtime pattern and adds no application dependency.
 
 Passed on Chromium at360,390,768,1280,1440 and1920px:

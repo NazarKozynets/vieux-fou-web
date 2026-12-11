@@ -21,3 +21,5 @@
 For a UI addition, find its existing owner, consult [components](components.md), then compose through callbacks/props from a higher layer. For a network change use the shared transport. For a consequential response change add runtime validation in its owning feature and update the vendored contract deliberately.
 
 Native dialog keyboard/backdrop/focus behavior, pending checkout locks and mascot scene timing already have tests. Preserve them when extracting code. The actor's timing algorithm lives in `widgets/brand-motion/scene.ts`, separately from DOM rendering; keep one monotonic timeline and one preference owner.
+
+The catalog gallery's editorial composition stays in `features/catalog/ui/CatalogResults.tsx`; product asset metadata stays in `entities/product/model/catalog-presentation.ts`. Default featured browsing may insert one matching detail. Active filters, search, price sorting and wishlist use only shopping results.

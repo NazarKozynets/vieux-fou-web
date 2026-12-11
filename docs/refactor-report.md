@@ -1,5 +1,7 @@
 # Client refactor report
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](README.md); verify behavior against source. Original dated content follows.
+
 Historical report for the repository split. The storefront was subsequently changed to a plain catalog at the user's request; current design details are in [marketplace-redesign.md](marketplace-redesign.md).
 
 ## Scope

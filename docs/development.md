@@ -1,6 +1,6 @@
 # Client development rules
 
-Read [AGENTS.md](../AGENTS.md), [architecture](architecture.md), [component catalog](components.md) and the owning module README before changing visible behavior. Node 24 and the repository lockfile are authoritative.
+Read [AGENTS.md](../AGENTS.md), then select only the relevant documents from the [task map](README.md). Read the owning source/README before changing behavior. Node 24 and the repository lockfile are authoritative.
 
 ## Build on existing capabilities
 
@@ -8,9 +8,9 @@ Imports point downward: `app → pages → widgets → features → entities →
 
 Use `api<T>` from `shared/api/http.ts` for API calls. Any published-manifest integration must reuse that transport's request lifecycle rather than create a second activity counter. Keep timeout and cancellation in the transport; keep form locks/errors in the owning feature. Treat JSON as untrusted at consequential boundaries: a receipt must confirm the actual selection before clearing the bag.
 
-Use the catalog below before creating a primitive. Prefer an existing component when its semantics match. A specialized language menu is not a generic dropdown; use a native labeled select for ordinary choices until repeated behavior justifies another shared primitive. New shared abstractions need actual consumers, not anticipated similarity.
+Consult the [component catalog](components.md) before creating a primitive. Prefer an existing component when its semantics match. Use the existing shared `Dropdown` for single-choice menus (locale, sorting and checkout directories); search and pagination stay with the owning feature. There is no shared generic button/text-field toolkit. New abstractions need actual consumers.
 
-Keep Ukrainian and English strings/accessibility labels in the existing dictionary. Language changes preserve forms, cart, filters, selections and camera state. Do not refetch the catalog for locale changes, import server source, hardcode shipping terms or change storage formats silently.
+Keep Ukrainian and English strings/accessibility labels in the existing dictionary. Language changes preserve forms, cart, filters and selections. Do not refetch the catalog for locale changes, import server source, hardcode shipping terms or change storage formats silently.
 
 Preserve the approved brand shell and motion behavior. Optimize measured work before adding memoization or a new state/data-fetching library. Independent reads already start together. 3D fitting is deferred on `feat/prepared-try-on`; this branch has no fitting page, publication requests or 3D delivery assets. See [branch recovery](main-site-branches.md).
 

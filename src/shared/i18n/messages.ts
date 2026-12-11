@@ -1,5 +1,6 @@
 /** Legacy source copy is a stable lookup key, never a third selectable locale. */
 export const messages: Record<string, readonly [uk: string, en: string]> = {
+  'catalog.detailAlt': ['Крупний план: {0}', 'Detail of {0}'],
   'store.sections': ['Розділи магазину', 'Store sections'],
   'store.skip': ['Перейти до вмісту', 'Skip to content'],
   'store.nav.catalog': ['Каталог', 'Catalog'],
@@ -409,7 +410,7 @@ export const messages: Record<string, readonly [uk: string, en: string]> = {
       'Кошик та обране можна очистити на сайті або через дані браузера. Контакт для запитів на видалення персональних даних вкажемо перед початком продажів.',
       'You can clear your bag and wishlist on the site or through browser data. A contact for personal data deletion requests will be listed before sales launch.',
     ],
-  'Подписка на обновления': ['Підписка на оновлення', 'Stay in the know'],
+  'Подписка на обновления': ['Підписка на оновлення', 'Newsletter'],
   'Оставьте email для новостей о товарах. Отправка писем пока не подключена.': [
     'Залиште email для новин про товари. Надсилання листів ще не підключено.',
     'Leave your email for product news. Email delivery is not connected yet.',

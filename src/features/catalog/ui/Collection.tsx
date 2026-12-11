@@ -1,3 +1,6 @@
+import { Dropdown } from '../../../shared/ui/Dropdown';
+import '@fontsource/golos-text/400.css';
+import './catalog-gallery.css';
 import { BrandIcon } from '../../../shared/ui/BrandIcon';
 import { useI18n } from '../../../shared/i18n/useI18n';
 import { useState } from 'react';
@@ -93,18 +96,19 @@ export function Collection({
               {t('Фильтры')}
               {filterCount ? ' · ' + filterCount : ''}
             </button>
-            <label className="sort-control">
-              <span className="sr-only">{t('Сортировка')}</span>
-              <select
-                aria-label={t('Сортировка')}
-                value={sort}
-                onChange={(event) => setSort(event.target.value as CatalogSort)}
-              >
-                <option value="featured">{t('По умолчанию')}</option>
-                <option value="price-asc">{t('Сначала дешевле')}</option>
-                <option value="price-desc">{t('Сначала дороже')}</option>
-              </select>
-            </label>
+            <Dropdown<CatalogSort>
+              className="sort-control"
+              label={t('Сортировка')}
+              value={sort}
+              onChange={setSort}
+              align="end"
+              minWidth={240}
+              options={[
+                { value: 'featured', label: t('По умолчанию') },
+                { value: 'price-asc', label: t('Сначала дешевле') },
+                { value: 'price-desc', label: t('Сначала дороже') },
+              ]}
+            />
           </div>
         </div>
       </div>
@@ -142,6 +146,13 @@ export function Collection({
         />
       </aside>
       <CatalogResults
+        showDetails={
+          !favoritesOnly &&
+          effectiveCategory === 'all' &&
+          !query.trim() &&
+          !filterCount &&
+          sort === 'featured'
+        }
         products={visible}
         loading={loading}
         error={error}

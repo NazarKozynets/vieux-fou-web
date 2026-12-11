@@ -1,5 +1,7 @@
 # v5 art review
 
+> Historical evidence / earlier design. Not the current task entry. Use the [current documentation map](../../README.md); verify behavior against source. Original dated content follows.
+
 Source: walk-v5-final-source.png, generated with built-in image_gen from the24-pose contact sheet. Production slot order is row-major in that source. Earlier keys and sixteen intermediates were harmonized into this single sheet to reduce alternating identity/proportion changes. First two24-pose attempts are rejected for prolonged raised-foot holds and retained as raw sources, not used in production.
 
 Reviewed all24 complete silhouettes for two arms, two legs, consistent orientation of shoulders/pelvis/knees, no detached neighboring hands/feet and no impossible neck twist. Forward high-knee poses are intentional stylized steps. Generated paintings can retain small contour differences; this is not a skeletal animation.

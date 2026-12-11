@@ -103,15 +103,26 @@ async function fillCheckout(method = 'Оплата при отриманні') {
     ),
   );
   fireEvent.click(screen.getByRole('radio', { name: 'Нова пошта' }));
-  await screen.findByRole('option', { name: 'Київ · Київська' });
-  fireEvent.change(screen.getByRole('listbox', { name: 'Виберіть зі списку Місто' }), {
-    target: { value: 'kyiv' },
-  });
-  await screen.findByRole('option', { name: 'Відділення 1 · Вулиця 10' });
-  fireEvent.change(
-    screen.getByRole('listbox', { name: 'Виберіть зі списку Відділення або поштомат' }),
-    { target: { value: 'branch-1' } },
+  await waitFor(() =>
+    expect(
+      screen
+        .getByRole('button', { name: /^Виберіть зі списку Місто(?: |$)/ })
+        .hasAttribute('disabled'),
+    ).toBe(false),
   );
+  fireEvent.click(screen.getByRole('button', { name: /^Виберіть зі списку Місто(?: |$)/ }));
+  fireEvent.click(screen.getByRole('menuitemradio', { name: 'Київ · Київська' }));
+  await waitFor(() =>
+    expect(
+      screen
+        .getByRole('button', { name: /^Виберіть зі списку Відділення або поштомат(?: |$)/ })
+        .hasAttribute('disabled'),
+    ).toBe(false),
+  );
+  fireEvent.click(
+    screen.getByRole('button', { name: /^Виберіть зі списку Відділення або поштомат(?: |$)/ }),
+  );
+  fireEvent.click(screen.getByRole('menuitemradio', { name: 'Відділення 1 · Вулиця 10' }));
   fireEvent.click(screen.getByRole('radio', { name: method }));
   await waitFor(() =>
     expect(
@@ -284,24 +295,26 @@ it('resets branch on city or carrier change and blocks unresolved directory choi
   stubRequests(() => Response.json(receipt));
   render(<Cart {...props} />);
   await fillCheckout();
-  fireEvent.change(screen.getByRole('listbox', { name: 'Виберіть зі списку Місто' }), {
-    target: { value: 'lviv' },
-  });
+  fireEvent.click(screen.getByRole('button', { name: /^Виберіть зі списку Місто(?: |$)/ }));
+  fireEvent.click(screen.getByRole('menuitemradio', { name: 'Львів · Львівська' }));
   expect(
     (screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }) as HTMLButtonElement).disabled,
   ).toBe(true);
-  await screen.findByRole('option', { name: 'Відділення 1 · Вулиця 10' });
+  await waitFor(() =>
+    expect(
+      screen
+        .getByRole('button', { name: /^Виберіть зі списку Відділення або поштомат(?: |$)/ })
+        .hasAttribute('disabled'),
+    ).toBe(false),
+  );
   expect(
-    (
-      screen.getByRole('listbox', {
-        name: 'Виберіть зі списку Відділення або поштомат',
-      }) as HTMLSelectElement
-    ).value,
-  ).toBe('');
+    screen.getByRole('button', { name: /^Виберіть зі списку Відділення або поштомат(?: |$)/ })
+      .textContent,
+  ).toContain('Виберіть зі списку');
   fireEvent.click(screen.getByRole('radio', { name: 'Укрпошта' }));
   expect(
-    (screen.getByRole('listbox', { name: 'Виберіть зі списку Місто' }) as HTMLSelectElement).value,
-  ).toBe('');
+    screen.getByRole('button', { name: /^Виберіть зі списку Місто(?: |$)/ }).textContent,
+  ).toContain('Виберіть зі списку');
   expect(
     (screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }) as HTMLButtonElement).disabled,
   ).toBe(true);
