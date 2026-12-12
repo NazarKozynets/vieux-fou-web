@@ -78,6 +78,14 @@
 .gallery-controls button span {
   display: none;
 }
+.gallery-controls-scroll {
+  overflow-x: auto;
+  padding: 3px;
+}
+.gallery-controls-scroll button {
+  flex: 1 0 auto;
+  min-width: 44px;
+}
 .detail-content {
   padding: 64px 32px 32px;
 }

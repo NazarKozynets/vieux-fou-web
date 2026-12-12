@@ -38,9 +38,18 @@ export function ProductDetail({
     setError(false);
     setAdded(false);
   }
-  const images = product.images?.length ? product.images : [product.image];
+  const images = [...new Set([product.image, ...(product.images ?? [])])];
+  const labels = images.map((image, index) => {
+    if (/-front\.[a-z0-9]+$/i.test(image)) {
+      return { alt: t('вид спереди'), name: t('Вид спереди'), text: t('Спереди') };
+    }
+    if (/-back\.[a-z0-9]+$/i.test(image)) {
+      return { alt: t('вид сзади'), name: t('Вид сзади'), text: t('Сзади') };
+    }
+    const label = t('catalog.photoNumber', { 0: index + 1 });
+    return { alt: label, name: label, text: label };
+  });
   const view = imageIndex < images.length ? imageIndex : 0;
-  const viewLabel = view === 0 ? t('вид спереди') : t('вид сзади');
   const title = t(product.modelName ?? product.name);
   const sizeAvailable = size
     ? canBuySize(product, size)
@@ -54,20 +63,26 @@ export function ProductDetail({
         <img
           draggable={false}
           src={images[view]}
-          alt={`${title} — ${t(product.color)}, ${viewLabel}`}
+          alt={`${title} — ${t(product.color)}, ${labels[view].alt}`}
         />
         {images.length > 1 ? (
-          <div className="gallery-controls" role="group" aria-label={t('Ракурсы изделия')}>
+          <div
+            className={
+              images.length > 2 ? 'gallery-controls gallery-controls-scroll' : 'gallery-controls'
+            }
+            role="group"
+            aria-label={t('Ракурсы изделия')}
+          >
             {images.map((image, index) => (
               <button
                 key={image}
                 onClick={() => setImageIndex(index)}
                 className={view === index ? 'selected' : ''}
-                aria-label={index === 0 ? t('Вид спереди') : t('Вид сзади')}
+                aria-label={labels[index].name}
                 aria-pressed={view === index}
               >
                 <span>{String(index + 1).padStart(2, '0')}</span>
-                {index === 0 ? t('Спереди') : t('Сзади')}
+                {labels[index].text}
               </button>
             ))}
           </div>

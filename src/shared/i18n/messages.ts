@@ -235,6 +235,7 @@ export const messages: Record<string, readonly [uk: string, en: string]> = {
   'Футболка Le Fou': ['Футболка Le Fou', 'Le Fou T-shirt'],
   'catalog.chooseVariant': ['Обрати колір і розмір', 'Choose color and size'],
   'catalog.colors': ['Кольори', 'Colors'],
+  'catalog.photoNumber': ['Фото {0}', 'Photo {0}'],
   'catalog.colorCount': ['Кольорів — {0}', 'Colors — {0}'],
   'catalog.measurements': ['Мірки виробу', 'Garment measurements'],
   'catalog.widthCm': ['Ширина, см', 'Width, cm'],
