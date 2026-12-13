@@ -57,7 +57,7 @@ export function StorefrontContent({ view, onNavigate, catalog }: Props) {
       </div>
       {/* Keep catalog controls mounted so a visit to order history preserves filters. */}
       <div hidden={view === 'orders'}>
-        <Collection {...catalog} showLookbook={view === 'catalog'} />
+        <Collection {...catalog} showCampaign={view === 'catalog'} />
       </div>
       {view === 'orders' ? (
         <OrderHistory products={catalog.products} onCatalog={() => onNavigate('catalog')} />

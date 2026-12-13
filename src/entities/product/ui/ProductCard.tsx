@@ -12,6 +12,8 @@ interface Props {
   priority?: boolean;
   position?: number;
   detail?: ReactNode;
+  cover?: ReactNode;
+  showVariantColor?: boolean;
   favorite: boolean;
   onFavorite: () => void;
   onOpen: () => void;
@@ -23,6 +25,8 @@ export function ProductCard({
   priority = false,
   position = 1,
   detail,
+  cover,
+  showVariantColor = false,
   favorite,
   onFavorite,
   onOpen,
@@ -41,7 +45,7 @@ export function ProductCard({
           onClick={onOpen}
           aria-label={t('Открыть') + ' ' + title}
         >
-          <ProductArtwork product={product} priority={priority} />
+          {cover ?? <ProductArtwork product={product} priority={priority} />}
         </button>
         <button
           className={'icon-button favorite' + (favorite ? ' is-favorite' : '')}
@@ -60,7 +64,16 @@ export function ProductCard({
         </h3>
         <p className="product-price">{money(product.price)}</p>
         <p className="product-color">
-          {colors > 1 ? t('catalog.colorCount', { 0: colors }) : t(product.color)}
+          {showVariantColor && (
+            <span
+              className="product-color-swatch"
+              aria-hidden="true"
+              style={{ backgroundColor: product.colorHex }}
+            />
+          )}
+          {showVariantColor || colors === 1
+            ? t(product.color)
+            : t('catalog.colorCount', { 0: colors })}
         </p>
         <button className="product-buy" onClick={onOpen}>
           {t(colors > 1 ? 'catalog.chooseVariant' : 'Выбрать размер')}{' '}

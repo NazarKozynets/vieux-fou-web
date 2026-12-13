@@ -1,15 +1,15 @@
 /* Native keyboard scrolling must account for the existing sticky header/masthead. */
-html:has(.catalog-gallery) {
+html:has(.catalog-gallery, .campaign-scene) {
   scroll-padding-top: 96px;
   scroll-padding-bottom: 20px;
 }
 @media (max-width: 767px) {
-  html:has(.catalog-gallery) {
+  html:has(.catalog-gallery, .campaign-scene) {
     scroll-padding-top: 80px;
   }
 }
 @media (min-width: 1024px) and (min-height: 700px) {
-  html:has(.catalog-gallery) {
+  html:has(.catalog-gallery, .campaign-scene) {
     scroll-padding-top: 396px;
   }
 }

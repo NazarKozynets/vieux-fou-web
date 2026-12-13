@@ -1,14 +1,16 @@
 import { Dropdown } from '../../../shared/ui/Dropdown';
 import '@fontsource/golos-text/400.css';
 import './catalog-gallery.css';
+import './collection-campaign.css';
 import { BrandIcon } from '../../../shared/ui/BrandIcon';
 import { useI18n } from '../../../shared/i18n/useI18n';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Category, Product, Size } from '../../../entities/product/model/types';
 import { CatalogFilters } from './CatalogFilters';
 import { CatalogResults } from './CatalogResults';
 import { CategoryRail } from './CategoryRail';
-import { CollectionLookbook } from './CollectionLookbook';
+import { CollectionScene } from './CollectionScene';
+import { campaignLookFor } from '../model/campaign';
 import { filterProducts, type CatalogSort } from '../model/filter-products';
 import { getAvailableCategories } from '../../../entities/product/model/available-categories';
 import { groupByModel, modelKey } from '../../../entities/product/model/variants';
@@ -24,7 +26,7 @@ interface Props {
   onCategory: (category: 'all' | Category) => void;
   favorites: Set<string>;
   favoritesOnly: boolean;
-  showLookbook?: boolean;
+  showCampaign?: boolean;
   onShowAll: () => void;
   onFavorite: (product: Product) => void;
   onSelect: (product: Product) => void;
@@ -40,7 +42,7 @@ export function Collection({
   onCategory,
   favorites,
   favoritesOnly,
-  showLookbook = false,
+  showCampaign = false,
   onShowAll,
   onFavorite,
   onSelect,
@@ -51,6 +53,9 @@ export function Collection({
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [view, setView] = useState<'cards' | 'scene'>('cards');
+  const sceneView = showCampaign && view === 'scene';
+  const cardsButton = useRef<HTMLButtonElement>(null);
   const availableCategories = getAvailableCategories(products);
   const effectiveCategory = availableCategories.some((item) => item.id === category)
     ? category
@@ -98,6 +103,17 @@ export function Collection({
     !query.trim() &&
     !filterCount &&
     sort === 'featured';
+  if (showCampaign && showEditorial) {
+    visible.sort(
+      (a, b) =>
+        Number(Boolean(campaignLookFor(b.product.id))) -
+        Number(Boolean(campaignLookFor(a.product.id))),
+    );
+  }
+  function showCards() {
+    setView('cards');
+    cardsButton.current?.focus();
+  }
   function resetFilters() {
     onQuery('');
     setSizes([]);
@@ -112,7 +128,14 @@ export function Collection({
   }
   return (
     <>
-      <div id="catalog-products" className="catalog-heading">
+      <div
+        id="catalog-products"
+        className={
+          'catalog-heading' +
+          (showCampaign ? ' catalog-heading--campaign' : '') +
+          (sceneView ? ' catalog-heading--scene' : '')
+        }
+      >
         <CategoryRail
           categories={availableCategories}
           category={effectiveCategory}
@@ -136,21 +159,38 @@ export function Collection({
               {t('Фильтры')}
               {filterCount ? ' · ' + filterCount : ''}
             </button>
-            <Dropdown<CatalogSort>
-              className="sort-control"
-              label={t('Сортировка')}
-              value={sort}
-              onChange={setSort}
-              align="end"
-              minWidth={240}
-              options={[
-                { value: 'featured', label: t('По умолчанию') },
-                { value: 'price-asc', label: t('Сначала дешевле') },
-                { value: 'price-desc', label: t('Сначала дороже') },
-              ]}
-            />
+            {!sceneView && (
+              <Dropdown<CatalogSort>
+                className="sort-control"
+                label={t('Сортировка')}
+                value={sort}
+                onChange={setSort}
+                align="end"
+                minWidth={240}
+                options={[
+                  { value: 'featured', label: t('По умолчанию') },
+                  { value: 'price-asc', label: t('Сначала дешевле') },
+                  { value: 'price-desc', label: t('Сначала дороже') },
+                ]}
+              />
+            )}
           </div>
         </div>
+        {showCampaign && (
+          <div className="campaign-view-control" role="group" aria-label={t('store.lookbook.view')}>
+            <button
+              ref={cardsButton}
+              type="button"
+              aria-pressed={view === 'cards'}
+              onClick={() => setView('cards')}
+            >
+              {t('store.lookbook.view.cards')}
+            </button>
+            <button type="button" aria-pressed={view === 'scene'} onClick={() => setView('scene')}>
+              {t('store.lookbook.view.scene')}
+            </button>
+          </div>
+        )}
       </div>
       {query ? (
         <div className="catalog-query">
@@ -185,9 +225,19 @@ export function Collection({
           onReset={resetFilters}
         />
       </aside>
-      {showLookbook && showEditorial && !error && <CollectionLookbook />}
       <CatalogResults
-        showDetails={showEditorial}
+        showDetails={!showCampaign && showEditorial}
+        campaign={showCampaign}
+        scene={
+          sceneView ? (
+            <CollectionScene
+              products={matchingColors}
+              modelCount={visible.length}
+              onSelect={onSelect}
+              onShowCards={showCards}
+            />
+          ) : undefined
+        }
         models={visible}
         loading={loading}
         error={error}

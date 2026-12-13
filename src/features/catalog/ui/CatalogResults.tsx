@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { CatalogDetail } from './CatalogDetail';
 import { catalogPresentation } from '../../../entities/product/model/catalog-presentation';
 import { BrandIcon } from '../../../shared/ui/BrandIcon';
@@ -5,6 +6,7 @@ import { useI18n } from '../../../shared/i18n/useI18n';
 import type { Product } from '../../../entities/product/model/types';
 import { modelKey } from '../../../entities/product/model/variants';
 import { ProductCard } from '../../../entities/product/ui/ProductCard';
+import { campaignImageDirectory, campaignLookFor } from '../model/campaign';
 
 interface Props {
   models: { product: Product; colors: number; favorite: boolean }[];
@@ -13,6 +15,8 @@ interface Props {
   hasFavorites: boolean;
   favoritesOnly: boolean;
   showDetails?: boolean;
+  campaign?: boolean;
+  scene?: ReactNode;
   onRetry: () => void;
   onReset: () => void;
   onFavorite: (product: Product) => void;
@@ -26,6 +30,8 @@ export function CatalogResults({
   hasFavorites,
   favoritesOnly,
   showDetails = true,
+  campaign = false,
+  scene,
   onRetry,
   onReset,
   onFavorite,
@@ -45,7 +51,7 @@ export function CatalogResults({
   if (loading)
     return (
       <div
-        className="product-grid catalog-gallery"
+        className={'product-grid catalog-gallery' + (campaign ? ' catalog-gallery--campaign' : '')}
         aria-label={t('Загрузка товаров')}
         aria-busy="true"
       >
@@ -76,6 +82,8 @@ export function CatalogResults({
       </div>
     );
   }
+  if (scene) return scene;
+
   const detailProduct =
     showDetails && !favoritesOnly && models.length >= 3
       ? models.find(({ product }) => catalogPresentation(product.image)?.detail)?.product
@@ -85,26 +93,48 @@ export function CatalogResults({
     <div
       className={
         'product-grid catalog-gallery' +
+        (campaign ? ' catalog-gallery--campaign' : '') +
         (detailProduct && detailImage ? ' catalog-gallery--editorial' : '')
       }
     >
-      {models.map(({ product, colors, favorite }, index) => (
-        <ProductCard
-          key={modelKey(product)}
-          product={product}
-          colors={colors}
-          position={index + 1}
-          priority={index < 2}
-          favorite={favorite}
-          onFavorite={() => onFavorite(product)}
-          onOpen={() => onSelect(product)}
-          detail={
-            product.id === detailProduct?.id && detailImage ? (
-              <CatalogDetail product={product} image={detailImage} onSelect={onSelect} />
-            ) : undefined
-          }
-        />
-      ))}
+      {models.map(({ product, colors, favorite }, index) => {
+        const look = campaign ? campaignLookFor(product.id) : undefined;
+        const cover = look && `${campaignImageDirectory}/${look.image}`;
+        return (
+          <ProductCard
+            key={modelKey(product)}
+            product={product}
+            colors={colors}
+            position={index + 1}
+            priority={index < 2}
+            favorite={favorite}
+            showVariantColor={campaign}
+            onFavorite={() => onFavorite(product)}
+            onOpen={() => onSelect(product)}
+            cover={
+              cover && (
+                <img
+                  className="campaign-cover"
+                  data-look={look?.image}
+                  src={`${cover}-768.webp`}
+                  srcSet={`${cover}-384.webp 384w, ${cover}-768.webp 768w`}
+                  sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1439px) 45vw, 642px"
+                  alt={t(product.name)}
+                  width={768}
+                  height={960}
+                  loading={index < 2 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              )
+            }
+            detail={
+              product.id === detailProduct?.id && detailImage ? (
+                <CatalogDetail product={product} image={detailImage} onSelect={onSelect} />
+              ) : undefined
+            }
+          />
+        );
+      })}
     </div>
   );
 }

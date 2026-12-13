@@ -36,7 +36,7 @@ it('shares the catalog scenery and one persistent actor across wishlist and orde
 
   fireEvent.click(nav.getByRole('link', { name: 'Обране' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Обране' })).toBeTruthy();
-  expect(screen.queryByRole('region', { name: 'Образи колекції' })).toBeNull();
+  expect(screen.queryByRole('group', { name: 'Вигляд каталогу' })).toBeNull();
   expect(container.querySelector('.store-intro--compact')).toBeNull();
   expect(container.querySelector('.brand-actor')).toBe(actor);
 
@@ -51,7 +51,7 @@ it('shares the catalog scenery and one persistent actor across wishlist and orde
   expect(screen.getByRole('heading', { level: 1, name: 'Order history' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Back to collection' }));
   expect(screen.getByRole('heading', { level: 1, name: 'The Four Horseman' })).toBeTruthy();
-  expect(screen.getByRole('region', { name: 'Collection looks' })).toBeTruthy();
+  expect(screen.getByRole('group', { name: 'Catalogue view' })).toBeTruthy();
   expect(container.querySelector('.brand-actor')).toBe(actor);
   expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2);
 });

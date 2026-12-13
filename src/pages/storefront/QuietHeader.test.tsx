@@ -65,9 +65,11 @@ it('keeps the header neutral and exposes the language control without a search o
   fireEvent.click(screen.getByRole('menuitemradio', { name: 'EN' }));
   expect(document.documentElement.lang).toBe('en');
   expect(screen.getByRole('heading', { name: 'The Four Horseman' })).toBeTruthy();
-  const lookbook = within(screen.getByRole('region', { name: 'Collection looks' }));
-  expect(lookbook.getAllByRole('img')).toHaveLength(4);
-  expect(lookbook.getByText('Burgundy')).toBeTruthy();
+  const view = within(screen.getByRole('group', { name: 'Catalogue view' }));
+  expect(view.getByRole('button', { name: 'Cards' }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('img', { name: 'Contrast-trim sweater' }).getAttribute('src')).toContain(
+    '/the-four-horseman/ecru-768.webp',
+  );
   expect(document.body.textContent).not.toMatch(/Free delivery|T-shirts and knitwear/);
   fireEvent.click(screen.getByRole('button', { name: 'View Contrast-trim sweater' }));
   expect(screen.getByRole('dialog').textContent).toContain('6,000 ₴');
@@ -76,19 +78,69 @@ it('keeps the header neutral and exposes the language control without a search o
 it('shows only real categories, keeps them during search, and clears contextual search on reset', async () => {
   render(<StorefrontPage />);
   await screen.findByRole('heading', { name: 'Светр із кантом' });
-  expect(screen.getByRole('region', { name: 'Образи колекції' })).toBeTruthy();
+  expect(screen.getByRole('group', { name: 'Вигляд каталогу' })).toBeTruthy();
   const categories = within(screen.getByRole('group', { name: 'Вибрати категорію' }));
   expect(categories.queryByRole('button', { name: 'Футболки' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Фільтри' }));
   const search = screen.getByRole('searchbox', { name: 'Пошук у колекції' });
   fireEvent.change(search, { target: { value: 'nothing matches' } });
   expect(screen.getByRole('heading', { name: 'Товарів не знайдено' })).toBeTruthy();
-  expect(screen.queryByRole('region', { name: 'Образи колекції' })).toBeNull();
+  expect(screen.queryByRole('region', { name: 'Товари на сцені' })).toBeNull();
   expect(categories.getByRole('button', { name: 'Светри' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Скинути фільтри' }));
   expect((search as HTMLInputElement).value).toBe('');
   expect(screen.getByRole('heading', { name: 'Светр із кантом' })).toBeTruthy();
-  expect(screen.getByRole('region', { name: 'Образи колекції' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Картки' }).getAttribute('aria-pressed')).toBe('true');
+});
+
+it('opens the exact campaign variant from its pin and retains the filtered results in both views', async () => {
+  const blackTee: Product = {
+    ...knit,
+    id: 'vf-tee-01',
+    modelId: 'vf-tee',
+    modelName: 'Футболка Le Fou',
+    slug: 'le-fou-tee',
+    name: 'Чёрная футболка',
+    category: 'tees',
+    color: 'Чёрный',
+    colorHex: '#20201f',
+    image: '/images/clo/tee-noir-front.webp',
+    price: 1800,
+  };
+  const whiteTee: Product = {
+    ...blackTee,
+    id: 'vf-tee-02',
+    slug: 'le-fou-tee-blanc',
+    name: 'Белая футболка',
+    color: 'Белый',
+    colorHex: '#eeede7',
+    image: '/images/clo/tee-blanc-front.webp',
+  };
+  products = [knit, blackTee, whiteTee];
+  render(<StorefrontPage />);
+  await screen.findByRole('heading', { name: 'Футболка Le Fou' });
+  fireEvent.click(screen.getByRole('button', { name: 'Сцена' }));
+  const scene = screen.getByRole('region', { name: 'Товари на сцені' });
+  expect(screen.queryByRole('heading', { name: 'Футболка Le Fou' })).toBeNull();
+  const pin = within(scene).getByRole('button', { name: 'Показати Футболка Le Fou · Чорний' });
+  fireEvent.click(pin);
+  expect(pin.getAttribute('aria-pressed')).toBe('true');
+  const preview = within(scene).getByRole('group', { name: 'Футболка Le Fou' });
+  expect(within(preview).getByText('Чорний')).toBeTruthy();
+  expect(within(preview).getByText(/1\s800/)).toBeTruthy();
+  fireEvent.click(within(preview).getByRole('button', { name: 'Закрити перегляд товару' }));
+  expect(pin.getAttribute('aria-pressed')).toBe('false');
+  expect(document.activeElement).toBe(pin);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Фільтри' }));
+  const search = screen.getByRole('searchbox', { name: 'Пошук у колекції' });
+  fireEvent.change(search, { target: { value: 'біла' } });
+  expect(screen.queryByRole('region', { name: 'Товари на сцені' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Усі товари в картках' }));
+  expect(screen.getByRole('button', { name: 'Картки' }).getAttribute('aria-pressed')).toBe('true');
+  expect((search as HTMLInputElement).value).toBe('біла');
+  const white = screen.getByRole('img', { name: 'Біла футболка' });
+  expect(white.getAttribute('src')).not.toContain('/the-four-horseman/');
 });
 
 it('has no assortment promises with an empty catalog', async () => {
