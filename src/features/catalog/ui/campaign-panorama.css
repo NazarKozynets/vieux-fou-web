@@ -1,0 +1,40 @@
+.store-site:has(.campaign-scene) {
+  overflow-x: clip;
+}
+
+.campaign-scene .campaign-scene-frame {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+@media (min-width: 768px) {
+  .campaign-scene .campaign-scene-frame {
+    aspect-ratio: auto;
+    background: #08141d url('/images/collections/the-four-horseman/scene-panorama.webp') center
+      bottom / cover no-repeat;
+  }
+
+  .campaign-scene .campaign-scene-canvas {
+    position: relative;
+    inset: auto;
+    width: min(calc(100% - 64px), 1312px);
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .campaign-scene .campaign-scene-image {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 24px,
+      #000 calc(100% - 24px),
+      transparent
+    );
+  }
+}
+
+@media (min-width: 1200px) {
+  .campaign-scene .campaign-scene-canvas {
+    width: min(calc(100% - 128px), 1312px);
+  }
+}
