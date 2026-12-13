@@ -221,6 +221,21 @@ input::placeholder {
     height: 216px;
     align-self: center;
   }
+  .store-site:has(.catalog-heading--scene)::before {
+    height: 300px;
+  }
+  .store-site:has(.catalog-heading--scene) .store-intro {
+    min-height: 164px;
+    align-items: center;
+    padding-block: 10px;
+  }
+  .store-site:has(.catalog-heading--scene) .store-intro::after {
+    bottom: 8px;
+    width: 96px;
+  }
+  .store-site:has(.catalog-heading--scene) .store-sections {
+    column-gap: 10px;
+  }
 }
 @media (max-width: 359px) {
   .store-intro {

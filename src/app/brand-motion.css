@@ -159,6 +159,16 @@
   .store-intro-copy {
     max-width: 65%;
   }
+  .store-site:has(.catalog-heading--scene) :is(.brand-actor, .brand-actor-trigger) {
+    --actor-width: 96px;
+    --actor-home-x: calc(var(--home-x) + 24px);
+
+    top: 80px;
+  }
+  .store-site:has(.catalog-heading--scene) .brand-actor {
+    --sweater-toss-midpoint-y: -42px;
+    --sweater-toss-end-y: -18px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .old-man-sprite {

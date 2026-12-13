@@ -384,6 +384,10 @@
     padding-block-end: 0;
   }
 
+  .catalog-heading--scene .category-rail {
+    display: none;
+  }
+
   .catalog-gallery.catalog-gallery--campaign {
     grid-template-columns: minmax(0, 1fr);
   }
