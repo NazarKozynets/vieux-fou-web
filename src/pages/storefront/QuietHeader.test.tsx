@@ -47,7 +47,7 @@ afterEach(() => {
 
 it('keeps the header neutral and exposes the language control without a search or shipping strip', async () => {
   render(<StorefrontPage />);
-  await screen.findByRole('heading', { name: 'Светр із кантом' });
+  await screen.findByRole('region', { name: 'Товари на сцені' });
   const header = within(screen.getByRole('banner'));
   expect(header.queryByRole('button', { name: 'Пошук товарів' })).toBeNull();
   expect(document.querySelector('.store-delivery-strip')).toBeNull();
@@ -66,6 +66,8 @@ it('keeps the header neutral and exposes the language control without a search o
   expect(document.documentElement.lang).toBe('en');
   expect(screen.getByRole('heading', { name: 'The Four Horseman' })).toBeTruthy();
   const view = within(screen.getByRole('group', { name: 'Catalogue view' }));
+  expect(view.getByRole('button', { name: 'Scene' }).getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(view.getByRole('button', { name: 'Cards' }));
   expect(view.getByRole('button', { name: 'Cards' }).getAttribute('aria-pressed')).toBe('true');
   expect(screen.getByRole('img', { name: 'Contrast-trim sweater' }).getAttribute('src')).toContain(
     '/the-four-horseman/ecru-768.webp',
@@ -77,7 +79,7 @@ it('keeps the header neutral and exposes the language control without a search o
 
 it('shows only real categories, keeps them during search, and clears contextual search on reset', async () => {
   render(<StorefrontPage />);
-  await screen.findByRole('heading', { name: 'Светр із кантом' });
+  await screen.findByRole('region', { name: 'Товари на сцені' });
   expect(screen.getByRole('group', { name: 'Вигляд каталогу' })).toBeTruthy();
   const categories = within(screen.getByRole('group', { name: 'Вибрати категорію' }));
   expect(categories.queryByRole('button', { name: 'Футболки' })).toBeNull();
@@ -89,8 +91,8 @@ it('shows only real categories, keeps them during search, and clears contextual 
   expect(categories.getByRole('button', { name: 'Светри' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Скинути фільтри' }));
   expect((search as HTMLInputElement).value).toBe('');
-  expect(screen.getByRole('heading', { name: 'Светр із кантом' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Картки' }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('region', { name: 'Товари на сцені' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Сцена' }).getAttribute('aria-pressed')).toBe('true');
 });
 
 it('opens the exact campaign variant from its pin and retains the filtered results in both views', async () => {
@@ -118,9 +120,7 @@ it('opens the exact campaign variant from its pin and retains the filtered resul
   };
   products = [knit, blackTee, whiteTee];
   render(<StorefrontPage />);
-  await screen.findByRole('heading', { name: 'Футболка Le Fou' });
-  fireEvent.click(screen.getByRole('button', { name: 'Сцена' }));
-  const scene = screen.getByRole('region', { name: 'Товари на сцені' });
+  const scene = await screen.findByRole('region', { name: 'Товари на сцені' });
   expect(screen.queryByRole('heading', { name: 'Футболка Le Fou' })).toBeNull();
   const pin = within(scene).getByRole('button', { name: 'Показати Футболка Le Fou · Чорний' });
   fireEvent.click(pin);
@@ -154,6 +154,7 @@ it('has no assortment promises with an empty catalog', async () => {
 
 it('preserves a favorite through reload and language changes and removes it on a second click', async () => {
   const first = render(<StorefrontPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Картки' }));
   await screen.findByRole('heading', { name: 'Светр із кантом' });
   fireEvent.click(screen.getByRole('button', { name: 'До обраного: Светр із кантом' }));
   expect(
@@ -163,6 +164,7 @@ it('preserves a favorite through reload and language changes and removes it on a
   ).toBe('true');
   first.unmount();
   render(<StorefrontPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Картки' }));
   await screen.findByRole('heading', { name: 'Светр із кантом' });
   expect(
     screen

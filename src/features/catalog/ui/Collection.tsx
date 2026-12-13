@@ -54,7 +54,7 @@ export function Collection({
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [view, setView] = useState<'cards' | 'scene'>('cards');
+  const [view, setView] = useState<'cards' | 'scene'>('scene');
   const sceneView = showCampaign && view === 'scene';
   const cardsButton = useRef<HTMLButtonElement>(null);
   const availableCategories = getAvailableCategories(products);

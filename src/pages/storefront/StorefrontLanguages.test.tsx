@@ -49,6 +49,7 @@ afterEach(() => {
 
 it('switches the whole storefront and metadata, including product copy, to English', async () => {
   render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Картки' }));
   await screen.findByRole('heading', { name: 'Чорна футболка' });
   fireEvent.click(screen.getByRole('button', { name: /^Мова сайту(?: |$)/ }));
   fireEvent.click(screen.getByRole('menuitemradio', { name: 'EN' }));
@@ -77,7 +78,7 @@ it('keeps bag contents and entered checkout details across language changes', as
     JSON.stringify({ version: 1, items: [{ productId: product.id, size: 'M', quantity: 1 }] }),
   );
   render(<App />);
-  await screen.findByRole('heading', { name: 'Чорна футболка' });
+  await screen.findByRole('region', { name: 'Товари на сцені' });
   fireEvent.click(screen.getByRole('button', { name: 'Відкрити кошик, товарів: 1' }));
   fireEvent.click(screen.getByRole('button', { name: 'ОФОРМИТИ ЗАМОВЛЕННЯ' }));
   fireEvent.change(screen.getByLabelText('Ім’я та прізвище'), {

@@ -109,6 +109,7 @@ it('groups legacy color IDs, displays actual measurements and updates the detail
   );
   vi.stubGlobal('fetch', fetchMock);
   render(<StorefrontPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Картки' }));
 
   const heading = await screen.findByRole('heading', { name: 'Футболка Le Fou' });
   expect(screen.getAllByRole('heading', { name: 'Футболка Le Fou' })).toHaveLength(1);
@@ -182,6 +183,7 @@ it('rereads an invalidated snapshot after HTTP recovers even while the socket st
     return Response.json([{ ...black, availability: [{ size: 'M', available }] }]);
   });
   render(<StorefrontPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Картки' }));
   const heading = await screen.findByRole('heading', { name: 'Футболка Le Fou' });
   fireEvent.click(within(heading).getByRole('button'));
   const socket = CatalogSocket.connections[0];
@@ -214,6 +216,7 @@ it('uses the HTTP fallback when no WebSocket is available', async () => {
   await act(async () => {
     render(<StorefrontPage />);
   });
+  fireEvent.click(screen.getByRole('button', { name: 'Картки' }));
   fireEvent.click(
     within(screen.getByRole('heading', { name: 'Футболка Le Fou' })).getByRole('button'),
   );
@@ -236,6 +239,7 @@ it('keeps the selected published color open and closes a model that is fully unp
     ),
   );
   render(<StorefrontPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Картки' }));
   const heading = await screen.findByRole('heading', { name: 'Футболка Le Fou' });
   fireEvent.click(within(heading).getByRole('button'));
   const dialog = screen.getByRole('dialog');
