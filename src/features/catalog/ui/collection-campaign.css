@@ -112,6 +112,10 @@
   height: 100%;
 }
 
+.campaign-hotspot {
+  position: absolute;
+}
+
 .campaign-pin {
   position: absolute;
   display: grid;
@@ -140,9 +144,45 @@
 }
 
 .campaign-pin:hover span,
-.campaign-pin[aria-pressed='true'] span {
+.campaign-pin[data-previewed='true'] span {
   background: var(--button-fill);
   color: var(--on-button);
+}
+
+.campaign-preview-leader {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.campaign-preview-leader line {
+  opacity: 0;
+  stroke: var(--ink);
+  stroke-width: 1;
+  transition: opacity 180ms ease;
+}
+
+.campaign-preview-leader[data-open='true'] line[data-positioned] {
+  opacity: 0.8;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.campaign-preview-slot {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  transition: display 180ms allow-discrete;
+}
+
+.campaign-preview-slot[data-open='false'] {
+  display: none;
 }
 
 .campaign-preview {
@@ -154,6 +194,32 @@
   padding: 16px;
   border: 1px solid var(--line);
   background: var(--paper);
+  opacity: 0;
+  transform: translateY(5px);
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    visibility 180ms allow-discrete;
+  visibility: hidden;
+}
+
+.campaign-preview-slot[data-open='true']:is(:not([data-obscured]), :focus-within)
+  .campaign-preview {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  visibility: visible;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+.campaign-preview-slot[data-obscured]:not(:focus-within) .campaign-preview {
+  visibility: hidden;
+  transition: none;
 }
 
 .campaign-preview-image {
@@ -220,12 +286,67 @@
   outline-offset: 2px;
 }
 
-@media (min-width: 1024px) {
-  .campaign-preview {
+@media (min-width: 1024px) and (min-height: 340px) {
+  .campaign-preview-rail {
     position: absolute;
-    z-index: 1;
-    inset: 16px 22% auto auto;
-    width: min(340px, 38%);
+    z-index: 2;
+    inset: 0 18.5% 0 auto;
+    width: min(340px, 34%);
+    padding-top: 12px;
+    pointer-events: none;
+  }
+
+  .campaign-preview-slot {
+    --campaign-preview-offset: calc(var(--storefront-masthead-visible-height, 80px) + 12px);
+
+    position: sticky;
+    top: var(--campaign-preview-offset);
+  }
+
+  .campaign-preview-slot[data-obscured]:focus-within {
+    position: fixed;
+    inset: var(--campaign-preview-offset) auto auto var(--campaign-preview-dock-left);
+    width: var(--campaign-preview-dock-width);
+  }
+
+  .campaign-preview {
+    max-block-size: calc(100dvh - var(--campaign-preview-offset) - 12px);
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 700px) {
+  .campaign-preview-slot {
+    --campaign-preview-offset: calc(var(--storefront-masthead-visible-height, 380px) + 12px);
+  }
+}
+
+@media (max-width: 1023px) and (min-height: 340px) and (any-hover: hover) {
+  .campaign-preview-slot {
+    position: fixed;
+    inset: auto 18.5% 12px auto;
+    width: min(340px, 34vw);
+  }
+
+  .campaign-preview {
+    max-block-size: calc(100dvh - var(--storefront-masthead-visible-height, 80px) - 24px);
+    overflow-y: auto;
+  }
+
+  @media (max-width: 767px) {
+    .campaign-preview-slot {
+      inset: var(--campaign-preview-floating-top, auto) 12px auto;
+      width: min(340px, calc(100% - 24px));
+      margin-inline: auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campaign-preview-leader line,
+  .campaign-preview-slot,
+  .campaign-preview {
+    transition: none;
   }
 }
 
