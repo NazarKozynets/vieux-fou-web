@@ -6,6 +6,8 @@ The frontend refactor preserves the existing local files in `public/`, including
 
 The older local PNG campaign/product assets under `public/images` are retained for compatibility and provenance. No remote image hotlinks or replacement brand marks were introduced. The later user-approved mist/oil preview adds two generated illustration assets under `public/images/brand`; their prompts, source references and hashes are recorded in [mist-oil-preview.md](mist-oil-preview.md). These are brand illustrations, not product photographs.
 
+**The Four Horseman** uses four ImageGen campaign crops under `public/images/collections/the-four-horseman`. Each derives from its corresponding panel in the approved four-look layout and the [owner-supplied four riders artwork](design/references/four-horseman.png). Burgundy, ecru, graphite and black are editorial looks. The 384px and 768px WebP versions are sized for the storefront grids.
+
 Font assets are bundled locally through Fontsource; the existing SIL Open Font License files remain available at:
 
 - `public/EB-Garamond-LICENSE.txt`

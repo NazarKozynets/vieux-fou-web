@@ -8,6 +8,7 @@ import type { Category, Product, Size } from '../../../entities/product/model/ty
 import { CatalogFilters } from './CatalogFilters';
 import { CatalogResults } from './CatalogResults';
 import { CategoryRail } from './CategoryRail';
+import { CollectionLookbook } from './CollectionLookbook';
 import { filterProducts, type CatalogSort } from '../model/filter-products';
 import { getAvailableCategories } from '../../../entities/product/model/available-categories';
 import { groupByModel, modelKey } from '../../../entities/product/model/variants';
@@ -23,6 +24,7 @@ interface Props {
   onCategory: (category: 'all' | Category) => void;
   favorites: Set<string>;
   favoritesOnly: boolean;
+  showLookbook?: boolean;
   onShowAll: () => void;
   onFavorite: (product: Product) => void;
   onSelect: (product: Product) => void;
@@ -38,6 +40,7 @@ export function Collection({
   onCategory,
   favorites,
   favoritesOnly,
+  showLookbook = false,
   onShowAll,
   onFavorite,
   onSelect,
@@ -89,6 +92,12 @@ export function Collection({
     visible.sort((a, b) => direction * (a.product.price - b.product.price));
   }
   const filterCount = sizes.length + Number(minPrice !== '') + Number(maxPrice !== '');
+  const showEditorial =
+    !favoritesOnly &&
+    effectiveCategory === 'all' &&
+    !query.trim() &&
+    !filterCount &&
+    sort === 'featured';
   function resetFilters() {
     onQuery('');
     setSizes([]);
@@ -176,14 +185,9 @@ export function Collection({
           onReset={resetFilters}
         />
       </aside>
+      {showLookbook && showEditorial && !error && <CollectionLookbook />}
       <CatalogResults
-        showDetails={
-          !favoritesOnly &&
-          effectiveCategory === 'all' &&
-          !query.trim() &&
-          !filterCount &&
-          sort === 'featured'
-        }
+        showDetails={showEditorial}
         models={visible}
         loading={loading}
         error={error}

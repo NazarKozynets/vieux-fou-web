@@ -36,6 +36,7 @@ it('shares the catalog scenery and one persistent actor across wishlist and orde
 
   fireEvent.click(nav.getByRole('link', { name: 'Обране' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Обране' })).toBeTruthy();
+  expect(screen.queryByRole('region', { name: 'Образи колекції' })).toBeNull();
   expect(container.querySelector('.store-intro--compact')).toBeNull();
   expect(container.querySelector('.brand-actor')).toBe(actor);
 
@@ -49,7 +50,8 @@ it('shares the catalog scenery and one persistent actor across wishlist and orde
   act(() => setLocale('en'));
   expect(screen.getByRole('heading', { level: 1, name: 'Order history' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Back to collection' }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Collection' })).toBeTruthy();
+  expect(screen.getByRole('heading', { level: 1, name: 'The Four Horseman' })).toBeTruthy();
+  expect(screen.getByRole('region', { name: 'Collection looks' })).toBeTruthy();
   expect(container.querySelector('.brand-actor')).toBe(actor);
   expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2);
 });
@@ -112,6 +114,6 @@ it('handles the home link once and leaves modified clicks to the browser', async
   });
   expect(ordinary.defaultPrevented).toBe(true);
   expect(new URLSearchParams(window.location.search).has('view')).toBe(false);
-  expect(screen.getByRole('heading', { level: 1, name: 'Колекція' })).toBeTruthy();
+  expect(screen.getByRole('heading', { level: 1, name: 'The Four Horseman' })).toBeTruthy();
   await screen.findByText('Товарів не знайдено');
 });

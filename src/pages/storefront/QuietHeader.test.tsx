@@ -64,7 +64,10 @@ it('keeps the header neutral and exposes the language control without a search o
   fireEvent.click(header.getByRole('button', { name: /^Мова сайту(?: |$)/ }));
   fireEvent.click(screen.getByRole('menuitemradio', { name: 'EN' }));
   expect(document.documentElement.lang).toBe('en');
-  expect(screen.getByRole('heading', { name: 'Collection' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'The Four Horseman' })).toBeTruthy();
+  const lookbook = within(screen.getByRole('region', { name: 'Collection looks' }));
+  expect(lookbook.getAllByRole('img')).toHaveLength(4);
+  expect(lookbook.getByText('Burgundy')).toBeTruthy();
   expect(document.body.textContent).not.toMatch(/Free delivery|T-shirts and knitwear/);
   fireEvent.click(screen.getByRole('button', { name: 'View Contrast-trim sweater' }));
   expect(screen.getByRole('dialog').textContent).toContain('6,000 ₴');
@@ -73,16 +76,19 @@ it('keeps the header neutral and exposes the language control without a search o
 it('shows only real categories, keeps them during search, and clears contextual search on reset', async () => {
   render(<StorefrontPage />);
   await screen.findByRole('heading', { name: 'Светр із кантом' });
+  expect(screen.getByRole('region', { name: 'Образи колекції' })).toBeTruthy();
   const categories = within(screen.getByRole('group', { name: 'Вибрати категорію' }));
   expect(categories.queryByRole('button', { name: 'Футболки' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Фільтри' }));
   const search = screen.getByRole('searchbox', { name: 'Пошук у колекції' });
   fireEvent.change(search, { target: { value: 'nothing matches' } });
   expect(screen.getByRole('heading', { name: 'Товарів не знайдено' })).toBeTruthy();
+  expect(screen.queryByRole('region', { name: 'Образи колекції' })).toBeNull();
   expect(categories.getByRole('button', { name: 'Светри' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Скинути фільтри' }));
   expect((search as HTMLInputElement).value).toBe('');
   expect(screen.getByRole('heading', { name: 'Светр із кантом' })).toBeTruthy();
+  expect(screen.getByRole('region', { name: 'Образи колекції' })).toBeTruthy();
 });
 
 it('has no assortment promises with an empty catalog', async () => {

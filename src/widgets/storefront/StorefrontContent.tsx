@@ -6,7 +6,7 @@ import { storefrontHref, type StorefrontView } from '../../shared/lib/storefront
 import './storefront.css';
 
 const sections = [
-  { id: 'catalog', label: 'store.nav.catalog', title: 'Коллекция' },
+  { id: 'catalog', label: 'store.nav.catalog', title: 'store.lookbook.title' },
   { id: 'wishlist', label: 'Избранное', title: 'Избранное' },
   { id: 'orders', label: 'store.nav.orders', title: 'history.title' },
 ] as const;
@@ -24,7 +24,12 @@ export function StorefrontContent({ view, onNavigate, catalog }: Props) {
     <section id="collection" className="catalog store-container" aria-labelledby="catalog-title">
       <div className="store-intro">
         <div className="store-intro-copy">
-          <h1 id="catalog-title">{t(current.title)}</h1>
+          <h1
+            id="catalog-title"
+            className={view === 'catalog' ? 'store-collection-title' : undefined}
+          >
+            {t(current.title)}
+          </h1>
           <nav className="store-sections" aria-label={t('store.sections')}>
             {sections.map((section) => (
               <a
@@ -52,7 +57,7 @@ export function StorefrontContent({ view, onNavigate, catalog }: Props) {
       </div>
       {/* Keep catalog controls mounted so a visit to order history preserves filters. */}
       <div hidden={view === 'orders'}>
-        <Collection {...catalog} />
+        <Collection {...catalog} showLookbook={view === 'catalog'} />
       </div>
       {view === 'orders' ? (
         <OrderHistory products={catalog.products} onCatalog={() => onNavigate('catalog')} />

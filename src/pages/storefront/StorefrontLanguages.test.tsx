@@ -52,7 +52,7 @@ it('switches the whole storefront and metadata, including product copy, to Engli
   await screen.findByRole('heading', { name: 'Чорна футболка' });
   fireEvent.click(screen.getByRole('button', { name: /^Мова сайту(?: |$)/ }));
   fireEvent.click(screen.getByRole('menuitemradio', { name: 'EN' }));
-  expect(screen.getByRole('heading', { name: 'Collection' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'The Four Horseman' })).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'Black T-shirt' })).toBeTruthy();
   expect(document.documentElement.lang).toBe('en');
   expect(document.title).toBe('VIEUX FOU');

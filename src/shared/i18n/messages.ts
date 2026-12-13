@@ -5,6 +5,28 @@ export const messages: Record<string, readonly [uk: string, en: string]> = {
   'store.skip': ['Перейти до вмісту', 'Skip to content'],
   'store.nav.catalog': ['Каталог', 'Catalog'],
   'store.nav.orders': ['Замовлення', 'Orders'],
+  'store.lookbook.title': ['The Four Horseman', 'The Four Horseman'],
+  'store.lookbook.label': ['Образи колекції', 'Collection looks'],
+  'store.lookbook.burgundy': ['Бордо', 'Burgundy'],
+  'store.lookbook.burgundy.alt': [
+    'Бордове худі з принтом метелика та каштановий кінь',
+    'Burgundy hoodie with a moth print and a chestnut horse',
+  ],
+  'store.lookbook.ecru': ['Молочний', 'Ecru'],
+  'store.lookbook.ecru.alt': [
+    'Молочний світшот із монограмою та білий кінь',
+    'Ecru sweatshirt with a monogram and a white horse',
+  ],
+  'store.lookbook.graphite': ['Графіт', 'Graphite'],
+  'store.lookbook.graphite.alt': [
+    'Графітове худі та грива чорного коня',
+    'Graphite hoodie and the mane of a black horse',
+  ],
+  'store.lookbook.black': ['Чорний', 'Black'],
+  'store.lookbook.black.alt': [
+    'Чорна футболка зі світлою монограмою та сивий кінь',
+    'Black T-shirt with a light monogram and a grey horse',
+  ],
   'history.title': ['Історія замовлень', 'Order history'],
   'history.count': ['Замовлень: {0}', 'Orders: {0}'],
   'history.scope': ['На цьому пристрої', 'On this device'],
