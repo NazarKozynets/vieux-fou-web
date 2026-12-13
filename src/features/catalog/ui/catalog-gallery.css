@@ -8,9 +8,14 @@ html:has(.catalog-gallery, .campaign-scene) {
     scroll-padding-top: 80px;
   }
 }
-@media (min-width: 1024px) and (min-height: 700px) {
-  html:has(.catalog-gallery, .campaign-scene) {
-    scroll-padding-top: 396px;
+@media (min-width: 1024px) and (min-height: 600px) {
+  html:has(.store-site) {
+    scroll-padding-top: calc(var(--storefront-masthead-visible-height, 80px) + 16px);
+    scroll-padding-bottom: 20px;
+  }
+  html:has(.store-site) :is(.catalog, .catalog-heading, .history-order-details summary) {
+    /* The root's scroll padding already accounts for the pinned layers. */
+    scroll-margin-top: 0;
   }
 }
 

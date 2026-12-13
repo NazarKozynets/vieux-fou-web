@@ -1,4 +1,10 @@
 /* Preview art direction. Remove this import to restore the paper boutique palette. */
+@property --storefront-masthead-visible-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 80px;
+}
+
 :root {
   color-scheme: dark;
   --paper: #202e35;
@@ -13,6 +19,7 @@
   --button-fill: #71434d;
   --on-button: #f5ece4;
   --atmosphere: url('/images/brand/fog-oil.png');
+  --storefront-masthead-visible-height: 80px;
 }
 
 .store-site {
@@ -174,6 +181,9 @@ input::placeholder {
   }
 }
 @media (max-width: 767px) {
+  :root {
+    --storefront-masthead-visible-height: 64px;
+  }
   :lang(en) .store-intro h1 {
     font-size: clamp(28px, 7.7vw, 36px);
     letter-spacing: 0.015em;
@@ -218,45 +228,64 @@ input::placeholder {
   }
 }
 
-/* Keep the complete collection masthead visible without polling scroll or
-   changing the actor's viewport-based route. Short screens need room for items. */
-@media (min-width: 1024px) and (min-height: 700px) {
-  .store-site {
+/* Reserve the full intro in flow. Only the fixed layers follow the scroll timeline. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  :root {
     --pinned-intro-height: 300px;
     --pinned-masthead-height: calc(80px + var(--pinned-intro-height));
+    --storefront-masthead-collapse-distance: 164px;
+    --storefront-masthead-visible-height: var(--pinned-masthead-height);
+  }
+  .store-site {
+    --storefront-masthead-collapse: calc(
+      var(--pinned-masthead-height) - var(--storefront-masthead-visible-height)
+    );
   }
   .store-site::before {
     position: fixed;
     inset: 0 0 auto;
-    height: var(--pinned-masthead-height);
+    height: var(--storefront-masthead-visible-height);
     z-index: 12;
     background-color: var(--page);
   }
   .store-site .catalog {
     padding-top: var(--pinned-intro-height);
   }
-  .store-site .catalog,
-  .store-site .catalog-heading {
-    scroll-margin-top: calc(var(--pinned-masthead-height) + 16px);
+  @supports not selector(html:has(.store-site)) {
+    .store-site .catalog,
+    .store-site .catalog-heading {
+      scroll-margin-top: calc(var(--pinned-masthead-height) + 16px);
+    }
   }
   .store-site .store-intro {
     position: fixed;
     inset: 80px 0 auto;
     z-index: 14;
     width: min(1440px, 100%);
-    height: var(--pinned-intro-height);
+    min-height: 0;
+    height: calc(var(--storefront-masthead-visible-height) - 80px);
     margin-inline: auto;
     padding-inline: 64px;
     pointer-events: none;
   }
   .store-site .store-intro-copy {
+    padding-block: max(4px, calc(24px - var(--storefront-masthead-collapse) / 7));
     pointer-events: auto;
+  }
+  .store-site .store-intro h1 {
+    font-size: calc(64px - var(--storefront-masthead-collapse) / 6);
+  }
+  .store-site .store-intro .store-intro-copy .store-collection-title {
+    font-size: max(32px, calc(clamp(42px, 4.17vw, 62px) - var(--storefront-masthead-collapse) / 8));
+  }
+  .store-site .store-intro .store-sections {
+    margin-top: calc(16px - var(--storefront-masthead-collapse) / 20);
   }
   .store-site .brand-actor-track,
   .store-site .brand-actor-controls {
     position: fixed;
     inset: 0 0 auto;
-    height: var(--pinned-masthead-height);
+    height: var(--storefront-masthead-visible-height);
   }
   .store-site .brand-actor-track {
     z-index: 13;
@@ -264,8 +293,28 @@ input::placeholder {
   .store-site .brand-actor-controls {
     z-index: 14;
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll(root block)) and (animation-range: 0px 1px) {
+      /* Match the scroll range to the height change so its lower edge follows the content. */
+      html:has(.store-site) {
+        animation: storefront-masthead-collapse linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px var(--storefront-masthead-collapse-distance);
+      }
+    }
+  }
 }
-@media (min-width: 1024px) and (max-width: 1199px) and (min-height: 700px) {
+
+@keyframes storefront-masthead-collapse {
+  to {
+    --storefront-masthead-visible-height: calc(
+      var(--pinned-masthead-height) - var(--storefront-masthead-collapse-distance)
+    );
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) and (min-height: 600px) {
   .store-site .store-intro {
     padding-inline: 32px;
   }

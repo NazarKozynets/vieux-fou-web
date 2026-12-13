@@ -51,6 +51,7 @@
 .brand-actor,
 .brand-actor-trigger {
   --actor-width: 176px;
+  --actor-home-x: var(--home-x);
 
   position: absolute;
   top: 105px;
@@ -58,7 +59,7 @@
   width: var(--actor-width);
   height: calc(var(--actor-width) * 1.5);
   transform: translateX(
-    calc(var(--home-x) * (1 - var(--progress)) + var(--edge-x) * var(--progress))
+    calc(var(--actor-home-x) * (1 - var(--progress)) + var(--edge-x) * var(--progress))
   );
 }
 .brand-actor {
@@ -122,6 +123,27 @@
   display: flex;
   align-items: center;
 }
+@media (min-width: 1024px) and (min-height: 600px) {
+  .store-site {
+    --actor-masthead-collapse: var(--storefront-masthead-collapse, 0px);
+  }
+  .store-site :is(.brand-actor, .brand-actor-trigger) {
+    --actor-width-shrink: calc(var(--actor-masthead-collapse) * 0.56);
+    --actor-width: calc(176px - var(--actor-width-shrink));
+    /* Keep the right edge at home and the original origin for the wall gesture. */
+    --actor-home-x: calc(var(--home-x) + var(--actor-width-shrink));
+
+    top: calc(105px - var(--actor-masthead-collapse) / 9);
+  }
+  .store-site .brand-actor[data-active='false'] {
+    /* The idle button and artwork share the live bounds during scroll. */
+    transition-property: none;
+  }
+  .store-site .brand-actor {
+    --sweater-toss-midpoint-y: calc(-68px + var(--actor-masthead-collapse) * 0.28);
+    --sweater-toss-end-y: calc(-25px + var(--actor-masthead-collapse) * 0.08);
+  }
+}
 @media (max-width: 767px) {
   .brand-actor,
   .brand-actor-trigger {
@@ -163,10 +185,10 @@
     opacity: 1;
   }
   45% {
-    transform: translate(153px, -68px) rotate(80deg);
+    transform: translate(153px, var(--sweater-toss-midpoint-y, -68px)) rotate(80deg);
   }
   to {
-    transform: translate(340px, -25px) rotate(200deg);
+    transform: translate(340px, var(--sweater-toss-end-y, -25px)) rotate(200deg);
     opacity: 1;
   }
 }
@@ -187,7 +209,7 @@
 }
 @keyframes actor-walk-left {
   from {
-    transform: translateX(var(--home-x));
+    transform: translateX(var(--actor-home-x));
   }
   to {
     transform: translateX(var(--edge-x));
@@ -198,7 +220,7 @@
     transform: translateX(var(--edge-x));
   }
   to {
-    transform: translateX(var(--home-x));
+    transform: translateX(var(--actor-home-x));
   }
 }
 /* Pose canvases include extra horizontal arm room; body height and foot baseline
