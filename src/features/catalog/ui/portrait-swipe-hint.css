@@ -1,0 +1,46 @@
+.portrait-swipe-hint {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 58%;
+  inset-inline: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 126px;
+  block-size: 52px;
+  margin-inline: auto;
+  transform: translateY(-50%);
+  visibility: hidden;
+  color: var(--ink, #ece9df);
+  pointer-events: none;
+}
+
+.portrait-swipe-hint svg {
+  filter: drop-shadow(0 1px 2px #111a1f);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-swipe-hint[data-visible='true'] {
+    visibility: visible;
+  }
+
+  .portrait-swipe-hint[data-visible='true'] svg {
+    animation: portrait-swipe-hint-slide 1000ms ease-in-out 2 both;
+  }
+}
+
+@keyframes portrait-swipe-hint-slide {
+  from {
+    opacity: 0;
+    transform: translateX(34px);
+  }
+
+  22%,
+  70% {
+    opacity: 0.75;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(-34px);
+  }
+}
