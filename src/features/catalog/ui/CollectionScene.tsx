@@ -13,14 +13,12 @@ import { modelKey } from '../../../entities/product/model/variants';
 import { useI18n } from '../../../shared/i18n/useI18n';
 import { money } from '../../../shared/lib/money';
 import { BrandIcon } from '../../../shared/ui/BrandIcon';
-import { campaignLooks } from '../model/campaign';
+import { campaignImageDirectory, campaignLooks } from '../model/campaign';
 import { MobileCollectionScene } from './MobileCollectionScene';
-import { PanoramaArtwork } from './PanoramaArtwork';
 
 interface Props {
   products: readonly Product[];
   modelCount: number;
-  motionEnabled?: boolean;
   onSelect: (product: Product) => void;
   onShowCards: () => void;
 }
@@ -28,6 +26,7 @@ interface Props {
 type Preview = { productId: string; mode: 'hover' | 'pinned' | 'closed' };
 const hoverCloseDelay = 420;
 const mobileSceneQuery = '(max-width: 767px)';
+const sceneImage = `${campaignImageDirectory}/gallop-poster`;
 
 function subscribeToSceneWidth(onChange: () => void) {
   const media = window.matchMedia?.(mobileSceneQuery);
@@ -151,7 +150,7 @@ function trackPreviewLeader(
   };
 }
 
-function PanoramaScene({ products, modelCount, motionEnabled, onSelect, onShowCards }: Props) {
+function PanoramaScene({ products, modelCount, onSelect, onShowCards }: Props) {
   const { t } = useI18n();
   const [preview, setPreview] = useState<Preview | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -271,7 +270,16 @@ function PanoramaScene({ products, modelCount, motionEnabled, onSelect, onShowCa
       <div className="campaign-scene-body" ref={bodyRef}>
         <div className="campaign-scene-frame" ref={frameRef}>
           <div className="campaign-scene-canvas">
-            <PanoramaArtwork motionEnabled={motionEnabled} />
+            <img
+              className="campaign-scene-image"
+              src={`${sceneImage}-2054.webp`}
+              srcSet={`${sceneImage}-1440.webp 1440w, ${sceneImage}-2054.webp 2054w`}
+              sizes="(max-width: 2054px) 100vw, 2054px"
+              alt={t('store.lookbook.scene.alt')}
+              width={2054}
+              height={766}
+              decoding="async"
+            />
             {pins.map(({ look, product }) => {
               const { left, top, width, height } = look.hotspot;
               const shown = open && product.id === activeId;

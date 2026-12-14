@@ -145,7 +145,6 @@ export function StorefrontPage() {
             },
             favorites: favoriteIds,
             favoritesOnly: view === 'wishlist',
-            motionEnabled,
             onShowAll: () => goToCollection(),
             onFavorite: (product) =>
               toggleFavorite(

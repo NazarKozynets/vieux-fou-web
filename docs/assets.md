@@ -10,7 +10,7 @@ The older local PNG campaign/product assets under `public/images` are retained f
 
 **The Four Horseman** has four ImageGen campaign crops under `public/images/collections/the-four-horseman`, derived from the approved four-look layout and the [owner-supplied four riders artwork](design/references/four-horseman.png). The card and portrait views use the ecru and black crops for their linked catalogue variants. The 960px and 1600px encodings retain the original scene crop for reference.
 
-The desktop scene uses the approved oil-painted riders as the reference for an ImageGen [galloping poster](../public/images/collections/the-four-horseman/gallop-poster-2054.webp), an empty [valley](../public/images/collections/the-four-horseman/gallop-valley-2060.webp), and four transparent 3 × 2 sprite sheets. Each sheet depicts six poses of the same horse and rider through a gallop, with enough clearance to keep all four hooves inside the frame. The poster displays while the valley and sheets load. The artwork scales as one panorama, with the valley extending into ultrawide margins behind the riders. The existing background-motion preference also controls this gallop, which pauses when the scene is offscreen or the tab is hidden.
+The desktop scene uses an ImageGen [oil-painted panorama](../public/images/collections/the-four-horseman/gallop-poster-2054.webp) based on the approved riders, depicted mid-gallop. The complete painting scales as a still image. The matching [valley](../public/images/collections/the-four-horseman/gallop-valley-2060.webp) extends the landscape on ultrawide screens.
 
 Font assets are bundled locally through Fontsource; the existing SIL Open Font License files remain available at:
 
