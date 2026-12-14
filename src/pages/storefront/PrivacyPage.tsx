@@ -13,7 +13,7 @@ export function PrivacyPage({ onCatalog }: { onCatalog: MouseEventHandler<HTMLAn
 
   return (
     <article className="privacy-page store-container" aria-labelledby="privacy-title">
-      <div>
+      <div className="privacy-intro">
         <a className="privacy-catalog-link" href={storefrontHref('catalog')} onClick={onCatalog}>
           {t('privacy.catalog')}
         </a>
@@ -59,7 +59,7 @@ export function PrivacyPage({ onCatalog }: { onCatalog: MouseEventHandler<HTMLAn
         <p>{t('privacy.browser.session')}</p>
       </section>
 
-      <section>
+      <section className="privacy-sources">
         <h2>{t('privacy.laws.title')}</h2>
         <ul>
           <li>
