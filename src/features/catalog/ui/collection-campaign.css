@@ -388,14 +388,6 @@
     display: none;
   }
 
-  .catalog-gallery.catalog-gallery--campaign {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .catalog-gallery--campaign .product-card[data-position] .product-image-button {
-    --stage-height: clamp(220px, 63vw, 355px);
-  }
-
   .campaign-scene-frame {
     aspect-ratio: 4 / 3;
   }

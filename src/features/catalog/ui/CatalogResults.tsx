@@ -118,7 +118,7 @@ export function CatalogResults({
                   data-look={look?.image}
                   src={`${cover}-768.webp`}
                   srcSet={`${cover}-384.webp 384w, ${cover}-768.webp 768w`}
-                  sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1439px) 45vw, 642px"
+                  sizes="(max-width: 767px) calc((100vw - 32px - clamp(14px, 2.15vw, 32px)) / 2), (max-width: 1023px) calc((100vw - 64px - clamp(14px, 2.15vw, 32px)) / 2), (max-width: 1439px) 45vw, 642px"
                   alt={t(product.name)}
                   width={768}
                   height={960}
