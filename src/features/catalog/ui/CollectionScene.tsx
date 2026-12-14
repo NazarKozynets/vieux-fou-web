@@ -26,7 +26,7 @@ interface Props {
 type Preview = { productId: string; mode: 'hover' | 'pinned' | 'closed' };
 const hoverCloseDelay = 420;
 const mobileSceneQuery = '(max-width: 767px)';
-const sceneImage = `${campaignImageDirectory}/gallop-poster`;
+const sceneImage = `${campaignImageDirectory}/scene-mist-restored`;
 
 function subscribeToSceneWidth(onChange: () => void) {
   const media = window.matchMedia?.(mobileSceneQuery);
@@ -272,12 +272,12 @@ function PanoramaScene({ products, modelCount, onSelect, onShowCards }: Props) {
           <div className="campaign-scene-canvas">
             <img
               className="campaign-scene-image"
-              src={`${sceneImage}-2054.webp`}
-              srcSet={`${sceneImage}-1440.webp 1440w, ${sceneImage}-2054.webp 2054w`}
-              sizes="(max-width: 2054px) 100vw, 2054px"
+              src={`${sceneImage}-2061.webp`}
+              srcSet={`${sceneImage}-1440.webp 1440w, ${sceneImage}-2061.webp 2061w`}
+              sizes="(max-width: 2061px) 100vw, 2061px"
               alt={t('store.lookbook.scene.alt')}
-              width={2054}
-              height={766}
+              width={2061}
+              height={763}
               decoding="async"
             />
             {pins.map(({ look, product }) => {

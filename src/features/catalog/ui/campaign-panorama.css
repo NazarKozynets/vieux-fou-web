@@ -10,27 +10,29 @@
 @media (min-width: 768px) {
   .campaign-scene .campaign-scene-frame {
     aspect-ratio: auto;
-    background: #241c28;
+    background: #08141d;
   }
 
   .campaign-scene .campaign-scene-canvas {
     position: relative;
     inset: auto;
-    width: min(100%, 2054px);
+    width: min(100%, 2061px);
     height: auto;
     margin-inline: auto;
-    aspect-ratio: 2054 / 766;
+    aspect-ratio: 2061 / 763;
   }
 }
 
-@media (min-width: 2055px) {
+@media (width > 2061px) {
   .campaign-scene .campaign-scene-frame {
-    background: #241c28 url('/images/collections/the-four-horseman/gallop-valley-2060.webp')
-      center / 100% 100% no-repeat;
+    /* Extend the outer 210px of terrain on each side of the untouched 1641px center. */
+    border: 0 solid transparent;
+    border-image: url('/images/collections/the-four-horseman/scene-mist-restored-2061.webp') 0 210
+      fill / 0 calc((100vw - 1641px) / 2) stretch;
   }
 
-  /* Blend the narrow scenery-only edges and keep the horses fully opaque. */
+  /* Blend the change in terrain scale outside the horses' silhouettes. */
   .campaign-scene .campaign-scene-image {
-    mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(to right, transparent 3%, #000 10%, #000 90%, transparent 97%);
   }
 }

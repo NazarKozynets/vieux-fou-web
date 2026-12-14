@@ -5,16 +5,16 @@ export const campaignLooks = [
   {
     productId: 'vf-knit-01',
     image: 'ecru',
-    x: 41.6,
-    y: 33,
-    hotspot: { left: 30, top: 13, width: 19, height: 58 },
+    x: 43.4,
+    y: 35.2,
+    hotspot: { left: 33, top: 14, width: 16, height: 61 },
   },
   {
     productId: 'vf-tee-01',
     image: 'black',
-    x: 77.8,
-    y: 32,
-    hotspot: { left: 72, top: 19, width: 19, height: 56 },
+    x: 75.8,
+    y: 30.2,
+    hotspot: { left: 67, top: 16, width: 21, height: 62 },
   },
 ] as const;
 
