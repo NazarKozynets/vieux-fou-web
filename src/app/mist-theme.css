@@ -28,7 +28,7 @@
   min-height: 100svh;
   background: var(--page);
 }
-.store-site::before {
+.store-site:not(.store-site--privacy)::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
@@ -312,7 +312,7 @@ input::placeholder {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: scroll(root block)) and (animation-range: 0px 1px) {
       /* Match the scroll range to the height change so its lower edge follows the content. */
-      html:has(.store-site) {
+      html:has(.store-site:not(.store-site--privacy)) {
         animation: storefront-masthead-collapse linear both;
         animation-timeline: scroll(root block);
         animation-range: 0px var(--storefront-masthead-collapse-distance);

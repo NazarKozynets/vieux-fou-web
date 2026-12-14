@@ -39,10 +39,12 @@ afterEach(() => {
 
 it('opens a direct privacy URL in either language and keeps the footer dialogs available', async () => {
   window.history.replaceState(null, '', '/privacy');
-  const { unmount } = render(<StorefrontPage />);
+  const { container, unmount } = render(<StorefrontPage />);
   const heading = screen.getByRole('heading', { level: 1, name: 'Політика конфіденційності' });
   expect(document.activeElement).toBe(heading);
   expect(screen.queryByRole('textbox', { name: 'Ваш email' })).toBeNull();
+  expect(container.querySelector('.store-site--privacy')).not.toBeNull();
+  expect(container.querySelector('.brand-actor, .request-loader')).toBeNull();
   expect(within(screen.getByRole('banner')).getByRole('img', { name: 'VIEUX FOU' })).toBeTruthy();
   expect(screen.getByRole('link', { name: /№ 2297-VI/ }).getAttribute('href')).toBe(
     'https://zakon.rada.gov.ua/laws/show/2297-17#Text',
@@ -68,7 +70,7 @@ it('opens a direct privacy URL in either language and keeps the footer dialogs a
 it('follows both links and restores the storefront and privacy with browser Back and Forward', async () => {
   const user = userEvent.setup();
   window.history.replaceState(null, '', '/?view=wishlist');
-  render(<StorefrontPage />);
+  const { container } = render(<StorefrontPage />);
   await screen.findByText('В обраному ще немає товарів');
   const signup = within(screen.getByRole('region', { name: 'Підписка на оновлення' }));
   const email = signup.getByRole<HTMLInputElement>('textbox', { name: 'Ваш email' });
@@ -77,6 +79,7 @@ it('follows both links and restores the storefront and privacy with browser Back
   await user.click(signup.getByRole('link', { name: 'Докладніше' }));
   expect(window.location.pathname).toBe('/privacy');
   expect(screen.getByRole('heading', { name: 'Політика конфіденційності' })).toBeTruthy();
+  expect(container.querySelector('.brand-actor')).toBeNull();
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByRole('link', { name: 'Конфіденційність' }).getAttribute('aria-current')).toBe(
     'page',
@@ -85,6 +88,7 @@ it('follows both links and restores the storefront and privacy with browser Back
   window.history.back();
   await screen.findByRole('heading', { name: 'Обране' });
   expect(window.location.search).toBe('?view=wishlist');
+  expect(container.querySelector('.brand-actor')).not.toBeNull();
   expect(email.value).toBe('reader@example.test');
   expect(signup.getByRole<HTMLInputElement>('checkbox').checked).toBe(true);
   expect(document.activeElement).toBe(signup.getByRole('link', { name: 'Докладніше' }));

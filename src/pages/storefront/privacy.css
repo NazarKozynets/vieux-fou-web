@@ -1,8 +1,8 @@
 .privacy-page {
-  max-width: 79ch;
-  padding-block: clamp(32px, 6vw, 80px);
+  max-width: 1040px;
+  padding-block: clamp(16px, 2.25vw, 32px) clamp(40px, 5vw, 72px);
   font-family: var(--sans);
-  font-size: var(--store-type-body);
+  font-size: clamp(15px, 1.3vw, 17px);
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -13,6 +13,11 @@
   font-size: clamp(34px, 5vw, 60px);
   letter-spacing: normal;
   text-transform: none;
+}
+
+/* Move screen-reader focus on navigation while keeping the static title unframed. */
+.privacy-page h1:focus {
+  outline: none;
 }
 
 .privacy-page h2 {

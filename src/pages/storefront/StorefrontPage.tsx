@@ -164,7 +164,7 @@ export function StorefrontPage() {
   }
 
   return (
-    <div id="top" className="store-site">
+    <div id="top" className={privacy ? 'store-site store-site--privacy' : 'store-site'}>
       <a className="skip-link" href={privacy ? '#privacy-title' : '#collection'}>
         {t('store.skip')}
       </a>
@@ -220,8 +220,12 @@ export function StorefrontPage() {
         motionEnabled={motionEnabled}
         onMotionChange={setMotionEnabled}
       />
-      <BrandMotion enabled={motionEnabled} />
-      <RequestLoader />
+      {!privacy && (
+        <>
+          <BrandMotion enabled={motionEnabled} />
+          <RequestLoader />
+        </>
+      )}
       {toast && !selected ? (
         <div className="toast" role="status">
           <BrandIcon name="check" size={17} />
