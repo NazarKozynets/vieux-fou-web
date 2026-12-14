@@ -10,7 +10,7 @@ The older local PNG campaign/product assets under `public/images` are retained f
 
 **The Four Horseman** has four ImageGen campaign crops under `public/images/collections/the-four-horseman`, derived from the approved four-look layout and the [owner-supplied four riders artwork](design/references/four-horseman.png). The card view uses the existing ecru and black crops for their linked catalogue variants. The scene view uses 960px and 1600px WebP encodings of the original artwork and frames it responsively in CSS.
 
-`scene-panorama.webp` is an ImageGen landscape plate based on the rider artwork and the storefront's mist painting. The original illustration sits above it at its own aspect ratio. A short fade at its side edges connects it to the generated hills and field.
+`scene-panorama.webp` is an ImageGen landscape plate based on the rider artwork and the storefront's mist painting. The original illustration sits above it at its own aspect ratio. A gradual blend across the sides joins the hills and field while the landscape's horizon stays at the same height as the viewport widens.
 
 Font assets are bundled locally through Fontsource; the existing SIL Open Font License files remain available at:
 
