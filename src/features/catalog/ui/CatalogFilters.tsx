@@ -1,4 +1,5 @@
 import { useI18n } from '../../../shared/i18n/useI18n';
+import { BrandIcon } from '../../../shared/ui/BrandIcon';
 import type { Category, Product, Size } from '../../../entities/product/model/types';
 import type { CatalogCategory } from '../../../entities/product/model/categories';
 
@@ -46,6 +47,7 @@ export function CatalogFilters({
           {categories.map((item) => (
             <button
               key={item.id}
+              type="button"
               className={category === item.id ? 'selected' : ''}
               aria-pressed={category === item.id}
               onClick={() => onCategory(item.id)}
@@ -106,12 +108,15 @@ export function CatalogFilters({
                   )
                 }
               />
-              <span>{size}</span>
+              <span className="filter-size-chip">
+                {size}
+                <BrandIcon name="check" size={14} />
+              </span>
             </label>
           ))}
         </div>
       </fieldset>
-      <button className="filter-reset" onClick={onReset}>
+      <button type="button" className="filter-reset" onClick={onReset}>
         {t('Сбросить фильтры')}
       </button>
     </>

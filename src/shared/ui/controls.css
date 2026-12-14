@@ -1,0 +1,149 @@
+:root {
+  --control-radius: 11px;
+  --control-row-radius: 8px;
+  --control-surface: var(--paper);
+  --control-hover: color-mix(in srgb, var(--paper), var(--ink) 11%);
+  --control-outline: var(--line);
+  --control-focus: var(--ink);
+  --control-main: var(--ink);
+  --control-main-hover: color-mix(in srgb, var(--ink), white 50%);
+  --control-on-main: var(--page);
+  --control-disabled: color-mix(in srgb, var(--page), var(--muted) 16%);
+  --control-disabled-ink: var(--muted);
+}
+
+.store-site .button,
+.store-site .newsletter .newsletter-input button,
+.store-site :is(.field, .price-inputs, .newsletter .newsletter-input) input {
+  border: 1px solid transparent;
+  border-radius: var(--control-radius);
+  background: var(--control-surface);
+  color: var(--ink);
+}
+
+.store-site :is(.field, .price-inputs, .newsletter .newsletter-input) input {
+  border-color: color-mix(in srgb, var(--control-outline), var(--muted) 30%);
+}
+
+.store-site .button.dark {
+  background: var(--button-fill);
+  border-color: color-mix(in srgb, var(--button-fill), var(--on-button) 39%);
+  color: var(--on-button);
+}
+
+.store-site .button:hover:not(:disabled),
+.store-site .newsletter .newsletter-input button:hover:not(:disabled) {
+  background: var(--control-hover);
+  color: var(--ink);
+}
+
+.store-site .button.dark:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--button-fill), var(--on-button) 15%);
+  color: var(--on-button);
+}
+
+.store-site .newsletter .newsletter-input {
+  gap: 8px;
+  border-bottom: 0;
+}
+
+.store-site .newsletter .newsletter-input :is(input, button) {
+  padding-inline: 12px;
+}
+
+.store-site
+  :is(
+    .button,
+    .field input,
+    .price-inputs input,
+    .newsletter .newsletter-input :is(input, button)
+  ):focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 3px;
+}
+
+.store-site
+  :is(
+    .button,
+    .field input,
+    .price-inputs input,
+    .newsletter .newsletter-input :is(input, button)
+  ):disabled {
+  background: var(--control-disabled);
+  border-color: transparent;
+  color: var(--control-disabled-ink);
+  opacity: 1;
+}
+
+.store-site .newsletter .newsletter-checkbox input {
+  border-radius: 4px;
+  background: var(--control-surface);
+}
+
+.store-site
+  .newsletter
+  .newsletter-consent-label:hover
+  .newsletter-checkbox
+  input:not(:checked, :disabled) {
+  background: var(--control-hover);
+}
+
+.store-site .newsletter .newsletter-checkbox input:checked {
+  border-color: var(--control-main);
+  background: var(--control-main);
+}
+
+.store-site .store-footer .motion-switch[role='switch'] {
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--control-row-radius);
+  color: var(--ink);
+}
+
+.store-site .store-footer .motion-switch[role='switch']:hover:not(:disabled) {
+  background: var(--control-hover);
+  text-decoration: none;
+}
+
+.store-site .store-footer .motion-switch[role='switch']:focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 3px;
+}
+
+.motion-switch[role='switch'] .motion-switch-track {
+  flex: none;
+  width: 36px;
+  height: 21px;
+  padding: 2px;
+  border: 1px solid var(--muted);
+  border-radius: 99px;
+  background: var(--control-surface);
+  color: var(--control-main);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.motion-switch[role='switch'] .motion-switch-track > span {
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  transition: transform 160ms ease;
+}
+
+.motion-switch[role='switch'][aria-checked='true'] .motion-switch-track {
+  border-color: var(--control-main);
+  background: var(--control-main);
+  color: var(--control-on-main);
+}
+
+.motion-switch[role='switch'][aria-checked='true'] .motion-switch-track > span {
+  transform: translateX(15px);
+  background: currentColor;
+}
+
+@media (forced-colors: active) {
+  .motion-switch[role='switch'] .motion-switch-track > span {
+    border: 7.5px solid ButtonText;
+  }
+}

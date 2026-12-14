@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { useState } from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Dropdown } from './Dropdown';
@@ -76,6 +76,46 @@ it('does not open a disabled or empty choice control', async () => {
 it('announces the purpose together with the selected visible value', () => {
   render(<Dropdown label="Sort" value="price" options={choices} onChange={() => {}} />);
   expect(screen.getByRole('button', { name: 'Sort Price' })).toBeTruthy();
+});
+
+it('repositions an open menu when loaded content moves its trigger', async () => {
+  const user = userEvent.setup();
+  const observe = vi.fn();
+  const disconnect = vi.fn();
+  let resize = () => {};
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = observe;
+      disconnect = disconnect;
+
+      constructor(callback: () => void) {
+        resize = callback;
+      }
+    },
+  );
+  try {
+    render(<Dropdown label="Sort" value="featured" options={choices} onChange={() => {}} />);
+    const trigger = screen.getByRole('button', { name: 'Sort Featured' });
+    const bounds = vi
+      .spyOn(trigger, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(100, 100, 170, 44));
+
+    await user.click(trigger);
+    const menu = screen.getByRole('menu');
+    expect(menu.style.top).toBe('152px');
+    expect(observe).toHaveBeenCalledWith(document.body);
+
+    bounds.mockReturnValue(new DOMRect(100, window.innerHeight - 140, 170, 44));
+    act(resize);
+    expect(menu.style.top).toBe('');
+    expect(menu.style.bottom).toBe('148px');
+
+    await user.keyboard('{Escape}');
+    expect(disconnect).toHaveBeenCalledOnce();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 it('does not reopen when a disabled fallback becomes available again', async () => {

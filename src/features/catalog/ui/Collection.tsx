@@ -3,6 +3,7 @@ import '@fontsource/golos-text/400.css';
 import './catalog-gallery.css';
 import './collection-campaign.css';
 import './campaign-panorama.css';
+import './catalog-controls.css';
 import { BrandIcon } from '../../../shared/ui/BrandIcon';
 import { useI18n } from '../../../shared/i18n/useI18n';
 import { useRef, useState } from 'react';
@@ -151,6 +152,7 @@ export function Collection({
           ) : null}
           <div className="catalog-controls">
             <button
+              type="button"
               className={'filter-toggle' + (filtersOpen ? ' selected' : '')}
               aria-expanded={filtersOpen}
               aria-controls="catalog-filters"

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { BrandIcon } from './BrandIcon';
+import './controls.css';
 import './dropdown.css';
 
 export interface DropdownOption<Value extends string> {
@@ -60,20 +61,28 @@ export function Dropdown<Value extends string>({
   const measure = useCallback(() => {
     if (!trigger.current) return;
     const rect = trigger.current.getBoundingClientRect();
-    const width = Math.min(Math.max(rect.width, minWidth), window.innerWidth - 32);
-    const desiredHeight = Math.min(options.length * 48 + 20, 320);
-    const below = window.innerHeight - rect.bottom - 20;
-    const above = rect.top - 20;
+    const viewport = document.documentElement;
+    const viewportWidth = viewport.clientWidth || window.innerWidth;
+    const viewportHeight = viewport.clientHeight || window.innerHeight;
+    const edge = 16;
+    const gap = 8;
+    const width = Math.min(Math.max(rect.width, minWidth), viewportWidth - 2 * edge);
+    // 44px rows, 4px gaps, and a 6px panel inset including the border.
+    const desiredHeight = Math.min(options.length * 48 + 8, 320);
+    const belowStart = Math.max(edge, rect.bottom + gap);
+    const aboveStart = Math.max(edge, viewportHeight - rect.top + gap);
+    const below = viewportHeight - belowStart - edge;
+    const above = viewportHeight - aboveStart - edge;
     const upward = below < desiredHeight && above > below;
-    const maxHeight = Math.max(48, Math.min(desiredHeight, upward ? above : below));
     setPlacement({
       left: Math.max(
-        16,
-        Math.min(align === 'end' ? rect.right - width : rect.left, window.innerWidth - width - 16),
+        edge,
+        Math.min(align === 'end' ? rect.right - width : rect.left, viewportWidth - width - edge),
       ),
-      top: upward ? Math.max(16, rect.top - maxHeight - 8) : rect.bottom + 8,
+      top: upward ? undefined : belowStart,
+      bottom: upward ? aboveStart : undefined,
       width,
-      maxHeight,
+      maxHeight: Math.max(0, Math.min(320, upward ? above : below)),
       transformOrigin: upward ? 'bottom center' : 'top center',
     });
   }, [align, minWidth, options.length]);
@@ -95,10 +104,16 @@ export function Dropdown<Value extends string>({
       if (event.target instanceof Node && panel.current?.contains(event.target)) return;
       measure();
     }
+    // Loading content can move the trigger without a viewport resize or a scroll event.
+    const resizeObserver =
+      typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    resizeObserver?.observe(document.body);
+    if (trigger.current) resizeObserver?.observe(trigger.current);
     document.addEventListener('pointerdown', outside);
     window.addEventListener('resize', measure);
     window.addEventListener('scroll', reposition, { capture: true, passive: true });
     return () => {
+      resizeObserver?.disconnect();
       document.removeEventListener('pointerdown', outside);
       window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', reposition, true);
@@ -221,7 +236,7 @@ export function Dropdown<Value extends string>({
         <span id={`${id}-value`}>
           {options.find((option) => option.value === value)?.label ?? placeholder}
         </span>
-        <BrandIcon name="chevron-down" size={14} />
+        <span className="dropdown-chevron" aria-hidden="true" />
       </button>
       <div
         ref={panel}
@@ -257,8 +272,12 @@ export function Dropdown<Value extends string>({
               dismiss();
             }}
           >
-            <span className="dropdown-choice-mark" aria-hidden="true" />
             <span className="dropdown-option-label">{option.label}</span>
+            {option.value === value && (
+              <span className="dropdown-choice-mark" aria-hidden="true">
+                <BrandIcon name="check" size={14} />
+              </span>
+            )}
           </button>
         ))}
       </div>
