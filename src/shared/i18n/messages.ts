@@ -23,7 +23,6 @@ export const messages: Record<string, readonly [uk: string, en: string]> = {
   ],
   'history.title': ['Історія замовлень', 'Order history'],
   'history.count': ['Замовлень: {0}', 'Orders: {0}'],
-  'history.scope': ['На цьому пристрої', 'On this device'],
   'history.empty': ['У вас поки немає збережених замовлень', 'No saved orders yet'],
   'history.emptyHelp': [
     'Оформлені в цьому браузері замовлення з’являться тут. Почніть із колекції.',

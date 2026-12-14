@@ -20,11 +20,10 @@ export function OrderHistory({ products, onCatalog }: Props) {
   const images = new Map(products.map((product) => [product.id, product.image]));
   return (
     <div className="order-history">
-      <div className="catalog-heading history-heading">
+      <div className="catalog-heading">
         <span className="catalog-count" role="status">
           {t('history.count', { 0: orders.length })}
         </span>
-        <span className="history-scope">{t('history.scope')}</span>
       </div>
       {orders.length ? (
         <>
