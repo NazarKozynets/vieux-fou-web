@@ -1,51 +1,60 @@
 .store-site .store-footer {
   border-top: 0;
 }
-/* Footer identity uses the original outlined assets at their own display size. */
 .store-footer .footer-main {
   flex-wrap: wrap;
-  gap: 20px 48px;
+  gap: 16px 32px;
   padding-block: 28px;
 }
 
 .store-footer .footer-brand {
+  --footer-wordmark-width: clamp(136px, 43vw, 220px);
+
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 12px 20px;
+  gap: clamp(10px, 3vw, 20px);
   min-width: 0;
   max-width: 100%;
   color: var(--ink);
-  white-space: normal;
 }
 
 .store-footer .footer-brand .brand-monogram {
-  width: 32px;
+  width: calc(var(--footer-wordmark-width) * 0.146);
   color: var(--ink);
 }
 
 .store-footer .footer-copyright {
   flex: none;
   font-family: var(--display);
-  font-size: 44px;
+  font-size: calc(var(--footer-wordmark-width) / 5);
   font-weight: 400;
+  font-variant-numeric: lining-nums;
   line-height: 1;
   letter-spacing: -0.025em;
   white-space: nowrap;
 }
 
 .store-footer .footer-wordmark {
-  flex: 0 0 220px;
-  width: 220px;
+  width: var(--footer-wordmark-width);
+  min-width: 0;
 }
 
 .store-footer .footer-details {
-  flex: 1 1 420px;
-  gap: 4px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: start;
+  flex: 1 1 520px;
+  gap: 8px 24px;
 }
 
 .store-footer nav {
-  gap: 0 24px;
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  gap: 0 20px;
+}
+
+.store-footer nav button {
+  text-align: start;
 }
 
 .store-footer :is(button, a):focus-visible {
@@ -53,23 +62,22 @@
   outline-offset: 4px;
 }
 
-@media (max-width: 1023px) {
-  .store-footer .footer-main {
-    gap: 16px;
-  }
-
+@media (max-width: 1199px) {
   .store-footer .footer-details {
-    flex: none;
-    justify-content: flex-start;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 479px) {
-  .store-footer .footer-brand {
-    column-gap: 16px;
+@media (max-width: 1023px) {
+  .store-footer .footer-details {
+    flex: none;
+    width: 100%;
   }
+}
 
-  .store-footer .footer-wordmark {
-    margin-right: 32px;
+@media (max-width: 767px) {
+  .store-footer nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
   }
 }

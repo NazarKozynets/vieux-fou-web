@@ -1,4 +1,3 @@
-import { BrandIcon } from '../../shared/ui/BrandIcon';
 import { useI18n } from '../../shared/i18n/useI18n';
 import { LanguageSwitch } from '../../shared/i18n/LanguageSwitch';
 import { storefrontHref } from '../../shared/lib/storefront-view';
@@ -12,6 +11,33 @@ export function Monogram() {
   return <span className="brand-monogram" role="img" aria-label={t('Монограмма Vieux Fou')} />;
 }
 export type Info = 'story' | 'delivery' | 'contact' | 'privacy' | null;
+
+// Feather shapes. See public/Feather-LICENSE.txt.
+function HeaderIcon({ name }: { name: 'heart' | 'bag' }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {name === 'heart' ? (
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+      ) : (
+        <>
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+          <path d="M3 6h18M16 10a4 4 0 0 1-8 0" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 interface HeaderProps {
   count: number;
@@ -55,7 +81,7 @@ export function Header({ count, favorites, onHome, onCart, onFavorites }: Header
                 aria-label={t('Показать избранное')}
                 onClick={onFavorites}
               >
-                <BrandIcon name="heart" size={20} />
+                <HeaderIcon name="heart" />
                 {favorites ? <b>{favorites}</b> : null}
               </button>
               <button
@@ -63,7 +89,7 @@ export function Header({ count, favorites, onHome, onCart, onFavorites }: Header
                 aria-label={t('Открыть корзину, товаров:') + ' ' + count}
                 onClick={onCart}
               >
-                <BrandIcon name="bag" size={20} />
+                <HeaderIcon name="bag" />
                 {count ? <b>{count}</b> : null}
               </button>
             </div>

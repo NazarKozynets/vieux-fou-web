@@ -4,6 +4,8 @@ The approved walking mascot also has a production transparent WebP sprite at `pu
 
 The frontend refactor preserves the existing local files in `public/`, including the Vieux Fou wordmark/monogram, favicon and original CLO-derived WebP garment renders under `public/images/clo`. These are project-provided brand materials; this repository does not grant a new license to brand artwork or claim ownership of user-supplied originals. Source Desktop/CLO files are outside this repository and were not modified.
 
+The header heart and shopping bag use the standard [Feather](https://github.com/feathericons/feather) shapes. The [MIT notice](../public/Feather-LICENSE.txt) ships with the storefront.
+
 The older local PNG campaign/product assets under `public/images` are retained for compatibility and provenance. No remote image hotlinks or replacement brand marks were introduced. The later user-approved mist/oil preview adds two generated illustration assets under `public/images/brand`; their prompts, source references and hashes are recorded in [mist-oil-preview.md](mist-oil-preview.md). These are brand illustrations, not product photographs.
 
 **The Four Horseman** has four ImageGen campaign crops under `public/images/collections/the-four-horseman`, derived from the approved four-look layout and the [owner-supplied four riders artwork](design/references/four-horseman.png). The card view uses the existing ecru and black crops for their linked catalogue variants. The scene view uses 960px and 1600px WebP encodings of the original artwork and frames it responsively in CSS.
