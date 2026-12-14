@@ -56,6 +56,10 @@
   line-height: 1.7;
   margin: 10px 0;
 }
+.checkout-privacy {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .checkout-pagination {
   display: flex;
   align-items: center;

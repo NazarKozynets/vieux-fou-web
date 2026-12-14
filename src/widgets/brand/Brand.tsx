@@ -1,6 +1,7 @@
+import type { MouseEventHandler } from 'react';
 import { useI18n } from '../../shared/i18n/useI18n';
 import { LanguageSwitch } from '../../shared/i18n/LanguageSwitch';
-import { storefrontHref } from '../../shared/lib/storefront-view';
+import { privacyHref, storefrontHref } from '../../shared/lib/storefront-view';
 import './footer.css';
 
 export function Wordmark({ className = '' }: { className?: string }) {
@@ -10,7 +11,7 @@ export function Monogram() {
   const { t } = useI18n();
   return <span className="brand-monogram" role="img" aria-label={t('Монограмма Vieux Fou')} />;
 }
-export type Info = 'story' | 'delivery' | 'contact' | 'privacy' | null;
+export type Info = 'story' | 'delivery' | 'contact' | null;
 
 // Feather shapes. See public/Feather-LICENSE.txt.
 function HeaderIcon({ name }: { name: 'heart' | 'bag' }) {
@@ -101,10 +102,14 @@ export function Header({ count, favorites, onHome, onCart, onFavorites }: Header
 }
 export function Footer({
   onInfo,
+  onPrivacy,
+  privacyActive = false,
   motionEnabled,
   onMotionChange,
 }: {
   onInfo: (info: Info) => void;
+  onPrivacy: MouseEventHandler<HTMLAnchorElement>;
+  privacyActive?: boolean;
   motionEnabled: boolean;
   onMotionChange: (enabled: boolean) => void;
 }) {
@@ -114,15 +119,20 @@ export function Footer({
       <div className="store-container footer-main">
         <div className="footer-brand">
           <Monogram />
-          <span className="footer-copyright">© {new Date().getFullYear()}</span>
-          <Wordmark className="footer-wordmark" />
+          <span className="footer-copyright">© 2026</span>
         </div>
         <div className="footer-details">
           <nav aria-label={t('Информация о магазине')}>
             <button onClick={() => onInfo('story')}>{t('О бренде')}</button>
             <button onClick={() => onInfo('delivery')}>{t('Доставка и возврат')}</button>
             <button onClick={() => onInfo('contact')}>{t('Контакты')}</button>
-            <button onClick={() => onInfo('privacy')}>{t('Конфиденциальность')}</button>
+            <a
+              href={privacyHref}
+              onClick={onPrivacy}
+              aria-current={privacyActive ? 'page' : undefined}
+            >
+              {t('Конфиденциальность')}
+            </a>
           </nav>
           <button
             type="button"

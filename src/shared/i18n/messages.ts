@@ -205,6 +205,76 @@ export const messages: Record<string, readonly [uk: string, en: string]> = {
   'Доставка и возврат': ['Доставка й повернення', 'Delivery & returns'],
   Контакты: ['Контакти', 'Contact'],
   Конфиденциальность: ['Конфіденційність', 'Privacy'],
+  'privacy.catalog': ['До каталогу', 'To the catalogue'],
+  'privacy.title': ['Політика конфіденційності', 'Privacy policy'],
+  'privacy.newTab': ['відкриється в новій вкладці', 'opens in a new tab'],
+  'privacy.demo': [
+    'Це локальна демонстраційна версія Vieux Fou. Для перевірки використовуйте тестові дані. Юридичне ім’я або найменування продавця й володільця персональних даних, його адреса, реєстраційні реквізити та робочий канал для звернень ще не підтверджені. Їх потрібно оприлюднити до публічного запуску.',
+    'This is a local demonstration of Vieux Fou. Use test data when trying it out. The legal name of the seller and data controller, their address, registration details and a working contact for requests are pending confirmation. These details must be published before public launch.',
+  ],
+  'privacy.newsletter.title': ['Підписка на новини', 'Newsletter signup'],
+  'privacy.newsletter.storage': [
+    'Після підтвердження згоди сервер зберігає адресу електронної пошти й час першого запису в базі даних магазину. Мета запису — сформувати список охочих отримувати новини про товари. Розсилку ще не підключено.',
+    'Once you confirm your consent, the server stores your email address and the time it was first recorded in the shop database. The list records who would like product updates. Email delivery has yet to be set up.',
+  ],
+  'privacy.newsletter.consent': [
+    'Підстава для збереження адреси — ваша добровільна згода. Ви надаєте її, самостійно встановивши позначку та надіславши форму. Перегляд каталогу й оформлення замовлення доступні без підписки.',
+    'We store your email address on the basis of your voluntary consent. You give it by ticking the box and submitting the form. You can browse the catalogue and place an order without signing up.',
+  ],
+  'privacy.orders.title': ['Дані замовлення', 'Order data'],
+  'privacy.orders.storage': [
+    'Під час надсилання замовлення сервер зберігає в базі магазину ім’я, email, телефон і відомості про місто та адресу. Запис замовлення також містить товари, суми, дату й статус, а за наявності — спосіб оплати й вибране відділення. Ці дані потрібні, щоб оформити та відновити замовлення, зв’язатися з покупцем і за потреби опрацювати оплату та доставку.',
+    'When you submit an order, the server stores your name, email, phone number, and city and address details in the shop database. The order record also contains the items, amounts, date and status, plus the payment method and selected pickup branch where applicable. We use these details to process and recover the order, contact the buyer, and handle payment and delivery when needed.',
+  ],
+  'privacy.orders.basis': [
+    'Для продажів підставою є дії на ваш запит до укладення договору та його виконання. Окремі відомості можуть зберігатися для виконання обов’язку продавця за законом. Дані замовлення використовуються для зазначених цілей.',
+    'For sales, the legal basis is taking steps at your request before entering into a contract and performing that contract. Some details may be kept to meet the seller’s legal obligations. Order data is used for the purposes described here.',
+  ],
+  'privacy.recipients.title': ['Хто отримує дані', 'Who receives the data'],
+  'privacy.recipients.shop': [
+    'Дані замовлення доступні уповноваженому оператору магазину через службову систему замовлень. Запис підписки зберігається в базі магазину. У цій версії адреси підписників не передаються сервісу розсилки.',
+    'An authorised shop operator can access order data in the order management system. Signup records stay in the shop database. This version does not send subscriber addresses to a mailing service.',
+  ],
+  'privacy.recipients.delivery': [
+    'Якщо підключено довідник Нової пошти або Укрпошти, оператор цього довідника отримує запит пошуку населеного пункту чи відділення або їхні ідентифікатори. Ця інтеграція лише перевіряє довідникові дані. Якщо магазин оформлюватиме відправлення, вибраному перевізнику знадобляться дані одержувача, необхідні для доставки.',
+    'If the Nova Poshta or Ukrposhta directory is enabled, its operator receives the city or branch search query or their identifiers. This integration only checks directory information. If the shop arranges a shipment, the selected carrier will need the recipient details required for delivery.',
+  ],
+  'privacy.recipients.payment': [
+    'Якщо для замовлення вибрано підключену онлайн-оплату через monobank або LiqPay, платіжний сервіс отримує ідентифікатор або референс замовлення, суму й технічні відомості для проведення платежу. Карткові реквізити вводяться на сторінці платіжного сервісу.',
+    'If you select online payment through an enabled monobank or LiqPay integration, the payment service receives an order identifier or reference, the amount, and technical information needed to process the payment. You enter card details on the payment service’s page.',
+  ],
+  'privacy.retention.title': ['Строки зберігання', 'Retention'],
+  'privacy.retention.rules': [
+    'Строки й порядок видалення записів із бази демоверсії ще не визначені. Критерії для запуску — потреба у даних для заявленої мети, відкликання згоди для підписки та, для замовлень, застосовні обов’язкові строки за законом.',
+    'Retention periods and deletion procedures for the demo database are still to be defined. The criteria for launch are whether the data is still needed for the stated purpose, whether newsletter consent has been withdrawn, and any mandatory legal retention periods for orders.',
+  ],
+  'privacy.rights.title': ['Ваші права та звернення', 'Your rights and requests'],
+  'privacy.rights.access': [
+    'Ви маєте право дізнатися, які дані про вас зберігаються, звідки вони отримані, де зберігаються, для чого використовуються та кому передаються. Ви можете отримати доступ до них, заперечити проти обробки, вимагати виправлення або видалення на передбачених законом підставах, відкликати згоду або звернутися зі скаргою до Уповноваженого Верховної Ради України з прав людини чи до суду.',
+    'You can ask what data is held about you, where it came from, where it is stored, why it is used and who receives it. You can access it, object to processing, request correction or deletion on the grounds provided by law, withdraw consent, or lodge a complaint with the Ukrainian Parliament Commissioner for Human Rights or a court.',
+  ],
+  'privacy.rights.requests': [
+    'Перед публічним запуском тут потрібно вказати робочий канал для запитів щодо персональних даних і відкликання згоди. У поточній демоверсії такого каналу й автоматичної відписки ще немає.',
+    'A working contact for data requests and consent withdrawal must be added here before public launch. The current demo has neither a request channel nor an automated unsubscribe option.',
+  ],
+  'privacy.browser.title': ['Дані в цьому браузері', 'Data in this browser'],
+  'privacy.browser.storage': [
+    'У сховищі браузера зберігаються кошик, обране, мова, налаштування фонової анімації, позначка перегляду підказки та локальна історія замовлень зі стислими квитанціями. Історія може містити дані вибраного відділення.',
+    'Browser storage keeps your bag, wishlist, language, background animation preference, whether you have seen a display tip, and local order history with limited receipt details. The history can include the selected pickup branch.',
+  ],
+  'privacy.browser.session': [
+    'У сховищі вкладки тимчасово зберігаються ідентифікатор запиту та дані квитанції для відновлення оформлення і повернення зі сторінки оплати. Квитанції в браузері не містять введених контактних даних або карткових реквізитів. Очищення даних сайту в браузері прибирає локальні записи. Записи в базі магазину після цього залишаються.',
+    'The tab temporarily stores a request identifier and receipt details so checkout can recover after a reload or a return from the payment page. Browser receipts omit the contact details you entered and card details. Clearing this site’s data removes local records from your browser. Records in the shop database remain.',
+  ],
+  'privacy.laws.title': ['Законодавство', 'Applicable laws'],
+  'privacy.laws.data': [
+    'Закон України № 2297-VI «Про захист персональних даних», статті 6, 8, 11, 12',
+    'Law of Ukraine No. 2297-VI on Personal Data Protection, Articles 6, 8, 11 and 12',
+  ],
+  'privacy.laws.commerce': [
+    'Закон України № 675-VIII «Про електронну комерцію», статті 7, 10, 14',
+    'Law of Ukraine No. 675-VIII on Electronic Commerce, Articles 7, 10 and 14',
+  ],
   'Навигация магазина': ['Навігація магазину', 'Shop navigation'],
   'Информация о магазине': ['Інформація про магазин', 'Shop information'],
   'Монограмма Vieux Fou': ['Монограма Vieux Fou', 'Vieux Fou monogram'],
@@ -465,6 +535,10 @@ export const messages: Record<string, readonly [uk: string, en: string]> = {
   'Согласен на сохранение email в списке Vieux Fou.': [
     'Погоджуюся на збереження email у списку Vieux Fou.',
     'I agree to have my email saved in the Vieux Fou list.',
+  ],
+  'newsletter.consent': [
+    'Я добровільно погоджуюся на збереження моєї електронної адреси у списку Vieux Fou для новин про товари.',
+    'I voluntarily agree to have my email address saved in the Vieux Fou list for product updates.',
   ],
   'Email сохранён': ['Email збережено', 'Email saved'],
   'Спасибо за подписку.': ['Дякуємо за підписку.', 'Thank you for subscribing.'],

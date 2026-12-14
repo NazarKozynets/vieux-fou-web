@@ -69,15 +69,19 @@
   line-height: 1.4;
 }
 
-.store-site .newsletter-input button:hover {
+.store-site .newsletter-input button:hover:not(:disabled) {
   background: transparent;
   color: var(--wine);
 }
 
 .store-site .newsletter-input button:disabled,
 .store-site .newsletter-input input:disabled {
-  cursor: wait;
   opacity: 0.65;
+}
+
+.store-site .newsletter [aria-busy='true'] .newsletter-input :disabled,
+.store-site .newsletter [aria-busy='true'] .newsletter-consent-label {
+  cursor: wait;
 }
 
 .store-site .newsletter-consent {
@@ -126,11 +130,14 @@
   border-color: var(--ink);
 }
 
-.store-site .newsletter-checkbox .brand-icon {
+.store-site .newsletter-checkmark {
   position: relative;
-  visibility: hidden;
+  width: 6px;
+  height: 10px;
+  border: solid var(--control-on-main);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
   pointer-events: none;
-  color: var(--page);
 }
 
 .store-site .newsletter-checkbox input:checked {
@@ -138,16 +145,14 @@
   background: var(--ink);
 }
 
-.store-site .newsletter-checkbox input:checked + .brand-icon {
-  visibility: visible;
-}
-
 .store-site .newsletter-checkbox input:disabled {
   cursor: wait;
   opacity: 0.65;
 }
 
-.store-site .newsletter-consent > button {
+.store-site .newsletter-consent > a {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   padding: 8px 0;
   color: var(--muted);
@@ -156,11 +161,11 @@
   text-underline-offset: 3px;
 }
 
-.store-site .newsletter-consent > button:hover {
+.store-site .newsletter-consent > a:hover {
   color: var(--ink);
 }
 
-.store-site .newsletter :is(input, button):focus-visible {
+.store-site .newsletter :is(input, button, a):focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 4px;
 }
@@ -186,7 +191,7 @@
     flex-basis: 100%;
   }
 
-  .store-site .newsletter-consent > button {
+  .store-site .newsletter-consent > a {
     margin-left: 28px;
   }
 }
@@ -200,7 +205,7 @@
     border-color: var(--ink);
   }
 
-  .store-site .newsletter-checkbox .brand-icon {
+  .store-site .newsletter-checkmark {
     display: none;
   }
 }

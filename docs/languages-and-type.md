@@ -14,7 +14,7 @@ Search indexes displayed language and original source data, retaining compatibil
 
 ## Type
 
-The original outlines define the SVG wordmark. Cormorant Garamond is its display companion for titles, portrait headings and the copyright beside the footer marks. Manrope serves the interface, including the catalog captions and compact product previews. The collection heading keeps its responsive title-case styling and masthead behavior.
+The original outlines define the SVG wordmark. Cormorant Garamond is its display companion for titles and portrait headings. Manrope serves the interface, including the catalog captions, compact product previews and the copyright beside the footer monogram. The collection heading keeps its responsive title-case styling and masthead behavior.
 
 | Role                                             | Face               | Mobile under 768px | Desktop from 768px | Weight                                     |
 | ------------------------------------------------ | ------------------ | ------------------ | ------------------ | ------------------------------------------ |

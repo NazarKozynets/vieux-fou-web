@@ -43,4 +43,4 @@ return parameters for server-confirmed payment status.
 
 The catalog object gallery reuses `ProductCard` with a source-image-specific transparent artwork mapping in `entities/product/model/catalog-presentation.ts`. A failed derivative uses the original product image. `features/catalog/ui/CatalogDetail.tsx` owns the occasional actual-product close-up and delegates selection upward; it is not a generic marketing card. See [gallery trial and asset provenance](catalog-gallery.md).
 
-Catalog close-ups are passed into the owning ProductCard detail slot and remain inside the same product article. Newsletter checkbox styling lives with its form, retaining the native required input. The footer reuses both original brand masks rather than a text wordmark.
+Catalog close-ups are passed into the owning ProductCard detail slot and remain inside the same product article. The newsletter uses a styled native checkbox and enables submission after consent. Both the newsletter and footer link to the privacy page at `/privacy`. The footer pairs the original monogram with a copyright line in the interface font.

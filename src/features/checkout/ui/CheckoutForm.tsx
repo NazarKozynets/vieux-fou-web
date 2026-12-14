@@ -1,6 +1,7 @@
 import type { FormEventHandler } from 'react';
 import { BrandIcon } from '../../../shared/ui/BrandIcon';
 import { useI18n } from '../../../shared/i18n/useI18n';
+import { privacyHref } from '../../../shared/lib/storefront-view';
 import type { Customer } from '../../../shared/api/types';
 import {
   type Branch,
@@ -40,7 +41,13 @@ export function CheckoutForm({
       <button type="button" className="text-button back-to-bag" disabled={pending} onClick={onBack}>
         <BrandIcon name="arrow-left" size={16} /> {t('Вернуться в корзину')}
       </button>
-      <p className="checkout-intro">{t('checkout.contact')}</p>
+      <p className="checkout-intro">
+        {t('checkout.contact')}{' '}
+        <a className="checkout-privacy" href={privacyHref} target="_blank" rel="noopener">
+          {t('privacy.title')}
+          <span className="sr-only"> ({t('privacy.newTab')})</span>
+        </a>
+      </p>
       {(
         [
           ['name', t('Имя и фамилия'), 'text', 'name', t('Александр Иванов')],

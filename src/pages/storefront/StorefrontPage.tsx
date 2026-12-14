@@ -1,6 +1,6 @@
 import { BrandIcon } from '../../shared/ui/BrandIcon';
 import { useI18n } from '../../shared/i18n/useI18n';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { Category, Product, Size } from '../../entities/product/model/types';
 import { addItem, setQuantity } from '../../features/cart/model/cart';
 import { useCart } from '../../features/cart/model/useCart';
@@ -12,6 +12,8 @@ import { Footer, Header, type Info } from '../../widgets/brand/Brand';
 import { InfoDialog } from '../../widgets/brand/InfoDialog';
 import { StorefrontContent } from '../../widgets/storefront/StorefrontContent';
 import {
+  isPrivacyPath,
+  privacyHref,
   readStorefrontView,
   storefrontHref,
   type StorefrontView,
@@ -23,7 +25,22 @@ import { Newsletter } from '../../features/newsletter/ui/Newsletter';
 import { useMotionPreference } from '../../widgets/brand-motion/useMotionPreference';
 import { BrandMotion } from '../../widgets/brand-motion/BrandMotion';
 import { RequestLoader } from '../../shared/ui/RequestLoader';
+import { PrivacyPage } from './PrivacyPage';
 import { useCatalog } from './useCatalog';
+
+function followPageLink(event: MouseEvent<HTMLAnchorElement>, navigate: () => void) {
+  if (
+    event.defaultPrevented ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.button !== 0
+  )
+    return;
+  event.preventDefault();
+  navigate();
+}
 
 export function StorefrontPage() {
   const { t } = useI18n();
@@ -53,9 +70,13 @@ export function StorefrontPage() {
   const [query, setQuery] = useState('');
   const { favorites, toggleFavorite } = useFavorites();
   const [view, setView] = useState<StorefrontView>(readStorefrontView);
+  const [privacy, setPrivacy] = useState(() => isPrivacyPath(window.location.pathname));
+  const privacyOpener = useRef<HTMLAnchorElement | null>(null);
   const { cart, setCart } = useCart();
   const [cartOpen, setCartOpen] = useState(
-    () => new URLSearchParams(window.location.search).get('payment') === 'return',
+    () =>
+      !isPrivacyPath(window.location.pathname) &&
+      new URLSearchParams(window.location.search).get('payment') === 'return',
   );
   const [info, setInfo] = useState<Info>(null);
   const [toast, setToast] = useState<{ name: string; size: Size } | null>(null);
@@ -69,10 +90,27 @@ export function StorefrontPage() {
   useEffect(() => {
     const saved = readCheckout();
     if (saved) rememberOrder(saved.receipt);
-    const restoreView = () => setView(readStorefrontView());
+    const restoreView = () => {
+      const nextPrivacy = isPrivacyPath(window.location.pathname);
+      setView(readStorefrontView());
+      setPrivacy(nextPrivacy);
+      if (nextPrivacy) {
+        setSelection(null);
+        setCartOpen(false);
+        setInfo(null);
+        setToast(null);
+      }
+    };
     window.addEventListener('popstate', restoreView);
     return () => window.removeEventListener('popstate', restoreView);
   }, []);
+
+  useEffect(() => {
+    if (!privacy && privacyOpener.current) {
+      privacyOpener.current.focus({ preventScroll: true });
+      privacyOpener.current = null;
+    }
+  }, [privacy]);
 
   useEffect(() => {
     if (!toast) return;
@@ -83,11 +121,11 @@ export function StorefrontPage() {
   function goToCollection(nextCategory: 'all' | Category = 'all', onlyFavorites = false) {
     setCategory(nextCategory);
     changeView(onlyFavorites ? 'wishlist' : 'catalog');
-    document.getElementById(onlyFavorites ? 'collection' : 'catalog-products')?.scrollIntoView({
-      behavior: 'instant',
-    });
+    scrollToStorefront(onlyFavorites ? 'collection' : 'catalog-products');
   }
   function changeView(next: StorefrontView) {
+    privacyOpener.current = null;
+    setPrivacy(false);
     setView(next);
     const href = storefrontHref(next);
     if (href !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
@@ -96,7 +134,21 @@ export function StorefrontPage() {
   }
   function navigate(next: StorefrontView) {
     changeView(next);
-    document.getElementById('collection')?.scrollIntoView({ behavior: 'instant' });
+    scrollToStorefront('collection');
+  }
+  function scrollToStorefront(id: string) {
+    const scroll = () => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+    if (privacy) window.requestAnimationFrame(scroll);
+    else scroll();
+  }
+  function openPrivacy(event: MouseEvent<HTMLAnchorElement>) {
+    followPageLink(event, () => {
+      if (privacy) return;
+      privacyOpener.current = event.currentTarget;
+      window.history.pushState(null, '', privacyHref);
+      setPrivacy(true);
+      document.getElementById('top')?.scrollIntoView?.({ behavior: 'instant' });
+    });
   }
   function addProduct(product: Product, size: Size) {
     setCart((items) => addItem(items, { productId: product.id, size, quantity: 1 }));
@@ -113,7 +165,7 @@ export function StorefrontPage() {
 
   return (
     <div id="top" className="store-site">
-      <a className="skip-link" href="#collection">
+      <a className="skip-link" href={privacy ? '#privacy-title' : '#collection'}>
         {t('store.skip')}
       </a>
       <Header
@@ -128,35 +180,46 @@ export function StorefrontPage() {
         onFavorites={() => goToCollection('all', true)}
       />
       <main>
-        <StorefrontContent
-          view={view}
-          onNavigate={navigate}
-          catalog={{
-            products,
-            loading,
-            error: loadError,
-            onRetry: retryLoad,
-            query,
-            onQuery: setQuery,
-            category,
-            onCategory: (value) => {
-              setCategory(value);
-              changeView('catalog');
-            },
-            favorites: favoriteIds,
-            favoritesOnly: view === 'wishlist',
-            onShowAll: () => goToCollection(),
-            onFavorite: (product) =>
-              toggleFavorite(
-                product.id,
-                models.get(modelKey(product))?.map(({ id }) => id),
-              ),
-            onSelect: chooseColor,
-          }}
-        />
-        <Newsletter onPrivacy={() => setInfo('privacy')} />
+        <div hidden={privacy}>
+          <StorefrontContent
+            view={view}
+            onNavigate={navigate}
+            catalog={{
+              products,
+              loading,
+              error: loadError,
+              onRetry: retryLoad,
+              query,
+              onQuery: setQuery,
+              category,
+              onCategory: (value) => {
+                setCategory(value);
+                changeView('catalog');
+              },
+              favorites: favoriteIds,
+              favoritesOnly: view === 'wishlist',
+              onShowAll: () => goToCollection(),
+              onFavorite: (product) =>
+                toggleFavorite(
+                  product.id,
+                  models.get(modelKey(product))?.map(({ id }) => id),
+                ),
+              onSelect: chooseColor,
+            }}
+          />
+          <Newsletter onPrivacy={openPrivacy} />
+        </div>
+        {privacy ? (
+          <PrivacyPage onCatalog={(event) => followPageLink(event, () => navigate('catalog'))} />
+        ) : null}
       </main>
-      <Footer onInfo={setInfo} motionEnabled={motionEnabled} onMotionChange={setMotionEnabled} />
+      <Footer
+        onInfo={setInfo}
+        onPrivacy={openPrivacy}
+        privacyActive={privacy}
+        motionEnabled={motionEnabled}
+        onMotionChange={setMotionEnabled}
+      />
       <BrandMotion enabled={motionEnabled} />
       <RequestLoader />
       {toast && !selected ? (

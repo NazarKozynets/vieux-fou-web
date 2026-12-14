@@ -1,18 +1,23 @@
 import { BrandIcon } from '../../../shared/ui/BrandIcon';
 import { useI18n } from '../../../shared/i18n/useI18n';
-import { useState, type FormEvent } from 'react';
+import { privacyHref } from '../../../shared/lib/storefront-view';
+import { useRef, useState, type FormEvent, type MouseEventHandler } from 'react';
 
 import { subscribeNewsletter } from '../api/newsletter';
 import './newsletter.css';
 
-export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
+export function Newsletter({ onPrivacy }: { onPrivacy: MouseEventHandler<HTMLAnchorElement> }) {
   const { t } = useI18n();
+  const [consent, setConsent] = useState(false);
   const [state, setState] = useState<'idle' | 'pending' | 'done'>('idle');
   const [error, setError] = useState('');
+  const requestPending = useRef(false);
+
   async function subscribe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (state === 'pending' || !event.currentTarget.reportValidity()) return;
+    if (!consent || requestPending.current || !event.currentTarget.reportValidity()) return;
     const email = String(new FormData(event.currentTarget).get('email') ?? '');
+    requestPending.current = true;
     setState('pending');
     setError('');
     try {
@@ -21,6 +26,8 @@ export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Попробуйте ещё раз.');
       setState('idle');
+    } finally {
+      requestPending.current = false;
     }
   }
   return (
@@ -59,7 +66,7 @@ export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
                 disabled={state === 'pending'}
                 required
               />
-              <button type="submit" disabled={state === 'pending'}>
+              <button type="submit" disabled={!consent || state === 'pending'}>
                 <span>{state === 'pending' ? t('Сохраняем…') : t('Подписаться')}</span>
                 <BrandIcon name="arrow-right" size={20} />
               </button>
@@ -71,16 +78,18 @@ export function Newsletter({ onPrivacy }: { onPrivacy: () => void }) {
                     id="newsletter-consent"
                     name="consent"
                     type="checkbox"
+                    checked={consent}
+                    onChange={(event) => setConsent(event.currentTarget.checked)}
                     disabled={state === 'pending'}
                     required
                   />
-                  <BrandIcon name="check" size={14} />
+                  {consent ? <span className="newsletter-checkmark" aria-hidden="true" /> : null}
                 </span>
-                <span>{t('Согласен на сохранение email в списке Vieux Fou.')}</span>
+                <span>{t('newsletter.consent')}</span>
               </label>
-              <button type="button" onClick={onPrivacy}>
+              <a href={privacyHref} onClick={onPrivacy}>
                 {t('Подробнее')}
-              </button>
+              </a>
             </div>
             {error ? (
               <p id="newsletter-error" className="form-error" role="alert">

@@ -8,35 +8,25 @@
 }
 
 .store-footer .footer-brand {
-  --footer-wordmark-width: clamp(136px, 43vw, 220px);
-
   display: flex;
   align-items: center;
-  gap: clamp(10px, 3vw, 20px);
+  gap: 12px;
   min-width: 0;
   max-width: 100%;
   color: var(--ink);
 }
 
 .store-footer .footer-brand .brand-monogram {
-  width: calc(var(--footer-wordmark-width) * 0.146);
+  width: 30px;
   color: var(--ink);
 }
 
 .store-footer .footer-copyright {
   flex: none;
-  font-family: var(--display);
-  font-size: calc(var(--footer-wordmark-width) / 5);
+  font-family: var(--sans);
+  font-size: var(--store-type-note);
   font-weight: 400;
-  font-variant-numeric: lining-nums;
-  line-height: 1;
-  letter-spacing: -0.025em;
   white-space: nowrap;
-}
-
-.store-footer .footer-wordmark {
-  width: var(--footer-wordmark-width);
-  min-width: 0;
 }
 
 .store-footer .footer-details {
@@ -55,6 +45,20 @@
 
 .store-footer nav button {
   text-align: start;
+}
+
+.store-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 8px;
+  font-size: var(--store-type-note);
+}
+
+.store-footer nav a:is(:hover, [aria-current='page']) {
+  color: var(--wine);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .store-footer :is(button, a):focus-visible {

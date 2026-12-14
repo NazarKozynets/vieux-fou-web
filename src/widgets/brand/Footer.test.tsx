@@ -10,32 +10,37 @@ afterEach(() => {
   setLocale('uk');
 });
 
-it('pairs the original monogram and outlined wordmark with a separate current copyright year', () => {
-  render(<Footer onInfo={() => {}} motionEnabled onMotionChange={() => {}} />);
+it('pairs only the original monogram and copyright', () => {
+  render(<Footer onInfo={() => {}} onPrivacy={() => {}} motionEnabled onMotionChange={() => {}} />);
   const footer = screen.getByRole('contentinfo');
-  expect(within(footer).getByRole('img', { name: 'Vieux Fou monogram' }).className).toBe(
-    'brand-monogram',
-  );
-  expect(
-    within(footer).getByRole('img', { name: 'VIEUX FOU' }).classList.contains('brand-wordmark'),
-  ).toBe(true);
-  expect(within(footer).getByText(`© ${new Date().getFullYear()}`).className).toBe(
-    'footer-copyright',
-  );
+  const monogram = within(footer).getByRole('img', { name: 'Vieux Fou monogram' });
+  const copyright = within(footer).getByText('© 2026');
+  expect(monogram.className).toBe('brand-monogram');
+  expect(monogram.parentElement).toBe(copyright.parentElement);
+  expect(within(footer).queryByRole('img', { name: 'VIEUX FOU' })).toBeNull();
 });
 
 it('keeps every information action and the controlled background-motion switch', () => {
   const info = vi.fn();
   const motion = vi.fn();
-  const { rerender } = render(<Footer onInfo={info} motionEnabled onMotionChange={motion} />);
+  const privacy = vi.fn((event: React.MouseEvent<HTMLAnchorElement>) => event.preventDefault());
+  const { rerender } = render(
+    <Footer onInfo={info} onPrivacy={privacy} motionEnabled onMotionChange={motion} />,
+  );
   const navigation = screen.getByRole('navigation', { name: 'Shop information' });
   for (const button of within(navigation).getAllByRole('button')) fireEvent.click(button);
-  expect(info.mock.calls).toEqual([['story'], ['delivery'], ['contact'], ['privacy']]);
+  expect(info.mock.calls).toEqual([['story'], ['delivery'], ['contact']]);
+  const privacyLink = within(navigation).getByRole('link', { name: 'Privacy' });
+  expect(privacyLink.getAttribute('href')).toBe('/privacy');
+  fireEvent.click(privacyLink);
+  expect(privacy).toHaveBeenCalledOnce();
   const toggle = screen.getByRole('switch', { name: 'Background animation' });
   expect(toggle.getAttribute('aria-checked')).toBe('true');
   fireEvent.click(toggle);
   expect(motion).toHaveBeenLastCalledWith(false);
-  rerender(<Footer onInfo={info} motionEnabled={false} onMotionChange={motion} />);
+  rerender(
+    <Footer onInfo={info} onPrivacy={privacy} motionEnabled={false} onMotionChange={motion} />,
+  );
   expect(toggle.getAttribute('aria-checked')).toBe('false');
   fireEvent.click(toggle);
   expect(motion).toHaveBeenLastCalledWith(true);
