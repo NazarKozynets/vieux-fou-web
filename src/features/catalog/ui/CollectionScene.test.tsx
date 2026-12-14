@@ -65,6 +65,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -144,4 +145,34 @@ it('leaves Escape to the search field while the selected pin stays open', () => 
   expect(scene.getByRole('group', { name: 'Светр із кантом' })).toBeTruthy();
   expect(knitPin.getAttribute('aria-pressed')).toBe('true');
   expect(document.activeElement).toBe(search);
+});
+
+it('mounts the portrait scene only at the mobile breakpoint and follows viewport changes', () => {
+  let mobile = true;
+  const media = new EventTarget();
+  Object.defineProperty(media, 'matches', { get: () => mobile });
+  vi.stubGlobal('matchMedia', (query: string) =>
+    query === '(max-width: 767px)' ? media : { matches: false },
+  );
+  const onSelect = vi.fn();
+  render(
+    <CollectionScene
+      products={[knit, tee]}
+      modelCount={2}
+      onSelect={onSelect}
+      onShowCards={vi.fn()}
+    />,
+  );
+  const scene = within(screen.getByRole('region', { name: 'Товари на сцені' }));
+  expect(scene.queryByRole('button', { name: /^Показати/ })).toBeNull();
+  fireEvent.click(scene.getByRole('button', { name: 'Деталі' }));
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith(knit);
+
+  act(() => {
+    mobile = false;
+    media.dispatchEvent(new Event('change'));
+  });
+  const panorama = within(screen.getByRole('region', { name: 'Товари на сцені' }));
+  expect(panorama.getByRole('button', { name: /^Показати Светр із кантом/ })).toBeTruthy();
+  expect(panorama.queryByRole('button', { name: 'Деталі' })).toBeNull();
 });

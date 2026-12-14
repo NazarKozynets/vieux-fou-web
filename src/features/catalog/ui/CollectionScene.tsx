@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { catalogPresentation } from '../../../entities/product/model/catalog-presentation';
 import type { Product } from '../../../entities/product/model/types';
 import { modelKey } from '../../../entities/product/model/variants';
@@ -6,6 +14,7 @@ import { useI18n } from '../../../shared/i18n/useI18n';
 import { money } from '../../../shared/lib/money';
 import { BrandIcon } from '../../../shared/ui/BrandIcon';
 import { campaignImageDirectory, campaignLooks } from '../model/campaign';
+import { MobileCollectionScene } from './MobileCollectionScene';
 
 interface Props {
   products: readonly Product[];
@@ -16,6 +25,22 @@ interface Props {
 
 type Preview = { productId: string; mode: 'hover' | 'pinned' | 'closed' };
 const hoverCloseDelay = 420;
+const mobileSceneQuery = '(max-width: 767px)';
+
+function subscribeToSceneWidth(onChange: () => void) {
+  const media = window.matchMedia?.(mobileSceneQuery);
+  media?.addEventListener?.('change', onChange);
+  return () => media?.removeEventListener?.('change', onChange);
+}
+
+function isMobileScene() {
+  return window.matchMedia?.(mobileSceneQuery).matches ?? false;
+}
+
+export function CollectionScene(props: Props) {
+  const mobile = useSyncExternalStore(subscribeToSceneWidth, isMobileScene, () => false);
+  return mobile ? <MobileCollectionScene {...props} /> : <PanoramaScene {...props} />;
+}
 
 function trackPreviewLeader(
   body: HTMLElement,
@@ -124,7 +149,7 @@ function trackPreviewLeader(
   };
 }
 
-export function CollectionScene({ products, modelCount, onSelect, onShowCards }: Props) {
+function PanoramaScene({ products, modelCount, onSelect, onShowCards }: Props) {
   const { t } = useI18n();
   const [preview, setPreview] = useState<Preview | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
