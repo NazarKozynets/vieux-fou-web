@@ -28,7 +28,7 @@
   min-height: 100svh;
   background: var(--page);
 }
-.store-site:not(.store-site--privacy)::before {
+.store-site:where(:not(.store-site--privacy))::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
