@@ -12,8 +12,8 @@ export const campaignLooks = [
   {
     productId: 'vf-tee-01',
     image: 'black',
-    x: 79.2,
-    y: 33.2,
+    x: 80.5,
+    y: 30.6,
     hotspot: { left: 69, top: 13, width: 24, height: 42 },
   },
 ] as const;

@@ -169,7 +169,7 @@ function PanoramaScene({ products, modelCount, onSelect, onShowCards }: Props) {
   const activeId = active?.id;
   const open = Boolean(active && preview?.mode !== 'closed');
   const markedModels = new Set(pins.map(({ product }) => modelKey(product)));
-  const sceneImage = `${campaignImageDirectory}/scene-wide`;
+  const sceneImage = `${campaignImageDirectory}/scene-complete`;
   const dismissPreview = useCallback((productId: string, restoreFocus = true) => {
     window.clearTimeout(hoverTimeout.current);
     window.cancelAnimationFrame(revealFrame.current);
