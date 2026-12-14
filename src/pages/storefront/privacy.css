@@ -1,7 +1,7 @@
 .privacy-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(14px, 1.6vw, 24px);
+  gap: 24px;
   max-width: 1260px;
   padding-block: clamp(16px, 2.25vw, 32px) clamp(40px, 5vw, 72px);
   font-family: var(--sans);
@@ -10,12 +10,8 @@
   overflow-wrap: anywhere;
 }
 
-.privacy-intro,
-.privacy-sources {
-  grid-column: 1 / -1;
-}
-
 .privacy-intro {
+  grid-column: 1 / -1;
   padding-bottom: 8px;
 }
 
@@ -35,8 +31,9 @@
   text-transform: none;
 }
 
-/* Move screen-reader focus on navigation while keeping the static title unframed. */
-.privacy-page h1:focus {
+/* Native links still show focus. Static anchor targets stay unframed. */
+.privacy-page h1:focus,
+.privacy-sections > section:focus {
   outline: none;
 }
 
@@ -48,19 +45,59 @@
   line-height: 1.3;
 }
 
-.privacy-page > section {
+.privacy-contents {
+  align-self: start;
+  font-size: 14px;
+}
+
+.privacy-contents h2 {
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.privacy-contents ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.privacy-contents a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-inline-start: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.privacy-contents a:hover,
+.privacy-contents a[aria-current='location'] {
+  color: var(--link);
+}
+
+.privacy-contents a[aria-current='location'] {
+  border-inline-start-color: var(--link);
+}
+
+.privacy-sections {
   min-width: 0;
-  padding: clamp(18px, 2vw, 28px);
-  border: 1px solid color-mix(in srgb, var(--line) 68%, transparent);
-  border-radius: 9px;
-  background: var(--paper);
+}
+
+.privacy-sections > section {
+  padding-block: 22px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  scroll-margin-top: 100px;
 }
 
 .privacy-page p + p {
   margin-top: 10px;
 }
 
-.privacy-page a {
+.privacy-catalog-link,
+.privacy-sections a {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -68,16 +105,42 @@
 .privacy-page .privacy-catalog-link {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-height: 44px;
+  color: var(--link);
 }
 
-.privacy-page ul {
+.privacy-sections ul {
   margin: 0;
   padding-inline-start: 20px;
 }
 
+@media (520px <= width < 960px) {
+  .privacy-contents ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (min-width: 960px) {
   .privacy-page {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 28px;
+  }
+
+  .privacy-sections {
+    padding-inline-start: clamp(28px, 4vw, 48px);
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .privacy-sections > section:first-child {
+    padding-block-start: 0;
+    border-top: 0;
+  }
+}
+
+@media (min-width: 960px) and (min-height: 600px) {
+  .privacy-contents {
+    position: sticky;
+    top: 104px;
   }
 }

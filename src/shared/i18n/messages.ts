@@ -206,6 +206,7 @@ export const messages: Record<string, readonly [uk: string, en: string]> = {
   Контакты: ['Контакти', 'Contact'],
   Конфиденциальность: ['Конфіденційність', 'Privacy'],
   'privacy.catalog': ['До каталогу', 'To the catalogue'],
+  'privacy.contents': ['Зміст', 'Contents'],
   'privacy.title': ['Політика конфіденційності', 'Privacy policy'],
   'privacy.newTab': ['відкриється в новій вкладці', 'opens in a new tab'],
   'privacy.demo': [

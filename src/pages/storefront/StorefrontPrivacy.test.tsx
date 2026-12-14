@@ -67,6 +67,21 @@ it('opens a direct privacy URL in either language and keeps the footer dialogs a
   await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
 });
 
+it('opens a linked policy section and marks it in the contents', async () => {
+  window.history.replaceState(null, '', '/privacy#privacy-rights');
+  vi.stubGlobal('scrollTo', vi.fn());
+  render(<StorefrontPage />);
+
+  const contents = screen.getByRole('navigation', { name: 'Зміст' });
+  const link = within(contents).getByRole('link', { name: 'Ваші права та звернення' });
+  const section = screen.getByRole('region', { name: 'Ваші права та звернення' });
+  expect(link.getAttribute('href')).toBe(`#${section.id}`);
+  expect(link.getAttribute('aria-current')).toBe('location');
+  expect(document.activeElement).toBe(section);
+  expect(window.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'instant' }));
+  await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2));
+});
+
 it('follows both links and restores the storefront and privacy with browser Back and Forward', async () => {
   const user = userEvent.setup();
   window.history.replaceState(null, '', '/?view=wishlist');
