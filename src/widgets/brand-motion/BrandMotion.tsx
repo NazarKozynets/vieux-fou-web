@@ -50,62 +50,86 @@ function subscribeMotion(onChange: () => void) {
   return () => document.removeEventListener('visibilitychange', onChange);
 }
 function viewportSnapshot() {
-  return document.documentElement.clientWidth || window.innerWidth;
+  return window.innerWidth;
 }
 function subscribeViewport(onChange: () => void) {
   window.addEventListener('resize', onChange);
   return () => window.removeEventListener('resize', onChange);
 }
+function layoutSnapshot() {
+  return document.documentElement.clientWidth || viewportSnapshot();
+}
+function subscribeLayout(onChange: () => void) {
+  const unsubscribe = subscribeViewport(onChange);
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(onChange);
+  observer?.observe(document.documentElement);
+  return () => {
+    observer?.disconnect();
+    unsubscribe();
+  };
+}
+
+type SceneClock = { key: string; elapsed: number; width: number | null };
+const idleClock: SceneClock = { key: '', elapsed: 0, width: null };
 
 export function BrandMotion({ enabled }: { enabled: boolean }) {
   const { t } = useI18n();
   const [loaded, setLoaded] = useState(0);
   const ready = loaded === (1 << sequences.length) - 1;
   const [revision, setRevision] = useState(0);
-  const [clock, setClock] = useState({ key: '', elapsed: 0 });
-  const timeline = useRef({ key: '', elapsed: 0 });
+  const [clock, setClock] = useState(idleClock);
+  const timeline = useRef(idleClock);
   const requestedRevision = useRef(-1);
   const hidden = useSyncExternalStore(subscribeMotion, visibilitySnapshot);
   const viewport = useSyncExternalStore(subscribeViewport, viewportSnapshot);
+  const layoutWidth = useSyncExternalStore(subscribeLayout, layoutSnapshot);
   const visible = !hidden;
-  const [previewFor, setPreviewFor] = useState('');
-  const [previousEnabled, setPreviousEnabled] = useState(enabled);
-  if (previousEnabled !== enabled) {
-    setPreviousEnabled(enabled);
-    setPreviewFor('');
+  const [previewWidth, setPreviewWidth] = useState<number | null>(null);
+  const [previousSettings, setPreviousSettings] = useState({ enabled, viewport });
+  if (previousSettings.enabled !== enabled || previousSettings.viewport !== viewport) {
+    setPreviousSettings({ enabled, viewport });
+    setPreviewWidth(null);
+    // Returning to a previous window width must not revive its last painted frame.
     setRevision((value) => value + 1);
   }
-  const previewScope = `${viewport}`;
-  const preview = previewFor === previewScope;
+  const preview = previewWidth !== null;
+  // A section may gain or lose its scrollbar without resizing the window.
+  // Use that width for the idle layout and capture it once per pass.
   const sessionKey = `${enabled}:${revision}:${ready}:${viewport}:${preview}`;
   useEffect(() => {
     if ((!enabled && !preview) || !visible || !ready) return;
-    const start = performance.now();
-    const base =
-      timeline.current.key === sessionKey ? timeline.current.elapsed : preview ? pauseMs : 0;
-    timeline.current = { key: sessionKey, elapsed: base };
+    const resume = timeline.current.key === sessionKey;
+    const base = resume ? timeline.current.elapsed : preview ? pauseMs : 0;
+    let width = resume ? timeline.current.width : previewWidth;
+    let start = performance.now() - base;
+    let end = width === null ? pauseMs : pauseMs + sceneTiming(width).duration;
+    timeline.current = { key: sessionKey, elapsed: base, width };
     let timer: ReturnType<typeof setTimeout>;
-    const duration = sceneTiming(viewport).duration;
     function schedule(elapsed: number) {
-      const phase = elapsed < pauseMs ? -1 : (elapsed - pauseMs) % (duration + pauseMs);
-      const delay =
-        phase < 0
-          ? pauseMs - elapsed
-          : phase >= duration
-            ? duration + pauseMs - phase
-            : Math.min(20, duration - phase);
+      const delay = width === null ? pauseMs - elapsed : Math.min(20, end - elapsed);
       timer = setTimeout(tick, delay);
     }
     function tick() {
-      const elapsed = base + performance.now() - start;
-      timeline.current = { key: sessionKey, elapsed };
-      if (preview && elapsed >= pauseMs + sceneTiming(viewport).duration) {
-        setPreviewFor('');
-        return;
+      const now = performance.now();
+      let elapsed = now - start;
+      if (width === null && elapsed >= pauseMs) {
+        width = layoutSnapshot();
+        end = pauseMs + sceneTiming(width).duration;
       }
+      if (width !== null && elapsed >= end) {
+        if (preview) {
+          setPreviewWidth(null);
+          return;
+        }
+        elapsed = (elapsed - end) % pauseMs;
+        start = now - elapsed;
+        width = null;
+      }
+      const current = { key: sessionKey, elapsed, width };
+      timeline.current = current;
       setClock((previous) => {
-        const next = mascotScene(elapsed, viewport);
-        const before = mascotScene(previous.elapsed, viewport);
+        const next = mascotScene(current.elapsed, current.width ?? undefined);
+        const before = mascotScene(previous.elapsed, previous.width ?? undefined);
         const samePose =
           next.sheet === before.sheet &&
           next.frame === before.frame &&
@@ -113,27 +137,23 @@ export function BrandMotion({ enabled }: { enabled: boolean }) {
           next.facing === before.facing &&
           next.active === before.active &&
           next.throwing === before.throwing;
-        return previous.key === sessionKey && samePose ? previous : { key: sessionKey, elapsed };
+        return previous.key === sessionKey && samePose ? previous : current;
       });
       schedule(elapsed);
     }
     schedule(base);
     return () => {
       clearTimeout(timer);
-      timeline.current = { key: sessionKey, elapsed: base + performance.now() - start };
+      timeline.current = { key: sessionKey, elapsed: performance.now() - start, width };
     };
-  }, [enabled, visible, ready, sessionKey, viewport, preview]);
+  }, [enabled, visible, ready, sessionKey, preview, previewWidth]);
+  const current = clock.key === sessionKey ? clock : null;
+  const sceneWidth = current?.width ?? previewWidth ?? layoutWidth;
   const scene = mascotScene(
-    (enabled || preview) && ready
-      ? clock.key === sessionKey
-        ? clock.elapsed
-        : preview
-          ? pauseMs
-          : 0
-      : 0,
-    viewport,
+    (enabled || preview) && ready ? (current?.elapsed ?? (preview ? pauseMs : 0)) : 0,
+    sceneWidth,
   );
-  const route = sceneTiming(viewport);
+  const route = sceneTiming(sceneWidth);
   const poseSheet = sheets[scene.walking ? 'walk' : scene.sheet === 'idle' ? 'look' : scene.sheet];
   const poseStyle: CSSProperties = {
     width: `${poseSheet.widthPercent}%`,
@@ -163,11 +183,11 @@ export function BrandMotion({ enabled }: { enabled: boolean }) {
       scene.active ||
       requestedRevision.current === revision ||
       (timeline.current.key === sessionKey &&
-        mascotScene(timeline.current.elapsed, viewport).active)
+        mascotScene(timeline.current.elapsed, timeline.current.width ?? undefined).active)
     )
       return;
     requestedRevision.current = revision;
-    setPreviewFor(previewScope);
+    setPreviewWidth(layoutSnapshot());
     setRevision((value) => value + 1);
   }
   return (

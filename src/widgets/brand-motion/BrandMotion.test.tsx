@@ -160,7 +160,50 @@ it('advances the rendered walk from the scene clock and never rolls back with wa
   expect(actor(container).getAttribute('data-pose')).toBe('2');
   expect(actor(container).getAttribute('data-travel')).toBe('left');
 });
-it('waits for all motion atlases and restarts from idle on resize', () => {
+
+it.each([false, true])(
+  'keeps the active route and frames when the scrollbar changes (autoplay=%s)',
+  (autoplay) => {
+    const initialWidth = window.innerWidth - 15;
+    const layout = vi.spyOn(document.documentElement, 'clientWidth', 'get');
+    layout.mockReturnValue(initialWidth);
+    const { container, rerender } = render(<Actor enabled={autoplay} />);
+    ready(container);
+    const button = screen.getByRole('button', { name: 'Запустити анімацію діда' });
+    if (autoplay) act(() => vi.advanceTimersByTime(pauseMs));
+    else fireEvent.click(button);
+
+    const before = actor(container) as HTMLElement;
+    const originalRoute = sceneTiming(initialWidth);
+    let elapsed = gestureMs + 160;
+    act(() => vi.advanceTimersByTime(elapsed));
+    expect(before.getAttribute('data-pose')).toBe('1');
+
+    for (const [index, width] of [window.innerWidth, initialWidth, window.innerWidth].entries()) {
+      layout.mockReturnValue(width);
+      rerender(<Actor enabled={autoplay} />);
+      expect(actor(container)).toBe(before);
+      expect(before.getAttribute('data-travel')).toBe('left');
+      expect(before.style.getPropertyValue('--home-x')).toBe(`${originalRoute.home}px`);
+      expect(before.style.getPropertyValue('--travel-time')).toBe(`${originalRoute.travel}ms`);
+      act(() => vi.advanceTimersByTime(walkFrameMs));
+      elapsed += walkFrameMs;
+      expect(before.getAttribute('data-pose')).toBe(String(index + 2));
+    }
+
+    act(() => vi.advanceTimersByTime(originalRoute.duration - elapsed));
+    expect(before.getAttribute('data-active')).toBe('false');
+    const newRoute = sceneTiming(window.innerWidth);
+    expect(before.style.getPropertyValue('--home-x')).toBe(`${newRoute.home}px`);
+    if (autoplay) act(() => vi.advanceTimersByTime(pauseMs));
+    else fireEvent.click(button);
+    expect(before.getAttribute('data-active')).toBe('true');
+    expect(before.style.getPropertyValue('--travel-time')).toBe(`${newRoute.travel}ms`);
+    layout.mockRestore();
+  },
+);
+
+it('waits for all motion atlases and restarts from idle when resizing away and back', () => {
   const { container, unmount } = render(<BrandMotion />);
   const images = container.querySelectorAll('.brand-pose-preload[data-sequence]');
   fireEvent.load(images[0]);
@@ -174,10 +217,19 @@ it('waits for all motion atlases and restarts from idle on resize', () => {
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
   fireEvent(window, new Event('resize'));
   expect(actor(container).getAttribute('data-active')).toBe('false');
-  act(() => vi.advanceTimersByTime(15000));
+  act(() => vi.advanceTimersByTime(250));
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: original });
+  fireEvent(window, new Event('resize'));
+  expect(actor(container).getAttribute('data-active')).toBe('false');
+  expect(screen.getByRole('button', { name: 'Запустити анімацію діда' })).toHaveProperty(
+    'disabled',
+    false,
+  );
+  act(() => vi.advanceTimersByTime(pauseMs - 1));
+  expect(actor(container).getAttribute('data-active')).toBe('false');
+  act(() => vi.advanceTimersByTime(1));
   expect(actor(container).getAttribute('data-active')).toBe('true');
   unmount();
-  Object.defineProperty(window, 'innerWidth', { configurable: true, value: original });
   expect(vi.getTimerCount()).toBe(0);
 });
 
