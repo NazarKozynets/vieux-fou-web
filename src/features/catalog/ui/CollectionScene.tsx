@@ -169,7 +169,7 @@ function PanoramaScene({ products, modelCount, onSelect, onShowCards }: Props) {
   const activeId = active?.id;
   const open = Boolean(active && preview?.mode !== 'closed');
   const markedModels = new Set(pins.map(({ product }) => modelKey(product)));
-  const sceneImage = `${campaignImageDirectory}/scene`;
+  const sceneImage = `${campaignImageDirectory}/scene-wide`;
   const dismissPreview = useCallback((productId: string, restoreFocus = true) => {
     window.clearTimeout(hoverTimeout.current);
     window.cancelAnimationFrame(revealFrame.current);
@@ -272,12 +272,12 @@ function PanoramaScene({ products, modelCount, onSelect, onShowCards }: Props) {
           <div className="campaign-scene-canvas">
             <img
               className="campaign-scene-image"
-              src={`${sceneImage}-1600.webp`}
-              srcSet={`${sceneImage}-960.webp 960w, ${sceneImage}-1600.webp 1600w`}
-              sizes="(max-width: 767px) 130vw, (max-width: 1439px) 92vw, 1312px"
+              src={`${sceneImage}-2061.webp`}
+              srcSet={`${sceneImage}-1440.webp 1440w, ${sceneImage}-2061.webp 2061w`}
+              sizes="(max-width: 1199px) calc(152vw - 97px), (max-width: 1439px) calc(152vw - 195px), 1994px"
               alt={t('store.lookbook.scene.alt')}
-              width={1600}
-              height={900}
+              width={2061}
+              height={763}
               decoding="async"
             />
             {pins.map(({ look, product }) => {

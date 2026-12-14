@@ -24,23 +24,26 @@
   }
 
   .campaign-scene .campaign-scene-image {
-    --scene-feather: clamp(48px, 3.1vw, 80px);
-    --scene-feather-start: calc(var(--scene-feather) * 0.2);
-    --scene-feather-middle: calc(var(--scene-feather) * 0.45);
-    --scene-feather-end: calc(var(--scene-feather) * 0.72);
-
-    /* Ease the blend into the field without shifting the artwork or the markers. */
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: auto;
+    max-width: none;
+    height: 100%;
+    /* The midpoint of the four silhouettes sits to the right of the image midpoint. */
+    transform: translateX(-52.6%);
+    /* These outer bands contain only scenery. The figures stay fully opaque. */
     mask-image: linear-gradient(
       to right,
       transparent,
-      #0002 var(--scene-feather-start),
-      #0008 var(--scene-feather-middle),
-      #000e var(--scene-feather-end),
-      #000 var(--scene-feather),
-      #000 calc(100% - var(--scene-feather)),
-      #000e calc(100% - var(--scene-feather-end)),
-      #0008 calc(100% - var(--scene-feather-middle)),
-      #0002 calc(100% - var(--scene-feather-start)),
+      #0002 1.5%,
+      #0008 4%,
+      #000e 6%,
+      #000 8%,
+      #000 92%,
+      #000e 94%,
+      #0008 96%,
+      #0002 98.5%,
       transparent
     );
   }

@@ -1,20 +1,20 @@
 export const campaignImageDirectory = '/images/collections/the-four-horseman';
 
-// Keep the packshot fallback for variants that were not styled in the campaign.
+// Points are relative to the centered 16:9 artwork window, not the full panorama.
 export const campaignLooks = [
   {
     productId: 'vf-knit-01',
     image: 'ecru',
-    x: 43,
+    x: 39.5,
     y: 36,
-    hotspot: { left: 30, top: 9, width: 24, height: 43 },
+    hotspot: { left: 25, top: 7, width: 25, height: 46 },
   },
   {
     productId: 'vf-tee-01',
     image: 'black',
-    x: 86,
-    y: 35,
-    hotspot: { left: 76, top: 13, width: 20, height: 42 },
+    x: 79.2,
+    y: 33.2,
+    hotspot: { left: 69, top: 13, width: 24, height: 42 },
   },
 ] as const;
 
