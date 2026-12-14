@@ -1,6 +1,6 @@
 # Ukrainian / English and the logo companion
 
-The user requested Ukrainian and English and rejected EB Garamond as insufficiently close to the logo. This update supersedes the language and typography sections of the earlier boutique/mist preview notes.
+The user requested Ukrainian and English and chose a display face closer to the logo. This guide supersedes the language and typography sections of the earlier boutique/mist preview notes and the earlier Golos Text treatment of catalog captions.
 
 ## Languages
 
@@ -14,7 +14,24 @@ Search indexes displayed language and original source data, retaining compatibil
 
 ## Type
 
-The outlined SVG wordmark remains unchanged. Its exact source font cannot be confirmed from the available outlines. **Cormorant Garamond Light (300)** is the new visual approximation for large headings: finer strokes, narrower capitals and more space between letters. Secondary display text uses 400. Catalog captions use locally bundled Golos Text scoped to the gallery; Manrope 400/500/600 remains the general UI font. The collection heading uses uppercase; its English phone size scales down to avoid touching the illustration.
+The original outlines define the SVG wordmark. Cormorant Garamond is its display companion for titles, portrait headings and the copyright beside the footer marks. Manrope serves the interface, including the catalog captions and compact product previews. The collection heading keeps its responsive title-case styling and masthead behavior.
+
+| Role                                             | Face               | Mobile under 768px | Desktop from 768px | Weight                                     |
+| ------------------------------------------------ | ------------------ | ------------------ | ------------------ | ------------------------------------------ |
+| Collection heading                               | Cormorant Garamond | 24–40px            | 42–62px expanded   | 300                                        |
+| Main navigation                                  | Manrope            | 10px               | 11px               | 400                                        |
+| Category rail                                    | Manrope            | 14px               | 14px               | 400 / 600 selected                         |
+| Catalog toolbar, sort options and filter choices | Manrope            | 12px               | 14px               | 400 / 500 selected sort / 600 search label |
+| Language, metadata, help and footer controls     | Manrope            | 12px               | 12px               | 400 / 500 selected language option         |
+| Body, form labels and actions                    | Manrope            | 14px               | 14px               | 400 / 500 primary action / 600 group label |
+| Editable fields                                  | Manrope            | 16px               | 16px               | 400                                        |
+| Compact product title and checkout totals        | Manrope            | 18px               | 18px               | 500 title / 600 total                      |
+| Product price in listings, previews and bag rows | Manrope            | 14px               | 14px               | 500                                        |
+| Newsletter heading                               | Manrope            | 22px               | 22px               | 400                                        |
+| Portrait and purchase-dialog titles              | Cormorant Garamond | 28px               | 36px (dialog)      | 400                                        |
+| Receipt heading                                  | Cormorant Garamond | 24px               | 28px               | 400                                        |
+
+Mobile and desktop sizes share tokens in [`src/app/storefront-type.css`](../src/app/storefront-type.css). Keep editable fields at 16px or larger to avoid focus zoom on iOS. Control hit areas follow the existing component dimensions.
 
 `@fontsource/cormorant-garamond` is pinned to 5.3.0, served locally with `font-display: swap`. It includes Latin, Cyrillic and Cyrillic extended subsets; see [Fontsource metadata](https://github.com/fontsource/font-files/blob/main/fonts/google/cormorant-garamond/metadata.json). The source project is [Cormorant](https://github.com/CatharsisFonts/Cormorant). The license copy is `public/Cormorant-Garamond-LICENSE.txt`. EB Garamond has been removed from runtime imports and dependencies; its old license is retained as historical material.
 

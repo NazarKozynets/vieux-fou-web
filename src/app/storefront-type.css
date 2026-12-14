@@ -1,0 +1,139 @@
+.store-site {
+  --store-type-note: 12px;
+  --store-type-body: 14px;
+  --store-type-field: 16px;
+  --store-type-item: 18px;
+  --store-type-catalog-control: var(--store-type-note);
+  --store-type-dialog-title: 28px;
+  --store-type-receipt-title: 24px;
+}
+
+@media (min-width: 768px) {
+  .store-site {
+    --store-type-catalog-control: var(--store-type-body);
+    --store-type-dialog-title: 36px;
+    --store-type-receipt-title: 28px;
+  }
+
+  .catalog-controls .sort-control .dropdown-trigger {
+    padding-inline: 8px;
+  }
+}
+
+/* Catalog labels and choices follow the Filters control at each breakpoint. */
+.catalog-controls .filter-toggle,
+.catalog-controls .sort-control :is(.dropdown-trigger, .dropdown-panel),
+.catalog-heading .campaign-view-control button,
+.catalog-filters
+  :is(
+    .catalog-search-field > span,
+    .filter-categories button,
+    .price-inputs label > span,
+    .filter-sizes label,
+    .filter-reset
+  ) {
+  font-size: var(--store-type-catalog-control);
+}
+
+.store-header .language-menu :is(.dropdown-trigger, .dropdown-panel) {
+  font-size: var(--store-type-note);
+}
+
+.catalog-filters legend,
+.checkout-form :is(.checkout-intro, .checkout-section legend) {
+  font-size: var(--store-type-body);
+  font-weight: 600;
+}
+
+.catalog-filters .catalog-search-field > span {
+  font-weight: 600;
+}
+
+.checkout-form .field > span,
+.checkout-form .checkout-choice,
+.checkout-form .checkout-picker :is(.dropdown-trigger, .dropdown-panel) {
+  font-size: var(--store-type-body);
+}
+
+.catalog-filters :is(.catalog-search-field, .price-inputs) input,
+.checkout-form .field input,
+.store-site .newsletter .newsletter-input input {
+  font-size: var(--store-type-field);
+}
+
+/* The artwork keeps its display titles. Captions and controls share the UI face. */
+.store-site .catalog-gallery {
+  --catalog-font: var(--sans);
+}
+
+.store-site .mobile-collection-scene {
+  font-family: var(--sans);
+}
+
+.catalog-gallery .product-card-info .product-title,
+.campaign-scene .campaign-preview-details h3,
+.cart-drawer .cart-line-info h3 {
+  font-family: var(--sans);
+  font-size: var(--store-type-item);
+  font-weight: 500;
+}
+
+.mobile-collection-scene .mobile-scene-caption h3 {
+  font-size: var(--store-type-dialog-title);
+}
+
+.catalog-gallery .product-card-info .product-price,
+.campaign-scene .campaign-preview-details strong,
+.mobile-collection-scene .mobile-scene-facts strong,
+.cart-drawer .cart-line-info > strong {
+  font-size: var(--store-type-body);
+  font-weight: 500;
+}
+
+.campaign-scene .campaign-preview-details p,
+.catalog-gallery .product-card-info .product-color,
+.mobile-collection-scene .mobile-scene-facts p {
+  font-size: var(--store-type-note);
+}
+
+.catalog-gallery .product-card-info .product-buy,
+.campaign-scene :is(.campaign-preview-action, .campaign-view-all),
+.mobile-collection-scene :is(.mobile-scene-actions button, .mobile-scene-all),
+.product-modal .detail-content :is(.product-accordions summary, .size-label .text-button),
+.order-history .history-order-details summary {
+  font-size: var(--store-type-body);
+}
+
+.store-site :is(.product-modal .detail-content, .cart-drawer .drawer-header) h2 {
+  font-size: var(--store-type-dialog-title);
+}
+
+.product-modal .detail-content .detail-price,
+.cart-drawer .cart-summary .cart-total,
+.order-history .history-order-total strong {
+  font-size: var(--store-type-item);
+  font-weight: 600;
+}
+
+.product-modal .detail-content .color-options > button,
+.store-site .newsletter .newsletter-copy p,
+.order-history .history-order-lines > li,
+.order-history :is(.history-delivery, .history-method) {
+  font-size: var(--store-type-body);
+}
+
+.store-site .newsletter .newsletter-input button {
+  font-size: var(--store-type-body);
+  font-weight: 500;
+}
+
+.store-site .newsletter .newsletter-consent,
+.store-site .store-footer button,
+.order-history .history-order-lines small,
+.order-history .history-order-total > span {
+  font-size: var(--store-type-note);
+}
+
+.order-history .history-order-reference h2 {
+  font-size: var(--store-type-receipt-title);
+}

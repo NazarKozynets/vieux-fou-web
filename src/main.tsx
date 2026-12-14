@@ -10,6 +10,7 @@ import './app/commerce.css';
 import './app/mist-theme.css';
 import './app/brand-motion.css';
 import { App } from './app/App';
+import './app/storefront-type.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
