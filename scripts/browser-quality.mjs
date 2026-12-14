@@ -71,7 +71,7 @@ try {
         color: index % 2 ? 'Белый' : 'Чёрный',
         colorHex: '#222',
         image: '/images/clo/tee-noir-front.webp',
-        sizes: ['S', 'M'],
+        sizes: index % 2 ? ['S'] : ['S', 'M'],
         description: 'С логотипом',
         composition: '',
         fit: '',
@@ -99,6 +99,7 @@ try {
       });
       const started = performance.now();
       await page.goto(base);
+      await page.getByRole('button', { name: 'Картки' }).click();
       await page
         .locator('.product-card')
         .nth(count - 1)
@@ -113,17 +114,17 @@ try {
         false,
       );
       await page.getByRole('button', { name: /Фільтри/ }).click();
-      const search = page.locator('input[type=search]');
+      const size = page.locator('.filter-sizes label').filter({ hasText: /^M$/ });
       const timings = [];
       for (let attempt = 0; attempt < 3; attempt++) {
         const tick = performance.now();
-        await search.fill('чорна');
+        await size.click();
         await page.waitForFunction(
           (expected) => globalThis.document.querySelectorAll('.product-card').length === expected,
           count / 2,
         );
         timings.push(performance.now() - tick);
-        await search.fill('');
+        await size.click();
         await page.waitForFunction(
           (expected) => globalThis.document.querySelectorAll('.product-card').length === expected,
           count,

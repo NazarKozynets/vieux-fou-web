@@ -77,20 +77,29 @@ it('keeps the header neutral and exposes the language control without a search o
   expect(screen.getByRole('dialog').textContent).toContain('6,000 ₴');
 });
 
-it('shows only real categories, keeps them during search, and clears contextual search on reset', async () => {
+it('keeps categories in the filter panel and clears filters on reset', async () => {
   render(<StorefrontPage />);
   await screen.findByRole('region', { name: 'Товари на сцені' });
   expect(screen.getByRole('group', { name: 'Вигляд каталогу' })).toBeTruthy();
-  const categories = within(screen.getByRole('group', { name: 'Вибрати категорію' }));
-  expect(categories.queryByRole('button', { name: 'Футболки' })).toBeNull();
+  expect(screen.queryByRole('group', { name: 'Вибрати категорію' })).toBeNull();
+  expect(screen.queryByText(/^Товарів:\s*1$/)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Фільтри' }));
-  const search = screen.getByRole('searchbox', { name: 'Пошук у колекції' });
-  fireEvent.change(search, { target: { value: 'nothing matches' } });
+  expect(screen.queryByRole('searchbox')).toBeNull();
+  const panel = within(screen.getByRole('complementary', { name: 'Фільтри товарів' }));
+  const categories = within(panel.getByRole('group', { name: 'Категорія' }));
+  expect(categories.queryByRole('button', { name: /^Футболки/ })).toBeNull();
+  const sweaters = categories.getByRole('button', { name: /^Светри/ });
+  fireEvent.click(sweaters);
+  const size = panel.getByRole<HTMLInputElement>('checkbox', { name: 'XS' });
+  fireEvent.click(size);
   expect(screen.getByRole('heading', { name: 'Товарів не знайдено' })).toBeTruthy();
   expect(screen.queryByRole('region', { name: 'Товари на сцені' })).toBeNull();
-  expect(categories.getByRole('button', { name: 'Светри' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Скинути фільтри' }));
-  expect((search as HTMLInputElement).value).toBe('');
+  expect(sweaters.getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(panel.getByRole('button', { name: 'Скинути фільтри' }));
+  expect(size.checked).toBe(false);
+  expect(categories.getByRole('button', { name: /^Усі товари/ }).getAttribute('aria-pressed')).toBe(
+    'true',
+  );
   expect(screen.getByRole('region', { name: 'Товари на сцені' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Сцена' }).getAttribute('aria-pressed')).toBe('true');
 });
@@ -114,6 +123,7 @@ it('opens the exact campaign variant from its pin and retains the filtered resul
     id: 'vf-tee-02',
     slug: 'le-fou-tee-blanc',
     name: 'Белая футболка',
+    sizes: ['L'],
     color: 'Белый',
     colorHex: '#eeede7',
     image: '/images/clo/tee-blanc-front.webp',
@@ -133,12 +143,12 @@ it('opens the exact campaign variant from its pin and retains the filtered resul
   expect(document.activeElement).toBe(pin);
 
   fireEvent.click(screen.getByRole('button', { name: 'Фільтри' }));
-  const search = screen.getByRole('searchbox', { name: 'Пошук у колекції' });
-  fireEvent.change(search, { target: { value: 'біла' } });
+  const size = screen.getByRole<HTMLInputElement>('checkbox', { name: 'L' });
+  fireEvent.click(size);
   expect(screen.queryByRole('region', { name: 'Товари на сцені' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Усі товари в картках' }));
   expect(screen.getByRole('button', { name: 'Картки' }).getAttribute('aria-pressed')).toBe('true');
-  expect((search as HTMLInputElement).value).toBe('біла');
+  expect(size.checked).toBe(true);
   const white = screen.getByRole('img', { name: 'Біла футболка' });
   expect(white.getAttribute('src')).not.toContain('/the-four-horseman/');
 });
@@ -147,9 +157,10 @@ it('has no assortment promises with an empty catalog', async () => {
   products = [];
   render(<StorefrontPage />);
   await screen.findByRole('heading', { name: 'Товарів не знайдено' });
-  const categories = within(screen.getByRole('group', { name: 'Вибрати категорію' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Фільтри' }));
+  const categories = within(screen.getByRole('group', { name: 'Категорія' }));
   expect(categories.getAllByRole('button')).toHaveLength(1);
-  expect(categories.getByRole('button', { name: 'Усі товари' })).toBeTruthy();
+  expect(categories.getByRole('button', { name: /^Усі товари/ })).toBeTruthy();
 });
 
 it('preserves a favorite through reload and language changes and removes it on a second click', async () => {

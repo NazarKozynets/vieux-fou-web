@@ -9,7 +9,6 @@ import { useRef, useState } from 'react';
 import type { Category, Product, Size } from '../../../entities/product/model/types';
 import { CatalogFilters } from './CatalogFilters';
 import { CatalogResults } from './CatalogResults';
-import { CategoryRail } from './CategoryRail';
 import { CollectionScene } from './CollectionScene';
 import { campaignLookFor } from '../model/campaign';
 import { filterProducts, type CatalogSort } from '../model/filter-products';
@@ -21,8 +20,6 @@ interface Props {
   loading: boolean;
   error: string;
   onRetry: () => void;
-  query: string;
-  onQuery: (query: string) => void;
   category: 'all' | Category;
   onCategory: (category: 'all' | Category) => void;
   favorites: Set<string>;
@@ -37,8 +34,6 @@ export function Collection({
   loading,
   error,
   onRetry,
-  query,
-  onQuery,
   category,
   onCategory,
   favorites,
@@ -48,7 +43,7 @@ export function Collection({
   onFavorite,
   onSelect,
 }: Props) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [sort, setSort] = useState<CatalogSort>('featured');
   const [sizes, setSizes] = useState<Size[]>([]);
   const [minPrice, setMinPrice] = useState('');
@@ -72,7 +67,6 @@ export function Collection({
     products,
     {
       category: effectiveCategory,
-      query,
       sizes,
       minPrice,
       maxPrice,
@@ -80,7 +74,6 @@ export function Collection({
       favoritesOnly: false,
     },
     sort,
-    locale,
   );
   const visible = [...groupByModel(matchingColors).entries()].flatMap(([key, colors]) => {
     const favorite = favoriteColors.get(key);
@@ -97,13 +90,12 @@ export function Collection({
     const direction = sort === 'price-asc' ? 1 : -1;
     visible.sort((a, b) => direction * (a.product.price - b.product.price));
   }
-  const filterCount = sizes.length + Number(minPrice !== '') + Number(maxPrice !== '');
-  const showEditorial =
-    !favoritesOnly &&
-    effectiveCategory === 'all' &&
-    !query.trim() &&
-    !filterCount &&
-    sort === 'featured';
+  const filterCount =
+    Number(effectiveCategory !== 'all') +
+    sizes.length +
+    Number(minPrice !== '') +
+    Number(maxPrice !== '');
+  const showEditorial = !favoritesOnly && !filterCount && sort === 'featured';
   if (showCampaign && showEditorial) {
     visible.sort(
       (a, b) =>
@@ -116,7 +108,6 @@ export function Collection({
     cardsButton.current?.focus();
   }
   function resetFilters() {
-    onQuery('');
     setSizes([]);
     setMinPrice('');
     setMaxPrice('');
@@ -124,7 +115,6 @@ export function Collection({
   }
   function resetAll() {
     resetFilters();
-    onQuery('');
     onShowAll();
   }
   return (
@@ -137,46 +127,32 @@ export function Collection({
           (sceneView ? ' catalog-heading--scene' : '')
         }
       >
-        <CategoryRail
-          categories={availableCategories}
-          category={effectiveCategory}
-          favoritesOnly={favoritesOnly}
-          onCategory={onCategory}
-        />
-        <div className="catalog-tools">
-          {!loading && !error ? (
-            <span className="catalog-count" role="status">
-              {t('Товаров:')} {visible.length}
-            </span>
-          ) : null}
-          <div className="catalog-controls">
-            <button
-              type="button"
-              className={'filter-toggle' + (filtersOpen ? ' selected' : '')}
-              aria-expanded={filtersOpen}
-              aria-controls="catalog-filters"
-              onClick={() => setFiltersOpen(!filtersOpen)}
-            >
-              <BrandIcon name="filters" size={16} />
-              {t('Фильтры')}
-              {filterCount ? ' · ' + filterCount : ''}
-            </button>
-            {!sceneView && (
-              <Dropdown<CatalogSort>
-                className="sort-control"
-                label={t('Сортировка')}
-                value={sort}
-                onChange={setSort}
-                align="end"
-                minWidth={240}
-                options={[
-                  { value: 'featured', label: t('По умолчанию') },
-                  { value: 'price-asc', label: t('Сначала дешевле') },
-                  { value: 'price-desc', label: t('Сначала дороже') },
-                ]}
-              />
-            )}
-          </div>
+        <div className="catalog-controls">
+          <button
+            type="button"
+            className="filter-toggle"
+            aria-expanded={filtersOpen}
+            aria-controls="catalog-filters"
+            onClick={() => setFiltersOpen(!filtersOpen)}
+          >
+            <BrandIcon name="filters" size={16} />
+            {t('Фильтры')}
+            {filterCount ? ' · ' + filterCount : ''}
+          </button>
+          {!sceneView && (
+            <Dropdown<CatalogSort>
+              className="sort-control"
+              label={t('Сортировка')}
+              value={sort}
+              onChange={setSort}
+              minWidth={240}
+              options={[
+                { value: 'featured', label: t('По умолчанию') },
+                { value: 'price-asc', label: t('Сначала дешевле') },
+                { value: 'price-desc', label: t('Сначала дороже') },
+              ]}
+            />
+          )}
         </div>
         {showCampaign && (
           <div className="campaign-view-control" role="group" aria-label={t('store.lookbook.view')}>
@@ -186,26 +162,16 @@ export function Collection({
               aria-pressed={view === 'cards'}
               onClick={() => setView('cards')}
             >
+              <BrandIcon name="grid" size={16} />
               {t('store.lookbook.view.cards')}
             </button>
             <button type="button" aria-pressed={view === 'scene'} onClick={() => setView('scene')}>
+              <BrandIcon name="image" size={16} />
               {t('store.lookbook.view.scene')}
             </button>
           </div>
         )}
       </div>
-      {query ? (
-        <div className="catalog-query">
-          <span>{t('Поиск: {0}', { 0: query })}</span>
-          <button
-            className="icon-button"
-            aria-label={t('Очистить поиск')}
-            onClick={() => onQuery('')}
-          >
-            <BrandIcon name="close" size={15} />
-          </button>
-        </div>
-      ) : null}
       <aside
         id="catalog-filters"
         className={'catalog-filters' + (filtersOpen ? ' is-open' : '')}
@@ -213,8 +179,6 @@ export function Collection({
       >
         <CatalogFilters
           categories={availableCategories}
-          query={query}
-          onQuery={onQuery}
           products={products}
           category={effectiveCategory}
           onCategory={onCategory}

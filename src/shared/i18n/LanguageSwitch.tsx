@@ -15,7 +15,6 @@ function LanguageMenu() {
       ]}
       onChange={setLocale}
       className="language-menu"
-      triggerClassName="language-trigger"
       minWidth={140}
     />
   );

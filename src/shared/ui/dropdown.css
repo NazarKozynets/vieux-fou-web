@@ -10,13 +10,14 @@
   gap: 8px;
   min-height: 44px;
   width: 100%;
-  padding: 8px 12px;
+  padding: 8px 14px 8px 12px;
   border: 1px solid transparent;
   border-radius: var(--control-radius);
   background: var(--control-surface);
   color: var(--ink);
   text-align: start;
   font: inherit;
+  font-weight: 600;
 }
 
 .dropdown-trigger > span {
@@ -49,6 +50,7 @@
 
 .dropdown-trigger[aria-expanded='true'] {
   border-color: var(--control-outline);
+  background: var(--control-selected);
 }
 
 .dropdown-trigger[aria-expanded='true'] > .dropdown-chevron {
@@ -77,7 +79,7 @@
   z-index: 100;
   border: 1px solid var(--control-outline);
   border-radius: calc(var(--control-radius) + 1px);
-  background: var(--control-surface);
+  background: var(--control-menu);
   color: var(--ink);
   box-shadow: 0 12px 28px rgb(0 0 0 / 30%);
   font-family: var(--sans);
@@ -113,7 +115,7 @@
   gap: 8px;
   width: 100%;
   min-height: 44px;
-  padding: 7px 9px;
+  padding: 7px 8px;
   border: 0;
   border-radius: var(--control-row-radius);
   background: transparent;
@@ -143,11 +145,12 @@
 }
 
 .dropdown-option[aria-checked='true'] {
+  background: var(--control-selected);
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.dropdown-option:is(:hover, :focus-visible):not(:disabled) {
+.dropdown-option[aria-checked='false']:is(:hover, :focus-visible):not(:disabled) {
   background: var(--control-hover);
   color: var(--ink);
 }
@@ -162,15 +165,16 @@
   opacity: 0.6;
 }
 
-.language-menu .dropdown-trigger {
-  width: auto;
-  min-width: 56px;
-  padding-inline: 8px;
-  background: transparent;
+@media (forced-colors: active) {
+  .dropdown-choice-mark {
+    color: ButtonText;
+  }
 }
 
-.language-menu .dropdown-trigger:hover:not(:disabled) {
-  background: var(--control-hover);
+.language-menu .dropdown-trigger {
+  width: auto;
+  min-width: 60px;
+  padding-inline-start: 10px;
 }
 
 .checkout-picker .dropdown {

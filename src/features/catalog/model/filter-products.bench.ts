@@ -20,7 +20,6 @@ for (const count of [4, 100, 1000]) {
   }));
   const criteria: CatalogCriteria = {
     category: 'all',
-    query: '',
     sizes: [],
     minPrice: '',
     maxPrice: '',
@@ -30,38 +29,22 @@ for (const count of [4, 100, 1000]) {
   describe(`${count} products`, () => {
     test('filter throughput', async ({ bench }) => {
       const results = await bench.compare(
-        bench('empty query', () => {
-          filterProducts(products, criteria, 'featured', 'uk');
+        bench('unfiltered', () => {
+          filterProducts(products, criteria, 'featured');
         }),
-        bench('localized search', () => {
-          filterProducts(products, { ...criteria, query: 'чорна футболка' }, 'featured', 'uk');
+        bench('size and price', () => {
+          filterProducts(products, { ...criteria, sizes: ['M'], maxPrice: '2000' }, 'featured');
         }),
         { time: 200, iterations: 10 },
       );
-      for (const name of ['empty query', 'localized search'] as const) {
+      const metrics = (['unfiltered', 'size and price'] as const).map((name) => {
         const result = results.get(name);
-        console.log(
-          JSON.stringify({
-            count,
-            name,
-            meanMs: result.latency.mean,
-            throughput: result.throughput.mean,
-          }),
-        );
-      }
+        return { count, name, meanMs: result.latency.mean, throughput: result.throughput.mean };
+      });
+      for (const result of metrics) console.log(JSON.stringify(result));
       const output = new URL('../../../../.cache/quality-review/', import.meta.url);
       mkdirSync(output, { recursive: true });
-      writeFileSync(
-        new URL(`catalog-${count}.json`, output),
-        JSON.stringify(
-          ['empty query', 'localized search'].map((name) => {
-            const result = results.get(name as 'empty query' | 'localized search');
-            return { count, name, meanMs: result.latency.mean, throughput: result.throughput.mean };
-          }),
-          null,
-          2,
-        ),
-      );
+      writeFileSync(new URL(`catalog-${count}.json`, output), JSON.stringify(metrics, null, 2));
     });
   });
 }

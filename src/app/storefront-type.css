@@ -21,13 +21,7 @@
 .catalog-controls .sort-control :is(.dropdown-trigger, .dropdown-panel),
 .catalog-heading .campaign-view-control button,
 .catalog-filters
-  :is(
-    .catalog-search-field > span,
-    .filter-categories button,
-    .price-inputs label > span,
-    .filter-sizes label,
-    .filter-reset
-  ) {
+  :is(.filter-categories button, .price-inputs label > span, .filter-sizes label, .filter-reset) {
   font-size: var(--store-type-catalog-control);
 }
 
@@ -41,17 +35,13 @@
   font-weight: 600;
 }
 
-.catalog-filters .catalog-search-field > span {
-  font-weight: 600;
-}
-
 .checkout-form .field > span,
 .checkout-form .checkout-choice,
 .checkout-form .checkout-picker :is(.dropdown-trigger, .dropdown-panel) {
   font-size: var(--store-type-body);
 }
 
-.catalog-filters :is(.catalog-search-field, .price-inputs) input,
+.catalog-filters .price-inputs input,
 .checkout-form .field input,
 .store-site .newsletter .newsletter-input input {
   font-size: var(--store-type-field);

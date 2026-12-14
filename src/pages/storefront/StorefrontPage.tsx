@@ -53,7 +53,6 @@ export function StorefrontPage() {
     });
   });
   const [category, setCategory] = useState<'all' | Category>('all');
-  const [query, setQuery] = useState('');
   const { favorites, toggleFavorite } = useFavorites();
   const [view, setView] = useState<StorefrontView>(readStorefrontView);
   const [privacy, setPrivacy] = useState(() => isPrivacyPath(window.location.pathname));
@@ -167,7 +166,6 @@ export function StorefrontPage() {
         count={cart.reduce((sum, item) => sum + item.quantity, 0)}
         favorites={favoriteCount}
         onHome={() => {
-          setQuery('');
           setCategory('all');
           navigate('catalog');
         }}
@@ -184,8 +182,6 @@ export function StorefrontPage() {
               loading,
               error: loadError,
               onRetry: retryLoad,
-              query,
-              onQuery: setQuery,
               category,
               onCategory: (value) => {
                 setCategory(value);

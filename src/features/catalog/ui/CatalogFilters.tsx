@@ -4,8 +4,6 @@ import type { Category, Product, Size } from '../../../entities/product/model/ty
 import type { CatalogCategory } from '../../../entities/product/model/categories';
 
 interface Props {
-  query: string;
-  onQuery: (query: string) => void;
   categories: readonly CatalogCategory[];
   products: Product[];
   category: 'all' | Category;
@@ -21,8 +19,6 @@ interface Props {
 
 export function CatalogFilters({
   products,
-  query,
-  onQuery,
   categories,
   category,
   onCategory,
@@ -37,10 +33,6 @@ export function CatalogFilters({
   const { t } = useI18n();
   return (
     <>
-      <label className="catalog-search-field field">
-        <span>{t('catalog.search')}</span>
-        <input type="search" value={query} onChange={(event) => onQuery(event.target.value)} />
-      </label>
       <fieldset>
         <legend>{t('Категория')}</legend>
         <div className="filter-categories">
@@ -48,7 +40,6 @@ export function CatalogFilters({
             <button
               key={item.id}
               type="button"
-              className={category === item.id ? 'selected' : ''}
               aria-pressed={category === item.id}
               onClick={() => onCategory(item.id)}
             >
@@ -108,16 +99,14 @@ export function CatalogFilters({
                   )
                 }
               />
-              <span className="filter-size-chip">
-                {size}
-                <BrandIcon name="check" size={14} />
-              </span>
+              <span className="filter-size-chip">{size}</span>
             </label>
           ))}
         </div>
       </fieldset>
       <button type="button" className="filter-reset" onClick={onReset}>
         {t('Сбросить фильтры')}
+        <BrandIcon name="close" size={16} />
       </button>
     </>
   );

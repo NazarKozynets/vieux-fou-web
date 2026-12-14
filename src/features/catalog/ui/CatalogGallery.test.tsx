@@ -92,8 +92,6 @@ it('keeps editorial details out of filtered and price-sorted shopping results', 
         loading={false}
         error=""
         onRetry={() => {}}
-        query=""
-        onQuery={() => {}}
         category={category}
         onCategory={setCategory}
         favorites={new Set()}
@@ -106,10 +104,12 @@ it('keeps editorial details out of filtered and price-sorted shopping results', 
   }
   render(<Catalog />);
   expect(screen.getByRole('figure', { name: /^Крупний план:/ })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Футболки' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Фільтри' }));
+  const categories = within(screen.getByRole('group', { name: 'Категорія' }));
+  fireEvent.click(categories.getByRole('button', { name: /^Футболки/ }));
   expect(screen.queryByRole('figure', { name: /^Крупний план:/ })).toBeNull();
   expect(screen.getAllByRole('article')).toHaveLength(2);
-  fireEvent.click(screen.getByRole('button', { name: 'Усі товари' }));
+  fireEvent.click(categories.getByRole('button', { name: /^Усі товари/ }));
   fireEvent.click(screen.getByRole('button', { name: /^Сортування(?: |$)/ }));
   fireEvent.click(screen.getByRole('menuitemradio', { name: 'Спочатку дешевші' }));
   expect(screen.queryByRole('figure', { name: /^Крупний план:/ })).toBeNull();
@@ -126,8 +126,6 @@ it('sorts wishlist models by the prices of their saved colors', () => {
       loading={false}
       error=""
       onRetry={() => {}}
-      query=""
-      onQuery={() => {}}
       category="all"
       onCategory={() => {}}
       favorites={new Set([white.id, knit.id])}

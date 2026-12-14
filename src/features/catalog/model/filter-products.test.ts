@@ -48,7 +48,6 @@ const products: Product[] = [
 ];
 const defaults: CatalogCriteria = {
   category: 'all',
-  query: '',
   sizes: [],
   minPrice: '',
   maxPrice: '',
@@ -63,24 +62,12 @@ describe('catalog filtering', () => {
       expect(filterProducts(products, { ...defaults, [bound]: 'invalid' }, 'featured')).toEqual([]);
     },
   );
-  it.each([
-    ['uk', 'чорна футболка'],
-    ['en', 'black t-shirt'],
-    ['en', 't-shirts black'],
-  ] as const)('searches translated product copy in %s', (locale, query) => {
-    expect(
-      filterProducts(products, { ...defaults, query }, 'featured', locale).map(
-        (product) => product.id,
-      ),
-    ).toEqual(['black']);
-  });
-  it('combines search words, category, size and an inclusive price range', () => {
+  it('combines category, size and an inclusive price range', () => {
     const result = filterProducts(
       products,
       {
         ...defaults,
         category: 'knit',
-        query: 'бордовый свитер',
         sizes: ['M'],
         minPrice: '1800',
         maxPrice: '3900',
@@ -88,13 +75,6 @@ describe('catalog filtering', () => {
       'featured',
     );
     expect(result.map((product) => product.id)).toEqual(['knit']);
-  });
-  it('finds Cyrillic names regardless of case, ё spelling, or surrounding spaces', () => {
-    expect(
-      filterProducts(products, { ...defaults, query: '  ЧЕРНАЯ   ФУТБОЛКА ' }, 'featured').map(
-        (product) => product.id,
-      ),
-    ).toEqual(['black']);
   });
   it('matches any selected available size and respects favorites', () => {
     const result = filterProducts(

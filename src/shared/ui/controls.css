@@ -3,6 +3,8 @@
   --control-row-radius: 8px;
   --control-surface: var(--paper);
   --control-hover: color-mix(in srgb, var(--paper), var(--ink) 11%);
+  --control-menu: color-mix(in srgb, var(--control-surface) 80%, var(--page));
+  --control-selected: var(--selected);
   --control-outline: var(--line);
   --control-focus: var(--ink);
   --control-main: var(--ink);
@@ -10,6 +12,10 @@
   --control-on-main: var(--page);
   --control-disabled: color-mix(in srgb, var(--page), var(--muted) 16%);
   --control-disabled-ink: var(--muted);
+  --control-danger: #943846;
+  --control-danger-hover: #b04455;
+  --control-danger-outline: #b95562;
+  --control-on-danger: #fff4f4;
 }
 
 .store-site .button,
@@ -21,7 +27,7 @@
   color: var(--ink);
 }
 
-.store-site :is(.field, .price-inputs, .newsletter .newsletter-input) input {
+.store-site :is(.field, .newsletter .newsletter-input) input {
   border-color: color-mix(in srgb, var(--control-outline), var(--muted) 30%);
 }
 
