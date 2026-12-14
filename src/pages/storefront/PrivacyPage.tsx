@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState, type MouseEventHandler } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../shared/i18n/useI18n';
-import { storefrontHref } from '../../shared/lib/storefront-view';
-import { BrandIcon } from '../../shared/ui/BrandIcon';
 import './privacy.css';
 
 const policySections = [
@@ -57,7 +55,7 @@ function focusSection(id: string) {
   });
 }
 
-export function PrivacyPage({ onCatalog }: { onCatalog: MouseEventHandler<HTMLAnchorElement> }) {
+export function PrivacyPage() {
   const { t } = useI18n();
   const title = useRef<HTMLHeadingElement>(null);
   const [current, setCurrent] = useState(() => sectionFromHash() ?? policySections[0].id);
@@ -79,14 +77,10 @@ export function PrivacyPage({ onCatalog }: { onCatalog: MouseEventHandler<HTMLAn
   return (
     <article className="privacy-page store-container" aria-labelledby="privacy-title">
       <div className="privacy-intro">
-        <a className="privacy-catalog-link" href={storefrontHref('catalog')} onClick={onCatalog}>
-          <BrandIcon name="arrow-left" size={16} />
-          {t('privacy.catalog')}
-        </a>
         <h1 id="privacy-title" tabIndex={-1} ref={title}>
           {t('privacy.title')}
         </h1>
-        <p>{t('privacy.demo')}</p>
+        <p>{t('privacy.intro')}</p>
       </div>
 
       <nav className="privacy-contents" aria-labelledby="privacy-contents-title">

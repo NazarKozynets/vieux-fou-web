@@ -96,18 +96,9 @@
   margin-top: 10px;
 }
 
-.privacy-catalog-link,
 .privacy-sections a {
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-
-.privacy-page .privacy-catalog-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  color: var(--link);
 }
 
 .privacy-sections ul {

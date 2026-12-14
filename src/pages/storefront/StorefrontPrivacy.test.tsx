@@ -42,6 +42,7 @@ it('opens a direct privacy URL in either language and keeps the footer dialogs a
   const { container, unmount } = render(<StorefrontPage />);
   const heading = screen.getByRole('heading', { level: 1, name: 'Політика конфіденційності' });
   expect(document.activeElement).toBe(heading);
+  expect(screen.queryByRole('link', { name: 'До каталогу' })).toBeNull();
   expect(screen.queryByRole('textbox', { name: 'Ваш email' })).toBeNull();
   expect(container.querySelector('.store-site--privacy')).not.toBeNull();
   expect(container.querySelector('.brand-actor, .request-loader')).toBeNull();
@@ -118,7 +119,9 @@ it('follows both links and restores the storefront and privacy with browser Back
 
   await user.click(screen.getByRole('link', { name: 'Конфіденційність' }));
   expect(window.location.pathname).toBe('/privacy');
-  await user.click(screen.getByRole('link', { name: 'До каталогу' }));
+  await user.click(
+    within(screen.getByRole('banner')).getByRole('link', { name: 'Vieux Fou — головна' }),
+  );
   expect(window.location.pathname).toBe('/');
   expect(screen.getByRole('heading', { name: 'The Four Horseman' })).toBeTruthy();
   expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2);

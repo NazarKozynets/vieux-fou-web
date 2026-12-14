@@ -28,20 +28,6 @@ import { RequestLoader } from '../../shared/ui/RequestLoader';
 import { PrivacyPage } from './PrivacyPage';
 import { useCatalog } from './useCatalog';
 
-function followPageLink(event: MouseEvent<HTMLAnchorElement>, navigate: () => void) {
-  if (
-    event.defaultPrevented ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey ||
-    event.button !== 0
-  )
-    return;
-  event.preventDefault();
-  navigate();
-}
-
 export function StorefrontPage() {
   const { t } = useI18n();
   const { enabled: motionEnabled, setEnabled: setMotionEnabled } = useMotionPreference();
@@ -142,13 +128,22 @@ export function StorefrontPage() {
     else scroll();
   }
   function openPrivacy(event: MouseEvent<HTMLAnchorElement>) {
-    followPageLink(event, () => {
-      if (privacy) return;
-      privacyOpener.current = event.currentTarget;
-      window.history.pushState(null, '', privacyHref);
-      setPrivacy(true);
-      document.getElementById('top')?.scrollIntoView?.({ behavior: 'instant' });
-    });
+    if (
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    )
+      return;
+
+    event.preventDefault();
+    if (privacy) return;
+    privacyOpener.current = event.currentTarget;
+    window.history.pushState(null, '', privacyHref);
+    setPrivacy(true);
+    document.getElementById('top')?.scrollIntoView?.({ behavior: 'instant' });
   }
   function addProduct(product: Product, size: Size) {
     setCart((items) => addItem(items, { productId: product.id, size, quantity: 1 }));
@@ -209,9 +204,7 @@ export function StorefrontPage() {
           />
           <Newsletter onPrivacy={openPrivacy} />
         </div>
-        {privacy ? (
-          <PrivacyPage onCatalog={(event) => followPageLink(event, () => navigate('catalog'))} />
-        ) : null}
+        {privacy ? <PrivacyPage /> : null}
       </main>
       <Footer
         onInfo={setInfo}
