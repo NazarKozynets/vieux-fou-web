@@ -14,6 +14,8 @@ export const messages: Record<string, readonly [uk: string, en: string]> = {
   'store.lookbook.scene.alt': ['Чотири вершники під місяцем', 'Four riders under the moon'],
   'store.lookbook.scene.pin': ['Показати {0} · {1}', 'Show {0} · {1}'],
   'store.lookbook.scene.details': ['Деталі', 'Details'],
+  'store.lookbook.scene.portrait.ecru': ['Светр', 'Sweater'],
+  'store.lookbook.scene.portrait.black': ['Футболка', 'T-shirt'],
   'store.lookbook.scene.close': ['Закрити перегляд товару', 'Close product preview'],
   'store.lookbook.scene.empty': [
     'Товари за цими фільтрами доступні у вигляді карток.',
