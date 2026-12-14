@@ -13,12 +13,14 @@ import { modelKey } from '../../../entities/product/model/variants';
 import { useI18n } from '../../../shared/i18n/useI18n';
 import { money } from '../../../shared/lib/money';
 import { BrandIcon } from '../../../shared/ui/BrandIcon';
-import { campaignImageDirectory, campaignLooks } from '../model/campaign';
+import { campaignLooks } from '../model/campaign';
 import { MobileCollectionScene } from './MobileCollectionScene';
+import { PanoramaArtwork } from './PanoramaArtwork';
 
 interface Props {
   products: readonly Product[];
   modelCount: number;
+  motionEnabled?: boolean;
   onSelect: (product: Product) => void;
   onShowCards: () => void;
 }
@@ -149,7 +151,7 @@ function trackPreviewLeader(
   };
 }
 
-function PanoramaScene({ products, modelCount, onSelect, onShowCards }: Props) {
+function PanoramaScene({ products, modelCount, motionEnabled, onSelect, onShowCards }: Props) {
   const { t } = useI18n();
   const [preview, setPreview] = useState<Preview | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -169,7 +171,6 @@ function PanoramaScene({ products, modelCount, onSelect, onShowCards }: Props) {
   const activeId = active?.id;
   const open = Boolean(active && preview?.mode !== 'closed');
   const markedModels = new Set(pins.map(({ product }) => modelKey(product)));
-  const sceneImage = `${campaignImageDirectory}/scene-complete`;
   const dismissPreview = useCallback((productId: string, restoreFocus = true) => {
     window.clearTimeout(hoverTimeout.current);
     window.cancelAnimationFrame(revealFrame.current);
@@ -270,16 +271,7 @@ function PanoramaScene({ products, modelCount, onSelect, onShowCards }: Props) {
       <div className="campaign-scene-body" ref={bodyRef}>
         <div className="campaign-scene-frame" ref={frameRef}>
           <div className="campaign-scene-canvas">
-            <img
-              className="campaign-scene-image"
-              src={`${sceneImage}-2061.webp`}
-              srcSet={`${sceneImage}-1440.webp 1440w, ${sceneImage}-2061.webp 2061w`}
-              sizes="(max-width: 1199px) calc(152vw - 97px), (max-width: 1439px) calc(152vw - 195px), 1994px"
-              alt={t('store.lookbook.scene.alt')}
-              width={2061}
-              height={763}
-              decoding="async"
-            />
+            <PanoramaArtwork motionEnabled={motionEnabled} />
             {pins.map(({ look, product }) => {
               const { left, top, width, height } = look.hotspot;
               const shown = open && product.id === activeId;

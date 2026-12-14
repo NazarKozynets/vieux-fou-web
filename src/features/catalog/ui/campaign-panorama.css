@@ -10,47 +10,125 @@
 @media (min-width: 768px) {
   .campaign-scene .campaign-scene-frame {
     aspect-ratio: auto;
-    /* Keep the landscape's horizon at the same height on ultrawide screens. */
-    background: #08141d url('/images/collections/the-four-horseman/scene-panorama.webp') center /
-      100% 100% no-repeat;
+    background: #241c28;
   }
 
   .campaign-scene .campaign-scene-canvas {
     position: relative;
     inset: auto;
-    width: min(calc(100% - 64px), 1312px);
+    width: min(100%, 2060px);
     height: auto;
     margin-inline: auto;
+    aspect-ratio: 2060 / 763;
   }
 
-  .campaign-scene .campaign-scene-image {
+  .campaign-artwork,
+  .campaign-gallop,
+  .campaign-artwork .campaign-scene-image {
     position: absolute;
-    top: 0;
-    left: 50%;
-    width: auto;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .campaign-gallop,
+  .campaign-artwork[data-ready='true'] .campaign-poster {
+    opacity: 0;
+  }
+
+  .campaign-artwork[data-ready='true'] .campaign-gallop {
+    opacity: 1;
+  }
+
+  .campaign-rider {
+    position: absolute;
+    overflow: hidden;
+    aspect-ratio: 1;
+  }
+
+  .campaign-rider img {
+    display: block;
+    width: 300%;
+    height: 200%;
     max-width: none;
-    height: 100%;
-    /* The midpoint of the four silhouettes sits to the right of the image midpoint. */
-    transform: translateX(-52.6%);
-    /* These outer bands contain only scenery. The figures stay fully opaque. */
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #0002 1.5%,
-      #0008 4%,
-      #000e 6%,
-      #000 8%,
-      #000 92%,
-      #000e 94%,
-      #0008 96%,
-      #0002 98.5%,
-      transparent
-    );
+    animation: campaign-gallop-stride 820ms steps(1, end) infinite;
+    animation-play-state: paused;
+  }
+
+  .campaign-rider[data-rider='chestnut'] {
+    top: 21%;
+    left: 0.5%;
+    width: 24.5%;
+  }
+
+  .campaign-rider[data-rider='cream'] {
+    top: 16%;
+    left: 24.5%;
+    width: 27%;
+  }
+
+  .campaign-rider[data-rider='ebony'] {
+    top: 23%;
+    left: 49.5%;
+    width: 24.5%;
+  }
+
+  .campaign-rider[data-rider='gray'] {
+    top: 23%;
+    left: 74%;
+    width: 25.3%;
+  }
+
+  .campaign-rider[data-rider='chestnut'] img {
+    animation-delay: -280ms;
+    animation-duration: 850ms;
+  }
+
+  .campaign-rider[data-rider='cream'] img {
+    animation-delay: -520ms;
+  }
+
+  .campaign-rider[data-rider='ebony'] img {
+    animation-delay: -100ms;
+    animation-duration: 870ms;
+  }
+
+  .campaign-rider[data-rider='gray'] img {
+    animation-delay: -340ms;
+    animation-duration: 790ms;
+  }
+
+  .campaign-artwork[data-playing='true'] .campaign-rider img {
+    animation-play-state: running;
   }
 }
 
-@media (min-width: 1200px) {
-  .campaign-scene .campaign-scene-canvas {
-    width: min(calc(100% - 128px), 1312px);
+@media (min-width: 2061px) {
+  /* Extend the continuous landscape while keeping the riders proportional. */
+  .campaign-gallop > .campaign-scene-image {
+    inset-inline: 50% auto;
+    width: 100vw;
+    max-width: none;
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes campaign-gallop-stride {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  16% {
+    transform: translate3d(calc(-100% / 3), 0, 0);
+  }
+  33% {
+    transform: translate3d(calc(-200% / 3), 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -50%, 0);
+  }
+  67% {
+    transform: translate3d(calc(-100% / 3), -50%, 0);
+  }
+  83% {
+    transform: translate3d(calc(-200% / 3), -50%, 0);
   }
 }

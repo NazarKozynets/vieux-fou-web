@@ -1,20 +1,20 @@
 export const campaignImageDirectory = '/images/collections/the-four-horseman';
 
-// Points are relative to the centered 16:9 artwork window, not the full panorama.
+// Points are relative to the artwork canvas, excluding the ultrawide margins.
 export const campaignLooks = [
   {
     productId: 'vf-knit-01',
     image: 'ecru',
-    x: 39.5,
-    y: 36,
-    hotspot: { left: 25, top: 7, width: 25, height: 46 },
+    x: 38.2,
+    y: 40.5,
+    hotspot: { left: 27, top: 19, width: 20, height: 53 },
   },
   {
     productId: 'vf-tee-01',
     image: 'black',
-    x: 80.5,
-    y: 30.6,
-    hotspot: { left: 69, top: 13, width: 24, height: 42 },
+    x: 86.2,
+    y: 40,
+    hotspot: { left: 77, top: 22, width: 18, height: 49 },
   },
 ] as const;
 

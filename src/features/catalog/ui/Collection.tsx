@@ -28,6 +28,7 @@ interface Props {
   favorites: Set<string>;
   favoritesOnly: boolean;
   showCampaign?: boolean;
+  motionEnabled?: boolean;
   onShowAll: () => void;
   onFavorite: (product: Product) => void;
   onSelect: (product: Product) => void;
@@ -44,6 +45,7 @@ export function Collection({
   favorites,
   favoritesOnly,
   showCampaign = false,
+  motionEnabled,
   onShowAll,
   onFavorite,
   onSelect,
@@ -235,6 +237,7 @@ export function Collection({
             <CollectionScene
               products={matchingColors}
               modelCount={visible.length}
+              motionEnabled={motionEnabled}
               onSelect={onSelect}
               onShowCards={showCards}
             />
