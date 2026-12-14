@@ -4,7 +4,7 @@ The approved walking mascot also has a production transparent WebP sprite at `pu
 
 The frontend refactor preserves the existing local files in `public/`, including the Vieux Fou wordmark/monogram, favicon and original CLO-derived WebP garment renders under `public/images/clo`. These are project-provided brand materials; this repository does not grant a new license to brand artwork or claim ownership of user-supplied originals. Source Desktop/CLO files are outside this repository and were not modified.
 
-The header heart and shopping bag use the standard [Feather](https://github.com/feathericons/feather) shapes. The [MIT notice](../public/Feather-LICENSE.txt) ships with the storefront.
+Storefront icons use [Feather](https://feathericons.com/) shapes, with the ruler and swipe hint hand from [Lucide](https://lucide.dev/). The [Feather MIT notice](../public/Feather-LICENSE.txt) and [Lucide ISC notice](../public/Lucide-LICENSE.txt) ship with the storefront.
 
 The older local PNG campaign/product assets under `public/images` are retained for compatibility and provenance. No remote image hotlinks or replacement brand marks were introduced. The later user-approved mist/oil preview adds two generated illustration assets under `public/images/brand`; their prompts, source references and hashes are recorded in [mist-oil-preview.md](mist-oil-preview.md). These are brand illustrations, not product photographs.
 
@@ -22,6 +22,6 @@ The current storefront bundles `@fontsource/cormorant-garamond` (300/400) and `@
 
 The original wordmark is outlined vector artwork. Its current AI/SVG files do not identify a source typeface. At the user's request, Cormorant Garamond replaces the earlier EB Garamond approximation. It is a visual companion, not a claim about the exact logo font. The old PSD's BradleyHandITC record belongs to another logo version. See [languages and type](languages-and-type.md).
 
-Interface glyphs use handwritten 24px SVG geometry in `src/shared/ui/BrandIcon.tsx`, informed by the user-approved `docs/design/gothic-icons-study-01.png`. The study used built-in ImageGen; the complete prompt is saved as `docs/design/gothic-icons-study-01-prompt.txt`. The PNG is not used as a UI sprite. Lucide was replaced and removed from dependencies. Other dependencies retain their package licenses. No customer orders, subscriber emails, database files, secrets or private environment settings belong in this client repository.
+The interface SVGs are in `src/shared/ui/BrandIcon.tsx`. The old icon study and its prompt are archived in `docs/design/`. Dependencies retain their package licenses. No customer orders, subscriber emails, database files, secrets or private environment settings belong in this client repository.
 
 The current visual preview follows the user's attached oil-painted old-man reference and cold mist palette. The underlying paper boutique styling remains intact, with the preview colors/layout isolated in `src/app/mist-theme.css`. Original CLO product renders retain their baked-in grey/olive backgrounds and their complete garment framing. Product pixels were not retouched, generated or recolored. See [mist-oil-preview.md](mist-oil-preview.md). The [paper boutique](fashion-boutique-design.md) and Apple Store documents describe earlier versions.

@@ -329,7 +329,9 @@ function PanoramaScene({ products, modelCount, onSelect, onShowCards }: Props) {
                     data-previewed={shown}
                     onClick={(event) => togglePin(product.id, event.detail > 0)}
                   >
-                    <span aria-hidden="true">+</span>
+                    <span>
+                      <BrandIcon name="plus" size={16} />
+                    </span>
                   </button>
                 </div>
               );
