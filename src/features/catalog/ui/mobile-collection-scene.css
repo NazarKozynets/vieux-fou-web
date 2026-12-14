@@ -2,7 +2,7 @@
   --portrait-gutter: clamp(16px, 5.7vw, 32px);
   background: var(--page);
   color: var(--ink);
-  font-family: 'Golos Text', var(--sans);
+  font-family: var(--sans);
 }
 
 .mobile-scene-art {

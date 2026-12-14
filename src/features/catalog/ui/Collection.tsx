@@ -1,5 +1,4 @@
 import { Dropdown } from '../../../shared/ui/Dropdown';
-import '@fontsource/golos-text/400.css';
 import './catalog-gallery.css';
 import './collection-campaign.css';
 import './campaign-panorama.css';

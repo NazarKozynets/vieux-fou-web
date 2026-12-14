@@ -14,10 +14,6 @@
     --store-type-dialog-title: 36px;
     --store-type-receipt-title: 28px;
   }
-
-  .catalog-controls .sort-control .dropdown-trigger {
-    padding-inline: 8px;
-  }
 }
 
 /* Catalog labels and choices follow the Filters control at each breakpoint. */
@@ -62,14 +58,6 @@
 }
 
 /* The artwork keeps its display titles. Captions and controls share the UI face. */
-.store-site .catalog-gallery {
-  --catalog-font: var(--sans);
-}
-
-.store-site .mobile-collection-scene {
-  font-family: var(--sans);
-}
-
 .catalog-gallery .product-card-info .product-title,
 .campaign-scene .campaign-preview-details h3,
 .cart-drawer .cart-line-info h3 {

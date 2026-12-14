@@ -21,7 +21,6 @@ html:has(.catalog-gallery, .campaign-scene) {
 
 /* One shared surface. Garments retain their own silhouettes, not boxed cards. */
 .catalog-gallery {
-  --catalog-font: 'Golos Text', var(--sans);
   --gallery-surface: #505052;
   --gallery-ink: #f0eeea;
   --gallery-muted: #d9d7d3;
@@ -31,7 +30,7 @@ html:has(.catalog-gallery, .campaign-scene) {
   padding: 28px 0 64px;
   color: var(--gallery-ink);
   background: transparent;
-  font-family: var(--catalog-font);
+  font-family: var(--sans);
 }
 .catalog-gallery .product-card {
   min-width: 0;
@@ -109,7 +108,7 @@ html:has(.catalog-gallery, .campaign-scene) {
 }
 .catalog-gallery .product-title {
   min-height: 44px;
-  font-family: var(--catalog-font);
+  font-family: var(--sans);
   font-size: 18px;
   font-weight: 400;
   line-height: 1.35;
